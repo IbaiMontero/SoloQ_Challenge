@@ -62,7 +62,16 @@
     <div id="content" class="grid-container"></div>
 
     <script>
-      google.script.run.withSuccessHandler(renderSynergies).getSynergyData();
+      google.script.run
+        .withSuccessHandler(renderSynergies)
+        .withFailureHandler(showSynergyError)
+        .getSynergyData();
+
+      function showSynergyError(error) {
+        console.error('Error cargando sinergias:', error);
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('content').innerHTML = '<p style="text-align:center; color:#ef4444; grid-column: 1/-1;">⚠️ Error al cargar las sinergias: ' + (error && error.message ? error.message : error) + '</p>';
+      }
 
       function renderSynergies(data) {
         const container = document.getElementById('content');

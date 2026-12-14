@@ -135,7 +135,16 @@
     user: "",
 
     init: function() {
-      google.script.run.withSuccessHandler(this.onDataLoaded).getMarketData();
+      google.script.run
+        .withSuccessHandler(this.onDataLoaded)
+        .withFailureHandler(this.onLoadError)
+        .getMarketData();
+    },
+
+    onLoadError: function(error) {
+      console.error('Error cargando datos del mercado:', error);
+      document.getElementById('market-loading').style.display = 'none';
+      alert('❌ Error al cargar el mercado: ' + (error && error.message ? error.message : error));
     },
 
     onDataLoaded: function(data) {
@@ -317,10 +326,13 @@
         document.body.style.cursor = 'default';
         if (res.success) {
            // Recargar datos
-           google.script.run.withSuccessHandler(this.onDataLoaded).getMarketData();
+           google.script.run.withSuccessHandler(this.onDataLoaded).withFailureHandler(this.onLoadError).getMarketData();
         } else {
            alert(" " + res.msg);
         }
+      }).withFailureHandler(error => {
+        document.body.style.cursor = 'default';
+        alert('❌ Error al ejecutar la operación: ' + (error && error.message ? error.message : error));
       }).executeTrade(type, app.user, target, parseInt(qty));
     }
   };

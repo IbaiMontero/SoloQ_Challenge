@@ -339,6 +339,7 @@
       }
 
       function renderLineChart(dataPoints) {
+         if(!dataPoints) return;
          const ctx = document.getElementById('pointsChart').getContext('2d');
          if(charts.line) charts.line.destroy();
          
@@ -366,6 +367,7 @@
       }
 
       function renderDoughnutChart(chartData) {
+         if(!chartData) return;
          const ctx = document.getElementById('rolesChart').getContext('2d');
          if(charts.donut) charts.donut.destroy();
 

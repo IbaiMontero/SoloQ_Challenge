@@ -11,7 +11,7 @@ La puerta de entrada a la plataforma. Un hub moderno que unifica todas las exper
 *   **Events Hub**: Acceso a la bolsa de valores, tienda y misiones.
 *   **Ranking Oficial**: Clasificación de jugadores, medallero y estadísticas de temporada.
 *   **Centro de Datos**: Analíticas Pro para equipos y analistas.
-*   **Ligas y Torneos**: Gestión integral de brackets y enfrentamientos competitivos.
+*   **Ligas y Torneos**: Gestión integral de brackets y enfrentamientos competitivos. Las ligas nuevas comienzan en preparación: cada equipo crea un PIN y completa su perfil; un administrador inicia la competición cuando todos tienen PIN. Después, los cambios de perfil enviados por capitanes quedan pendientes de aprobación en la gestión de temporada.
 *   **Archivo Histórico**: Sistema "Ghost Filter" para navegar entre temporadas actuales y pasadas.
 
 ### 2. 📊 Engine de Puntuación "SoloQ Pro" (v13.0)
@@ -75,14 +75,20 @@ Suite de herramientas de análisis:
 ## ✒️ Créditos
 
 Desarrollado para la **Wargods Premier League**.  
-*Versión Actual: 16.9 (Master Edition) - "Advanced Leaderboards Update"*
-*(Última actualización: 21 de Julio)*
+*Versión Actual: 17.1 (Master Edition) - "Deployment & Sync Update"*
+*(Última actualización: 28 de Julio)*
 
-### 🆕 Novedades Recientes (v16.9):
+### 🆕 Novedades Recientes (v17.1):
+- **Despliegue a Producción**: Sincronización completa de los últimos cambios de código (local a Apps Script) y creación de un nuevo despliegue (versión de implementación) para asegurar que las aplicaciones web estén completamente actualizadas.
+
+### Novedades Anteriores (v17.0):
+- **Rediseño del Perfil de Jugador (`PlayerProfile.html`)**: Actualización completa de la interfaz gráfica incorporando CSS más pulido, un nuevo layout en cuadrícula para las estadísticas de impacto, rendimiento e integración óptima de badges dinámicos temáticos según el rol del jugador. 
+- **Generador de Cromos Mejorado (`LeagueMenu.html`)**: Refactorización absoluta del renderizado de las cartas (cromos) de los jugadores usando plantillas con mejor modularidad. Mejorada la estética visual del cromo integrando fondos con gradientes modernos, capas enriquecidas, escudos de equipo con ajuste dinámico, y datos distribuidos para mejorar la legibilidad al exportar la imagen.
+
+### Novedades Anteriores (v16.9):
 - **Leaderboards Avanzados (`Code.js` & `LeagueMenu.html`)**: Incorporado el sistema para leer, procesar y renderizar estadísticas avanzadas de jugadores (CS/Min, G/M, Kp%, VSN, etc.) directamente desde Google Sheets (Columnas Q-Z).
-- **Corrección de Huso Horario Global (`Code.js`)**: Solucionado un problema crítico de desincronización de horas (+9 horas) entre el Spreadsheet y la web extrayendo de forma dinámica el huso horario original del documento en `formatLeagueDateTime`.
-- **Parseo Seguro de Fechas (`LeagueMenu.html`)**: Mejorada la lógica `parseMadridDate` y `formatNiceDate` para soportar distintos formatos ("DD/MM/YYYY HH:mm") sin depender ciegamente del motor `Intl` del navegador, solucionando desajustes en cuentas atrás y renderizado de cartas.
-- **Botón VOD Dinámico**: Los botones de VOD ahora se renderizan condicionalmente solo si el campo correspondiente en Google Sheets no está vacío ni es nulo.
+- **Corrección de Huso Horario Global (`Code.js`)**: Solucionado un problema crítico de desincronización de horas (+9 horas) extrayendo el huso horario original del documento.
+- **Parseo de Fechas & VODs (`LeagueMenu.html`)**: Refactor completo para la gestión local de las fechas, eliminando bugs en el render de las horas.
 
 ### Novedades Anteriores (v16.7):
 - **Actualización de Datos Base**: Nuevos perfiles de jugador, detalles de partidas y core logic optimizado con la última recolección de estadísticas de la liga.

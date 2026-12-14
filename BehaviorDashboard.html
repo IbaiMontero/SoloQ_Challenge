@@ -98,19 +98,29 @@
     </div>
 
     <script>
-      google.script.run.withSuccessHandler(renderData).getBehaviorData();
+      google.script.run
+        .withSuccessHandler(renderData)
+        .withFailureHandler(showBehaviorError)
+        .getBehaviorData();
+
+      function showBehaviorError(error) {
+        console.error('Error cargando datos de comportamiento:', error);
+        document.getElementById('loader').style.display = 'none';
+        document.getElementById('main').style.display = 'flex';
+        document.getElementById('main').innerHTML = `<p style="color:red; text-align:center;">⚠️ Error al cargar los datos: ${error && error.message ? error.message : error}</p>`;
+      }
 
       function renderData(data) {
         document.getElementById('loader').style.display = 'none';
         document.getElementById('main').style.display = 'flex';
 
-        if (data.error) {
-          document.getElementById('main').innerHTML = `<p style="color:red; text-align:center;">${data.error}</p>`;
+        if (!data || data.error) {
+          document.getElementById('main').innerHTML = `<p style="color:red; text-align:center;">${(data && data.error) || 'No se recibieron datos'}</p>`;
           return;
         }
 
-        renderCoinflip(data.coinflip);
-        renderChrono(data.chrono);
+        renderCoinflip(data.coinflip || []);
+        renderChrono(data.chrono || []);
       }
 
       // --- LOGICA REFINADA PARA COINFLIP ---
@@ -161,10 +171,10 @@
         
         // Mapa de iconos para hacerlo mas visual
         const icons = {
-            'Manana': '',
-            'Tarde': '',
-            'Noche': '',
-            'Madrugada': ''
+            'Manana': '🌅',
+            'Tarde': '🌆',
+            'Noche': '🌙',
+            'Madrugada': '🌌'
         };
 
         list.forEach(p => {

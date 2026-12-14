@@ -256,16 +256,28 @@
 
         window.onload = function() {
             // 1. Cargar Graficos (Existente)
-            google.script.run.withSuccessHandler(renderCharts).getDataForDashboardV12();
-            
+            google.script.run.withSuccessHandler(renderCharts).withFailureHandler(onDashboardLoadError).getDataForDashboardV12();
+
             // 2. Cargar MVPs por Rol (Existente)
-            google.script.run.withSuccessHandler(renderHallOfFame).getBestPlayersByRoleV12();
+            google.script.run.withSuccessHandler(renderHallOfFame).withFailureHandler(onDashboardLoadError).getBestPlayersByRoleV12();
 
             // 3. Cargar Seccion Epica (NUEVO)
-            google.script.run.withSuccessHandler(renderEpicSection).getEpicDashboardData();
+            google.script.run.withSuccessHandler(renderEpicSection).withFailureHandler(onDashboardLoadError).getEpicDashboardData();
         };
 
+        function onDashboardLoadError(error) {
+            console.error('Error cargando el dashboard:', error);
+            const loader = document.getElementById('loader');
+            if (loader) {
+                loader.innerHTML = '<div style="color:#ef4444;">⚠️ Error al cargar las estadísticas. Inténtalo de nuevo más tarde.</div>';
+            }
+        }
+
         function renderCharts(data) {
+            if (!data || !data.roles) {
+                onDashboardLoadError({ message: 'Datos incompletos recibidos del servidor.' });
+                return;
+            }
             const layout = {
                 paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
                 font: { color: '#94a3b8', family: 'Inter' },
@@ -332,11 +344,11 @@
             if (data.titles && data.titles.length > 0) {
                 grid.innerHTML = data.titles.map(t => {
                     let icon = '';
-                    if(t.id==='DEMOLEDOR') icon='';
-                    if(t.id==='VISION') icon='';
-                    if(t.id==='BUTCHER') icon='';
-                    if(t.id==='IMMORTAL') icon='';
-                    if(t.id==='TYCOON') icon='';
+                    if(t.id==='DEMOLEDOR') icon='🏯';
+                    if(t.id==='VISION') icon='👁️';
+                    if(t.id==='BUTCHER') icon='🩸';
+                    if(t.id==='IMMORTAL') icon='😇';
+                    if(t.id==='TYCOON') icon='💰';
 
                     return `
                     <div class="title-badge">
@@ -359,11 +371,11 @@
             container.innerHTML = '';
 
             const rolesDef = [
-                { id: 'TOP', name: 'Toplaner', icon: '' },
-                { id: 'JUNGLE', name: 'Jungler', icon: '' },
-                { id: 'MIDDLE', name: 'Midlaner', icon: '' },
-                { id: 'BOTTOM', name: 'Carry', icon: '' },
-                { id: 'UTILITY', name: 'Support', icon: '' }
+                { id: 'TOP', name: 'Toplaner', icon: '🛡️' },
+                { id: 'JUNGLE', name: 'Jungler', icon: '🌲' },
+                { id: 'MIDDLE', name: 'Midlaner', icon: '🔥' },
+                { id: 'BOTTOM', name: 'Carry', icon: '🏹' },
+                { id: 'UTILITY', name: 'Support', icon: '💖' }
             ];
 
             rolesDef.forEach(r => {

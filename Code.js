@@ -12,7 +12,7 @@ function getGlobalMatchCache() {
 }
 
 /* ----------------- GEMINI AI CONFIG ----------------- */
-const GEMINI_API_KEY = "AIzaSyA" + "..." // (Key parcial para evitar lints o robos accidentales, la pondr     completa)
+const GEMINI_API_KEY = "AIzaSyA" + "..." // (Key parcial para evitar lints o robos accidentales, la pondré completa)
 // Nota: En producción usar PropertiesService.getScriptProperties().getProperty("GEMINI_KEY")
 const GEMINI_MODEL = "gemini-1.5-flash";
 
@@ -354,7 +354,7 @@ function getMissions(forceReload = false) {
       CACHE_TIMESTAMP = now;
       logToSheet(`Cache de Misiones (re)cargado. ${MISSIONS_CACHE.length} misiones encontradas.`);
     } catch (e) {
-      logToSheet('ERROR CR    TICO al cargar misiones: ' + e.message);
+      logToSheet('ERROR CRÍTICO al cargar misiones: ' + e.message);
       return [];
     }
   }
@@ -371,10 +371,10 @@ function getMissionStateCache(forceReload = false) {
 
             MISSION_STATE_CACHE = {};
 
-            // SOLUCI     N AL ERROR DE RANGO:
-            // Si lastRow es menor que 2 (solo hay encabezados o est     vac    a), no leemos nada.
+            // SOLUCIÓN AL ERROR DE RANGO:
+            // Si lastRow es menor que 2 (solo hay encabezados o está vacía), no leemos nada.
             if (lastRow < 2) {
-                console.log("Cache de misiones vac    o (Hoja limpia).");
+                console.log("Cache de misiones vacío (Hoja limpia).");
                 CACHE_TIMESTAMP = now;
                 return MISSION_STATE_CACHE;
             }
@@ -397,7 +397,7 @@ function getMissionStateCache(forceReload = false) {
             CACHE_TIMESTAMP = now;
             logToSheet('Cache de ESTADO de misiones (re)cargado.');
         } catch (e) {
-            logToSheet('ERROR CR    TICO al cargar estado de misiones: ' + e.message);
+            logToSheet('ERROR CRÍTICO al cargar estado de misiones: ' + e.message);
             MISSION_STATE_CACHE = {};
         }
     }
@@ -409,17 +409,17 @@ function updateMissionStateBatch(updates) {
   
   try {
     const ss = SpreadsheetApp.getActive();
-    const stateSheet = ss.getSheetByName('MISSION_STATE'); // Aqu     definimos stateSheet
+    const stateSheet = ss.getSheetByName('MISSION_STATE'); // Aquí definimos stateSheet
 
-    // CORRECCI     N DEL ERROR "sheet is not defined":
-    // Antes ten    as: const lastRow = sheet.getLastRow();
+    // CORRECCIÓN DEL ERROR "sheet is not defined":
+    // Antes tenías: const lastRow = sheet.getLastRow();
     const lastRow = stateSheet.getLastRow(); // Usamos la variable correcta
 
     let rowMap = {};
 
     // Solo intentamos leer el mapa de filas si hay datos
     if (lastRow >= 1) {
-        const data = stateSheet.getRange(1, 1, lastRow, 1).getValues(); // Leemos solo la columna Key para ir r    pido
+        const data = stateSheet.getRange(1, 1, lastRow, 1).getValues(); // Leemos solo la columna Key para ir rápido
         data.forEach((row, index) => {
             rowMap[row[0]] = index + 1; 
         });
@@ -436,7 +436,7 @@ function updateMissionStateBatch(updates) {
       } else {
         // La fila es nueva, añadir
         stateSheet.appendRow([key, PlayerName, MissionID, Status, CurrentValue]);
-        // A    adir al mapa temporalmente por si hay duplicados en el mismo batch
+        // Añadir al mapa temporalmente por si hay duplicados en el mismo batch
         rowMap[key] = stateSheet.getLastRow(); 
       }
       
@@ -448,7 +448,7 @@ function updateMissionStateBatch(updates) {
 
     logToSheet(`Estado de misiones actualizado para ${updates.length} entradas.`);
   } catch (e) {
-    logToSheet('ERROR CR    TICO al actualizar estado de misiones: ' + e.message);
+    logToSheet('ERROR CRÍTICO al actualizar estado de misiones: ' + e.message);
   }
 }
 
@@ -461,7 +461,7 @@ function readConfigMap() {
    const map = {};
    for (let i=0;i<rows.length;i++){
       if (rows[i][0]) {
-           // v11.0: Limpiar ap    strofo si existe (para el '1.5)
+           // v11.0: Limpiar apóstrofo si existe (para el '1.5)
          if (typeof rows[i][1] === 'string' && rows[i][1].startsWith("'")) {
             map[rows[i][0]] = rows[i][1].substring(1);
          } else {
@@ -487,7 +487,7 @@ function readConfigMap() {
       return isFinite(num) ? num : defaultValue;
    }
 
-   // --- NORMALIZACI     N Y CORRECCI     N ---
+   // --- NORMALIZACIÓN Y CORRECCIÓN ---
     
    if (!map.match_mode) map.match_mode = 'recentN';
    map.riot_region = map.riot_region || 'europe';
@@ -498,16 +498,16 @@ function readConfigMap() {
       map.seasonStartDateObj = new Date(map.season_start_date);
       if (isNaN(map.seasonStartDateObj.getTime())) throw new Error("Invalid Date Object");
    } catch (e) {
-      logToSheet(`ERROR: La fecha 'season_start_date' ("${map.season_start_date}") es inv    lida. Usando default. Error: ${e.message}`);
+      logToSheet(`ERROR: La fecha 'season_start_date' ("${map.season_start_date}") es inválida. Usando default. Error: ${e.message}`);
       map.seasonStartDateObj = new Date('2000-01-01T00:00:00Z');
    }
 
-   // --- 2. ECONOM    A BASE (Balanceada) ---
+   // --- 2. ECONOMÍA BASE (Balanceada) ---
   map.win_points = safeParseFloat(map.win_points, 3.0);
   map.loss_points = safeParseFloat(map.loss_points, -6.0);
   map.mvp_points = safeParseFloat(map.mvp_points, 1.0);
   
-  // AJUSTE: Castigo AFK m    s severo (antes -3)
+  // AJUSTE: Castigo AFK más severo (antes -3)
   map.afk_points = safeParseFloat(map.afk_points, -5.0); 
 
   // --- 3. KDA & RENDIMIENTO ---
@@ -603,7 +603,7 @@ function readConfigMap() {
   map.mission_week_desc = map.mission_week_desc || 'Misión Semanal';
   map.mission_week_points = safeParseFloat(map.mission_week_points, 0);
 
-  // --- 11. NUEVAS MEC    NICAS (V13 - A     ADIDO) ---
+  // --- 11. NUEVAS MECÁNICAS (V13 - AÑADIDO) ---
   // Estas faltaban y son importantes para los cambios que hicimos
   map.baus_special_points = safeParseFloat(map.baus_special_points, 2.0); // Bono morir por torres
   map.baus_efficiency_points = safeParseFloat(map.baus_efficiency_points, 2.0); // Bono Sion Prime
@@ -715,7 +715,7 @@ function getPuuidByRiotId_api(name, tag) {
 }
 
 function tierForPoints(points) {
-  // L    MITE INFERIOR: Nueva liga para puntos negativos
+  // LÍMITE INFERIOR: Nueva liga para puntos negativos
   if (points < 0) return "El Pozo"; 
 
   const tiers = [
@@ -735,10 +735,10 @@ function tierForPoints(points) {
     "Diamante", "Oricalco", "Vibranium", 
     
     // --- TIER 6: Leyendas de Runaterra (760 - 1000) ---
-    "Mithril", "     ter", "Mineral Negro", 
+    "Mithril", "ter", "Mineral Negro", 
     "Acero Valyrio", "Hielo Puro", "Cristal Hextech",
     
-    // --- TIER 7: La Corrupci    n del Vacío (1000 - 1240) ---
+    // --- TIER 7: La Corrupción del Vacío (1000 - 1240) ---
     "Piedra de Vacío", "Materia Oscura", "Antimateria", 
     "Plasma", "Magma Vivo", "Kriptonita",
 
@@ -747,8 +747,8 @@ function tierForPoints(points) {
     "Singularidad", "Horizonte de Sucesos", "Omnipotencia" 
 ];
   
-  // Aseguramos que si points es 0 o positivo, use la l    gica normal
-  // La divisi    n sigue siendo / 60 puntos por nivel (60 * 15 = 900)
+  // Aseguramos que si points es 0 o positivo, use la lógica normal
+  // La división sigue siendo / 60 puntos por nivel (60 * 15 = 900)
   const p = Math.max(0, points);
   const idx = Math.min(Math.floor(p / 60), tiers.length - 1);
   return tiers[idx];
@@ -756,10 +756,10 @@ function tierForPoints(points) {
 
 function tierColor(tier) {
   const map = {
-    // 1. B    sicos
-    "Madera": "#a0522d",    // Marr    n
-    "Piedra": "#b0c4de",    // Azul gris    ceo
-    "Cuarzo": "#d8bfd8",    // Rosa p    lido
+    // 1. Básicos
+    "Madera": "#a0522d",    // Marrón
+    "Piedra": "#b0c4de",    // Azul grisáceo
+    "Cuarzo": "#d8bfd8",    // Rosa pálido
     "Mármol": "#f0fff0",    // Blanco verdoso
     
     // 2. Comunes
@@ -783,25 +783,25 @@ function tierColor(tier) {
     // 5. Míticos
     "Diamante": "#b9f2ff",  // Azul diamante
     "Oricalco": "#ff9966",  // Naranja cobre
-    "Vibranium": "#32cd32", // Verde Lima ne    n
+    "Vibranium": "#32cd32", // Verde Lima neón
     
     // 6. Leyendas (NUEVOS)
-    "Mithril": "#add8e6",      // Azul claro     lfico
-    "     ter": "#d783ff",         // P    rpura mágico
+    "Mithril": "#add8e6",      // Azul claro élfico
+    "ter": "#d783ff",         // Púrpura mágico
     "Mineral Negro": "#2c3e50",// Azul muy oscuro
     "Acero Valyrio": "#bdc3c7",// Gris plateado
     "Hielo Puro": "#a2d9ff",   // Azul hielo (Freljord)
     "Cristal Hextech": "#0ac8b9", // Cian Hextech (Piltover)
 
     // 7. Vacío (NUEVOS)
-    "Piedra de Vacío": "#663399", // P    rpura oscuro
+    "Piedra de Vacío": "#663399", // Púrpura oscuro
     "Materia Oscura": "#1a1a1d",  // Negro casi total
     "Antimateria": "#800080",     // Magenta oscuro
-    "Plasma": "#ff00ff",          // Fuchsia el    ctrico
+    "Plasma": "#ff00ff",          // Fuchsia eléctrico
     "Magma Vivo": "#ff4500",      // Naranja lava
     "Kriptonita": "#00ff00",      // Verde radioactivo
 
-    // 8. C    smico (NUEVOS)
+    // 8. Cósmico (NUEVOS)
     "Polvo Estelar": "#fffacd",   // Amarillo limón claro
     "Nebulosa": "#ff69b4",        // Rosa fuerte
     "Supernova": "#ffD700",       // Dorado brillante
@@ -819,7 +819,7 @@ function getQueueParamString(queue) {
 
 function fetchMatchIdsForPuuid(puuid, cfg) {
   const region = cfg.riot_region || 'europe';
-  const count = 5; // L    mite de seguridad
+  const count = 5; // Límite de seguridad
   
   // Leemos el filtro y quitamos espacios
   const rawFilter = String(cfg.queue_filter || '420,440,0').replace(/\s/g, '');
@@ -841,11 +841,11 @@ function fetchMatchIdsForPuuid(puuid, cfg) {
         res.forEach(id => combinedIds.add(id));
       }
     } catch (e) {
-      Logger.log(`       Error API buscando cola ${qId}: ${e.message}`);
+      Logger.log(`Error API buscando cola ${qId}: ${e.message}`);
     }
   }
 
-  // Ordenar cronol    gicamente (De m    s nueva a m    s vieja)
+  // Ordenar cronológicamente (De más nueva a más vieja)
   let finalArray = Array.from(combinedIds);
   finalArray.sort((a, b) => {
       let numA = parseInt(a.split('_')[1]);
@@ -862,7 +862,7 @@ function syncAllRiftModes() {
   const playersSheet = ss.getSheetByName("PLAYERS");
   const cfg = readConfigMap(); 
   
-  //                 A     ADIDO EL 0 PARA PARTIDAS PERSONALIZADAS (CUSTOMS)
+  //                 AÑADIDO EL 0 PARA PARTIDAS PERSONALIZADAS (CUSTOMS)
   const targetQueues = [420, 440, 400, 490, 0]; 
 
   const playersData = playersSheet.getDataRange().getValues();
@@ -871,7 +871,7 @@ function syncAllRiftModes() {
   
   const FETCH_COUNT = 5; 
 
-  logToSheet(`          Iniciando Escaneo Masivo de la Grieta (Incluyendo Personalizadas)...`);
+  logToSheet(`Iniciando Escaneo Masivo de la Grieta (Incluyendo Personalizadas)...`);
 
   for (let i = 1; i < playersData.length; i++) {
     const name = playersData[i][0];
@@ -881,13 +881,13 @@ function syncAllRiftModes() {
     
     if (!name || active === 'no' || active === 'false') continue;
 
-    logToSheet(`                Check: ${name}`);
+    logToSheet(`Check: ${name}`);
 
     if (!puuid) {
        try { puuid = getPuuidByRiotId_api(name, tag); } catch(e) { continue; }
     }
 
-    logToSheet(`          Escaneando a: ${name}...`);
+    logToSheet(`Escaneando a: ${name}...`);
 
     for (const qId of targetQueues) {
       try {
@@ -902,16 +902,16 @@ function syncAllRiftModes() {
           }
         }
       } catch (e) {
-        logToSheet(`       Error buscando cola ${qId} para ${name}: ${e.message}`);
+        logToSheet(`Error buscando cola ${qId} para ${name}: ${e.message}`);
       }
     }
   }
   
   updateScores();
-  SpreadsheetApp.getUi().alert('        Escaneo completo de Rankeds, Normales y Personalizadas finalizado.');
+  SpreadsheetApp.getUi().alert('Escaneo completo de Rankeds, Normales y Personalizadas finalizado.');
 }
 
-/* ----------------- SINCRONIZACI     N H    BRIDA V5.0 (CATCH-UP + MANTENIMIENTO) ----------------- */
+/* ----------------- SINCRONIZACIÓN HÍBRIDA V5.0 (CATCH-UP + MANTENIMIENTO) ----------------- */
 function syncMatchesToQueue() {
   const START_TIME = new Date().getTime();
   const TIME_LIMIT = 250000; // 5 minutes limit to be safe
@@ -1098,7 +1098,7 @@ function processQueue() {
   
   if (!queueSheet || !playersSheet) return;
 
-  //        OPTIMIZACI     N: Leemos PLAYERS UNA SOLA VEZ antes de empezar el bucle
+  //        OPTIMIZACIÓN: Leemos PLAYERS UNA SOLA VEZ antes de empezar el bucle
   // Creamos un "Mapa" (Diccionario) para acceder a las filas y rachas al instante
   const pData = playersSheet.getDataRange().getValues();
   const playerMap = {};
@@ -1113,9 +1113,9 @@ function processQueue() {
 
   try {
       while (true) {
-        // 1. Verificaci    n de tiempo de seguridad
+        // 1. Verificación de tiempo de seguridad
         if (new Date().getTime() - START_TIME > TIME_LIMIT) {
-          console.log("       Tiempo agotado en processQueue. Pausando para siguiente ciclo...");
+          console.log("Tiempo agotado en processQueue. Pausando para siguiente ciclo...");
           break; 
         }
 
@@ -1130,7 +1130,7 @@ function processQueue() {
             
             const lastRow = queueSheet.getLastRow();
             if (lastRow < 2) {
-               // Si llegamos aqu    , la cola est     vac    a.   Hemos terminado!
+               // Si llegamos aquí, la cola está vacía.   Hemos terminado!
                if (typeof updateScores === "function") updateScores();    
                if (typeof checkWeeklyLimits === "function") checkWeeklyLimits(); 
                break; 
@@ -1146,7 +1146,7 @@ function processQueue() {
             Utilities.sleep(1000); 
             continue; 
         } finally {
-            lockQueue.releaseLock(); //            Soltamos la cola r    pido
+            lockQueue.releaseLock(); //            Soltamos la cola rápido
         }
         
         // ======================================================
@@ -1166,13 +1166,13 @@ function processQueue() {
         const playerData = playerMap[nameKey];
 
         if (!playerData) {
-            logToSheet(`             Error: No se encontr     al jugador ${name} en PLAYERS. Saltando...`);
+            logToSheet(`Error: No se encontró al jugador ${name} en PLAYERS. Saltando...`);
             continue;
         }
 
-        logToSheet(`              Procesando ${matchId} para ${name}...`);
+        logToSheet(`Procesando ${matchId} para ${name}...`);
         
-        // LLAMADA A RIOT (Esto tarda 1-3 segs, la cola no est     bloqueada aqu    )
+        // LLAMADA A RIOT (Esto tarda 1-3 segs, la cola no está bloqueada aquí)
         const newStreakResult = processMatch(matchId, puuid, name, playerData.streak, cfg, champData); 
 
         // ======================================================
@@ -1191,8 +1191,8 @@ function processQueue() {
                  playersSheet.getRange(playerData.row, 6).setValue(playerData.streak);
                  playersSheet.getRange(playerData.row, 7).setValue(playerData.totalGames);
                  
-                 //          CR    TICO: NO tocamos la columna 4 (Last Match ID). 
-                 // syncMatchesToQueue ya se encarg     de marcarla.
+                 //          CRÍTICO: NO tocamos la columna 4 (Last Match ID). 
+                 // syncMatchesToQueue ya se encargó de marcarla.
                  
                  SpreadsheetApp.flush(); // Guardar cambios YA
                  console.log(`        ${name}: Racha ${playerData.streak} | Total ${playerData.totalGames}`);
@@ -1204,7 +1204,7 @@ function processQueue() {
              }
         }
         
-        // Pausa de cortes    a para no saturar la API de Riot
+        // Pausa de cortesía para no saturar la API de Riot
         Utilities.sleep(2000); 
 
       } // Fin While
@@ -1217,7 +1217,7 @@ function processQueue() {
 function forceResetSync() {
   const props = PropertiesService.getScriptProperties();
   props.deleteProperty('SYNC_PLAYER_INDEX');
-  logToSheet("              Memoria de sincronizaci    n borrada. Empezar     desde cero.");
+  logToSheet("Memoria de sincronización borrada. Empezar desde cero.");
   SpreadsheetApp.getUi().alert("Sistema reseteado.");
 }
 
@@ -1239,10 +1239,10 @@ function normalSyncMatches() {
   const champDataMap = getChampionDataMap();
   
   if (Object.keys(champDataMap).length === 0) {
-    logToSheet('WARN: CHAMPION_DATA no est     cargada.');
+    logToSheet('WARN: CHAMPION_DATA no está cargada.');
   }
 
-  // --- 1. C    LCULO DE FECHA Y MAPA DE CONTEO SEMANAL ---
+  // --- 1. CÁLCULO DE FECHA Y MAPA DE CONTEO SEMANAL ---
   const ahora = new Date();
   const lunesEstaSemana = new Date(ahora);
   const dia = ahora.getDay(); 
@@ -1250,7 +1250,7 @@ function normalSyncMatches() {
   lunesEstaSemana.setDate(diff);
   lunesEstaSemana.setHours(0,0,0,0);
 
-  // Mapa de conteo r    pido
+  // Mapa de conteo rápido
   const weeklyCountMap = {};
   for (let m = 1; m < allMatchesData.length; m++) {
     const matchDate = new Date(allMatchesData[m][1]); 
@@ -1265,7 +1265,7 @@ function normalSyncMatches() {
   for (let idx = 1; idx < playersData.length; idx++) playerIndices.push(idx);
   playerIndices = playerIndices.sort(() => Math.random() - 0.5);
 
-  logToSheet(`          Sync: Revisando ${playerIndices.length} jugadores...`);
+  logToSheet(`Sync: Revisando ${playerIndices.length} jugadores...`);
 
   // --- 3. BUCLE PRINCIPAL ---
   for (let n = 0; n < playerIndices.length; n++) {
@@ -1278,7 +1278,7 @@ function normalSyncMatches() {
     const active = ((playersData[i][4] || 'Sí')?.toString()?.toLowerCase());
     let currentStreak = Number(playersData[i][5] || 0); 
 
-    // Solo saltamos si el usuario ya est     marcado como "no" manualmente
+    // Solo saltamos si el usuario ya está marcado como "no" manualmente
     if (!name || active === 'no' || active === 'n' || active === 'false') continue;
 
     if (!puuid) {
@@ -1315,35 +1315,35 @@ function normalSyncMatches() {
     }
     
 
-    // --- 4. ACTUALIZACI     N INTELIGENTE DE DATOS ---
+    // --- 4. ACTUALIZACIÓN INTELIGENTE DE DATOS ---
     
     // A. Actualizar Racha (Columna F -> 6)
     playersSheet.getRange(i+1, 6).setValue(currentStreak);
 
-    // B. Actualizar Total Hist    rico DE TEMPORADA (Columna G -> 7)
-    // Leemos el valor que ya hab    a en la celda y le sumamos las NUEVAS de hoy
+    // B. Actualizar Total Histórico DE TEMPORADA (Columna G -> 7)
+    // Leemos el valor que ya había en la celda y le sumamos las NUEVAS de hoy
     const previousSeasonTotal = Number(playersSheet.getRange(i+1, 7).getValue() || 0);
     const newSeasonTotal = previousSeasonTotal + newIds.length;
     playersSheet.getRange(i+1, 7).setValue(newSeasonTotal);
 
-    // C. C    LCULO SEMANAL (Solo para el l    mite)
+    // C. CÁLCULO SEMANAL (Solo para el límite)
     // weeklyCountMap ya tiene contadas las partidas de la hoja MATCHES desde el lunes.
     // Le sumamos las 'newIds' que acabamos de encontrar ahora mismo.
     const gamesThisWeek = (weeklyCountMap[name] || 0) + newIds.length;
 
     // =========================================================
-    //                 CENTINELA: L    MITE SEMANAL DE 15 PARTIDAS
+    //                 CENTINELA: LÍMITE SEMANAL DE 15 PARTIDAS
     // =========================================================
     const LIMIT_ACTIVE = true; 
     const SEMANA_LIMITE = 15;
 
-    // Comprobamos si con las nuevas partidas se pasa del l    mite semanal
+    // Comprobamos si con las nuevas partidas se pasa del límite semanal
     if (LIMIT_ACTIVE && gamesThisWeek >= SEMANA_LIMITE) {
         
         // Desactivamos al jugador poniendo "No" o un mensaje explicativo
         playersSheet.getRange(i + 1, 5).setValue("Cupo (15)"); 
         
-        logToSheet(`         L    MITE ALCANZADO: ${name} lleva ${gamesThisWeek} partidas esta semana (Total Season: ${newSeasonTotal}). Desactivado.`);
+        logToSheet(`LÍMITE ALCANZADO: ${name} lleva ${gamesThisWeek} partidas esta semana (Total Season: ${newSeasonTotal}). Desactivado.`);
         
         // Opcional: Avisar en noticias
         if (newIds.length > 0) { // Solo avisar si acaba de terminar la partida que le bloquea
@@ -1374,8 +1374,8 @@ function SetupHistorySheet() {
   }
 }
 
-// 2. Funci    n para guardar el estado actual de todos (El "Fot    grafo")
-// IMPORTANTE: Esta funci    n debe ejecutarse al final de syncMatches()
+// 2. Función para guardar el estado actual de todos (El "Fotógrafo")
+// IMPORTANTE: Esta función debe ejecutarse al final de syncMatches()
 function recordNetWorthSnapshot() {
   const ss = SpreadsheetApp.getActive();
   const marketSheet = ss.getSheetByName('MARKET_STATUS');
@@ -1427,7 +1427,7 @@ function recordNetWorthSnapshot() {
   }
 }
 
-// 3. Funci    n para enviar los datos a la web
+// 3. Función para enviar los datos a la web
 function getMyNetWorthHistory(player) {
   const ss = SpreadsheetApp.getActive();
   const sheet = ss.getSheetByName('NET_WORTH_HISTORY');
@@ -1443,12 +1443,12 @@ function getMyNetWorthHistory(player) {
       value: Number(r[2])
     }));
     
-  // Si hay demasiados datos, cogemos los     ltimos 30 puntos para que el gr    fico no explote
+  // Si hay demasiados datos, cogemos los últimos 30 puntos para que el gráfico no explote
   return history.slice(-30); 
 }
 
 /**
-  * v10.0: Mueve la l    gica de champion pool aqu    .
+  * v10.0: Mueve la lógica de champion pool aquí.
   */
 function updateChampionPool(puuid, summonerName, champion) {
    const knownChampsSheet = SpreadsheetApp.getActive().getSheetByName("KNOWN_CHAMPS");
@@ -1492,7 +1492,7 @@ function safeAdd(currentTotal, pointsToAdd) {
 /* ----------------- PROCESS SINGLE MATCH  ----------------- */
 function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDataMap) {
   try {
-    //                 PROTECCI     N 1: Si no hay ID, salir inmediatamente
+    //                 PROTECCIÓN 1: Si no hay ID, salir inmediatamente
     if (!matchId) return null;
 
     if (!cfg) cfg = readConfigMap();
@@ -1503,14 +1503,14 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
     const region = cfg.riot_region || 'europe';
     const invSheet = ss.getSheetByName("INVENTORY");
 
-    // 1. LEER QU      SEASON ES AHORA
+    // 1. LEER QUÉ SEASON ES AHORA
     const configSheet = ss.getSheetByName('CONFIG');
     let currentSeason = 'S1'; // Valor por defecto si falla
     if (configSheet) {
         currentSeason = configSheet.getRange('B2').getValue();
     }
     
-    //           OPTIMIZACI     N TURBO: MIRAR EL EXCEL *ANTES* DE PREGUNTAR A RIOT (Evita bloqueos de Google)
+    //           OPTIMIZACIÓN TURBO: MIRAR EL EXCEL *ANTES* DE PREGUNTAR A RIOT (Evita bloqueos de Google)
     const lastRow = matchesSheet.getLastRow();
     if (lastRow > 1) {
         const checkData = matchesSheet.getRange(2, 1, lastRow - 1, 3).getValues();
@@ -1526,13 +1526,13 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
     }
 
 
-    //              AHORA S    : LLAMAMOS A RIOT (Con Memoria para Premades)
+    //              AHORA SÍ: LLAMAMOS A RIOT (Con Memoria para Premades)
     let matchData;
     const matchCache = getGlobalMatchCache();
     if (matchCache[matchId]) {
-        //   Si alguien de la premade ya la descarg     hoy, la cogemos de la memoria!
+        //   Si alguien de la premade ya la descargó hoy, la cogemos de la memoria!
         matchData = matchCache[matchId];
-        Logger.log("              Usando datos en cach     para la premade: " + matchId);
+        Logger.log("Usando datos en caché para la premade: " + matchId);
     } else {
         // Si es el primero, vamos a Riot y la guardamos
         const url = `https://${region}.api.riotgames.com/lol/match/v5/matches/${matchId}`;
@@ -1552,7 +1552,7 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
 
       const matchStartTime = new Date(info.gameStartTimestamp || 0);
       if (isNaN(cfg.seasonStartDateObj.getTime())) {
-         logToSheet(`ERROR CR    TICO: 'season_start_date' es inv    lida. Saltando filtro de fecha.`);
+         logToSheet(`ERROR CRÍTICO: 'season_start_date' es inválida. Saltando filtro de fecha.`);
       } else if (matchStartTime < cfg.seasonStartDateObj) {
          logToSheet(`Ignoring match ${matchId} for ${summonerName}. (Match date ${matchStartTime.toISOString()} is before season start ${cfg.season_start_date})`);
          return null;
@@ -1607,7 +1607,7 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
       const lane = p.teamPosition || p.lane || '';
     const role = (p.teamPosition || p.lane || 'UNKNOWN').toUpperCase();
       const k = Number(p.kills || 0);
-      const d_stats = Number(p.deaths || 0); // Renombrado para evitar confusi    n con dragones
+      const d_stats = Number(p.deaths || 0); // Renombrado para evitar confusión con dragones
       const a = Number(p.assists || 0);
 
     const dpm = p.challenges?.damagePerMinute || 0; 
@@ -1626,7 +1626,7 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
         myFirstDrag, enemyFirstDrag
     };
 
-    // 2. Ahora usamos esa "caja" en la primera funci    n
+    // 2. Ahora usamos esa "caja" en la primera función
     let pointsObj = computePointsDetailed(
       p, participants, duration_min,
       teamInfo,
@@ -1637,14 +1637,14 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
       matchId
     );
 
-    // 3.   Y ahora tambi    n podemos usarla en la Forja sin que explote!
+    // 3.   Y ahora tambión podemos usarla en la Forja sin que explote!
     const dropID = rollForgeDrop(pointsObj.total, p, teamInfo, pointsObj.notes);
 
-    // 5. QUINTO:   USAMOS dropID! (Aqu     dejar     de estar gris)
+    // 5. QUINTO:   USAMOS dropID! (Aquí dejar de estar gris)
     if (dropID) {
         // Esto escribe el material en tu hoja de inventario
         invSheet.appendRow([summonerName, dropID, 'ACTIVE', new Date()]);
-        pointsObj.notes.push(`         Bot    n: ${dropID}`);
+        pointsObj.notes.push(`Botón: ${dropID}`);
     }
     
 
@@ -1670,17 +1670,17 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
             k, d_stats, a, dmg, 0, duration_min,
             0, "Remake (No cuenta)"
         ]);
-        logToSheet(`         Remake detectado para ${summonerName} (${matchId}). No suma puntos ni afecta racha.`);
+        logToSheet(`Remake detectado para ${summonerName} (${matchId}). No suma puntos ni afecta racha.`);
         return currentStreak; 
     }
 
-    // ===                 FIX: CORRECCI     N DE REMONTADA (TIMELINE) ===
-    // Si ganamos, pero Riot dice que el d    ficit fue 0 (Bug), calculamos el real.
+    // ===                 FIX: CORRECCIÓN DE REMONTADA (TIMELINE) ===
+    // Si ganamos, pero Riot dice que el déficit fue 0 (Bug), calculamos el real.
     if (p.win) {
         // Valor actual (posiblemente bugueado)
         let currentDeficit = p.challenges?.maxGoldDeficit || 0;
         
-        // Si es 0 o muy bajo, activamos el esc    ner de Timeline
+        // Si es 0 o muy bajo, activamos el escáner de Timeline
         if (currentDeficit < 500) {
             const realDeficit = fetchRealGoldDeficit(matchId, p.teamId, region, getApiKey());
             
@@ -1688,7 +1688,7 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
                 // INYECTAMOS EL VALOR REAL en los datos del jugador
                 if (!p.challenges) p.challenges = {};
                 p.challenges.maxGoldDeficit = realDeficit;
-                Logger.log(`          Deficit corregido v    a Timeline: ${realDeficit} (Antes: ${currentDeficit})`);
+                Logger.log(`Deficit corregido vía Timeline: ${realDeficit} (Antes: ${currentDeficit})`);
             }
         }
     }
@@ -1703,7 +1703,7 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
     const isTeamEvent = props.getProperty('EVENT_TEAM_BATTLE_ACTIVE') === 'TRUE';
     const eventPhase = props.getProperty('TEAM_BATTLE_PHASE');
 
-    // Si el evento est     activo y los roles ya se decidieron (Fase LOCKED)
+    // Si el evento está activo y los roles ya se decidieron (Fase LOCKED)
     if (isTeamEvent && eventPhase === 'LOCKED') {
         const battleSheet = ss.getSheetByName('TEAM_BATTLE');
         
@@ -1728,15 +1728,15 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
 
                 //            EL CANDADO: Si tiene rol asignado y no coincide -> 0 PUNTOS.
                 if (assignedRole && assignedRole !== "" && assignedRole !== currentRole) {
-                    logToSheet(`         ROLE LOCK: ${summonerName} jug     ${currentRole} pero debe jugar ${assignedRole}. Puntos anulados.`);
+                    logToSheet(`ROLE LOCK: ${summonerName} jugó ${currentRole} pero debe jugar ${assignedRole}. Puntos anulados.`);
                     
                     // Guardamos el match pero con 0 puntos y nota explicativa
                     matchesSheet.appendRow([
                         matchId, matchStartTime, summonerName, champion, role, result,
                         k, d_stats, a, dmg, 0, duration_min,
-                        0, `         ROLE LOCK (Deb    a ser ${assignedRole})` // 0 Puntos
+                        0, `ROLE LOCK (Debía ser ${assignedRole})` // 0 Puntos
                     ]);
-                    return currentStreak; // Salimos de la funci    n inmediatamente
+                    return currentStreak; // Salimos de la función inmediatamente
                 }
             }
         }
@@ -1752,9 +1752,9 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
         pointsObj.total = safeAdd(pointsObj.total, globalWrStats.bonus);
         
         // Diferenciamos visualmente si es un premio por ganar o un salvavidas por perder
-        const prefix = p.win ? "          Win Boost" : "                Mitigación";
+        const prefix = p.win ? "Win Boost" : "Mitigación";
         
-        // Usamos el label que ya trae emojis (          ,          ,          ) desde la funci    n getGlobalWinrateBonus
+        // Usamos el label que ya trae emojis (          ,          ,          ) desde la función getGlobalWinrateBonus
         pointsObj.notes.push(`${prefix}: ${globalWrStats.label} (${globalWrStats.wr} WR)`);
     }
     
@@ -1766,29 +1766,29 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
          pointsObj.notes = [];
       }
 
-      // v12.0: Penalizaci    n por "Hard Int"
+      // v12.0: Penalización por "Hard Int"
       const kda_val = (k + a) / Math.max(1, d_stats);
       if (d_stats >= cfg.inting_deaths_threshold && kda_val < cfg.inting_kda_threshold) {
             pointsObj.total += cfg.inting_penalty;
             pointsObj.notes.push(`Partida desastrosa (${k}/${d_stats}/${a}, ${cfg.inting_penalty}pts)`);
       }
 
-      // v12.0: Penalizaci    n por "Muerte Solitaria"
+      // v12.0: Penalización por "Muerte Solitaria"
       const soloDeathsPost30 = (p.deathsWithoutEnemyAssists || 0) - (p.challenges?.deathsWithoutEnemyAssistsBeforeMinionsSpawn || 0);
       if (soloDeathsPost30 > 0 && duration_min >= cfg.solo_death_min) {
             pointsObj.total += cfg.solo_death_penalty * soloDeathsPost30;
             pointsObj.notes.push(`Muerte Solitaria (x${soloDeathsPost30} post ${cfg.solo_death_min}min, ${cfg.solo_death_penalty * soloDeathsPost30}pts)`);
       }
 
-// v12.6: L     GICA DE MAESTR    A Y CONSISTENCIA (V4.1 - CON KDA HIST     RICO)
+// v12.6: LÓGICA DE MAESTRÍA Y CONSISTENCIA (V4.1 - CON KDA HISTÓRICO)
     // ============================================================
 
-    // 1. Calcular estad    sticas HIST     RICAS (Incluyendo la actual)
+    // 1. Calcular estadísticas HISTÓRICAS (Incluyendo la actual)
     let champWins = 0;
     let champGames = 0;
     let currentChampStreak = 0; 
     
-    // Variables para KDA Hist    rico
+    // Variables para KDA Histórico
     let h_Kills = 0;
     let h_Deaths = 0;
     let h_Assists = 0;
@@ -1799,7 +1799,7 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
        if (allMatchesData[r][2] === summonerName && allMatchesData[r][3] === champion) {
           champGames++;
           
-          // Sumar KDA hist    rico (Cols: 6=K, 7=D, 8=A)
+          // Sumar KDA histórico (Cols: 6=K, 7=D, 8=A)
           h_Kills += Number(allMatchesData[r][6] || 0);
           h_Deaths += Number(allMatchesData[r][7] || 0);
           h_Assists += Number(allMatchesData[r][8] || 0);
@@ -1826,11 +1826,11 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
         currentChampStreak = 0;
     }
 
-    // C. Calcular M    tricas Finales
+    // C. Calcular Métricas Finales
     const realWR = champGames > 0 ? (champWins / champGames) : 0;
     const realWRText = (realWR * 100).toFixed(0) + "%";
     
-    // KDA Promedio con el Champ (Protecci    n contra div/0)
+    // KDA Promedio con el Champ (Protección contra div/0)
     const champTotalKDA = (h_Kills + h_Assists) / Math.max(1, h_Deaths); 
 
     // --- DEFINIR "BUENA PARTIDA" (PERFORMANCE) ---
@@ -1845,60 +1845,60 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
     const isGoodPerformance = hasDecentStats || hasHighImpact || hasDamage || hasGoldLead || hasObjectives || (isTank && kda_val >= 1.5);
 
     // =========================================================
-    //          M     DULO DE IDENTIDAD Y MAESTR    A (V5.0)
+    //          MÓDULO DE IDENTIDAD Y MAESTRÍA (V5.0)
     // =========================================================
 
     const THRESHOLD_LEARNING = 5;
     const THRESHOLD_FREESTYLE = cfg.freestyle_threshold || 20;
 
-    // DEFINICI     N DE TIERS DE MAESTR    A (Base)
-    // A     ADIDO: Tier "Gran Maestro" para 50+ games
+    // DEFINICIÓN DE TIERS DE MAESTRÍA (Base)
+    // AÑADIDO: Tier "Gran Maestro" para 50+ games
     const MASTERY_TIERS = [
-        { games: 50, wr: 0.60, pts: 2.5, label: "           GRAN MAESTRO" }, // Nuevo Top Tier
-        { games: 25, wr: 0.65, pts: 1.5, label: "         OTP" },
-        { games: 15, wr: 0.80, pts: 2.0, label: "       EL DESTINO (GOD)" },
-        { games: 11, wr: 0.70, pts: 1.0, label: "          Main" },
-        { games: 13, wr: 0.60, pts: 0.5, label: "          S    lido" } // Bajado WR a 55% para ser m    s permisivo en "S    lido"
+        { games: 50, wr: 0.60, pts: 2.5, label: "GRAN MAESTRO" }, // Nuevo Top Tier
+        { games: 25, wr: 0.65, pts: 1.5, label: "OTP" },
+        { games: 15, wr: 0.80, pts: 2.0, label: "EL DESTINO (GOD)" },
+        { games: 11, wr: 0.70, pts: 1.0, label: "Main" },
+        { games: 13, wr: 0.60, pts: 0.5, label: "Sólido" } // Bajado WR a 55% para ser más permisivo en "Sólido"
     ];
 
     if (isNewChamp) {
-        // ... (L    gica de Aprendizaje/Freestyle se mantiene igual) ...
+        // ... (Lógica de Aprendizaje/Freestyle se mantiene igual) ...
          if (totalUniqueChamps <= THRESHOLD_LEARNING) {
             pointsObj.total = safeAdd(pointsObj.total, cfg.learning_bonus || 0.1);
-            pointsObj.notes.push(`          Aprendizaje (Champ #${totalUniqueChamps})`);
+            pointsObj.notes.push(`Aprendizaje (Champ #${totalUniqueChamps})`);
         }
         else if (totalUniqueChamps > THRESHOLD_FREESTYLE) {
             const excessChamps = totalUniqueChamps - THRESHOLD_FREESTYLE;
             let penaltyMultiplier = Math.min(3.0, 1 + (excessChamps * 0.1)); 
             let basePenalty = (!isGoodPerformance) ? (cfg.freestyle_penalty || -2.5) * 1.5 : (cfg.freestyle_penalty || -1.5);
-            let noteLabel = (!isGoodPerformance) ? "         Freestyle Irresponsable" : "         Freestyle";
+            let noteLabel = (!isGoodPerformance) ? "Freestyle Irresponsable" : "Freestyle";
 
             pointsObj.total = safeAdd(pointsObj.total, basePenalty * penaltyMultiplier);
             pointsObj.notes.push(`${noteLabel} (Champ #${totalUniqueChamps}, Pen x${penaltyMultiplier.toFixed(1)})`);
         }
     } 
     else {
-        // === B. CAMPE     N DE LA POOL ===
+        // === B. CAMPEÓN DE LA POOL ===
 
-        // 1. Bono Especialista (Pool peque    a)
+        // 1. Bono Especialista (Pool pequeña)
         if (totalUniqueChamps <= (cfg.specialist_threshold || 8)) {
-            // ... (L    gica de Especialista se mantiene) ...
+            // ... (Lógica de Especialista se mantiene) ...
              if ((String(result) || '').includes('Win') && isGoodPerformance && champGames >= 5) {
                 pointsObj.total = safeAdd(pointsObj.total, 0.25);
-                pointsObj.notes.push(`       Especialista`);
+                pointsObj.notes.push(`Especialista`);
             } 
             else if (!(String(result))().includes("Win") && !isGoodPerformance && champGames >= 10) {
                  pointsObj.total = safeAdd(pointsObj.total, -1.0); 
-                 pointsObj.notes.push(`             OTP Gap (Especialista fallido)`);
+                 pointsObj.notes.push(`OTP Gap (Especialista fallido)`);
             }
         }
 
-        // 2. C    lculo de Maestr    a PRO (Solo Victorias)
+        // 2. Cálculo de Maestría PRO (Solo Victorias)
         if ((String(result) || '').includes('Win')) {
             if (typeof champGames !== 'undefined' && typeof realWR !== 'undefined') {
                 
                 if (!isGoodPerformance) {
-                    pointsObj.notes.push(`          Carried (WR ${realWRText} pero invisible hoy)`);
+                    pointsObj.notes.push(`Carried (WR ${realWRText} pero invisible hoy)`);
                 } 
                 else {
                     // A. BUSCAR TIER BASE
@@ -1912,35 +1912,35 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
                         // Escalado por WR excesivo (Premium WR)
                         if (realWR > 0.60) mPts += (realWR - 0.60) * 4.0;
                         
-                        // ---           BONUS POR KDA HIST     RICO (Refinado) ---
+                        // ---           BONUS POR KDA HISTÓRICO (Refinado) ---
                         let kdaMult = 1.0;
                         
-                        // TIER 3: LEVIAT    N (KDA 7.0+ y m    n 10 partidas) -> Aumentado requisito juegos
+                        // TIER 3: LEVIATÁN (KDA 7.0+ y mín 10 partidas) -> Aumentado requisito juegos
                         if (champTotalKDA >= 7.0 && champGames >= 10) {
                             kdaMult = 1.35; 
-                            rankLabel += "         Leviat    n"; // Icono drag    n
+                            rankLabel += "Leviatán"; // Icono dragón
                         }
-                        // TIER 2: GOD (KDA 5.0+ y m    n 8 partidas)
+                        // TIER 2: GOD (KDA 5.0+ y mín 8 partidas)
                         else if (champTotalKDA >= 5.0 && champGames >= 8) {
                             kdaMult = 1.25; 
-                            rankLabel += "       God";
+                            rankLabel += "God";
                         } 
-                        // TIER 1: S     LIDO (KDA 3.5+)
+                        // TIER 1: SÓLIDO (KDA 3.5+)
                         else if (champTotalKDA >= 3.5) {
                             kdaMult = 1.10; 
                         }
 
                         // --- 3. Multiplicador de Rendimiento ACTUAL (El "Gatekeeper") ---
-                        // Si hoy has jugado "normal" (no carry), el bonus hist    rico se aplica menos.
-                        // Si hoy has jugado "incre    ble", el bonus hist    rico se potencia.
+                        // Si hoy has jugado "normal" (no carry), el bonus histórico se aplica menos.
+                        // Si hoy has jugado "increíble", el bonus histórico se potencia.
                         
                         let pMult = 1.0;
                         let kda_val_local = (k + a) / Math.max(1, d_stats); 
                         
                         // Rendimiento EXCELENTE hoy
                         if (kda_val_local >= 4.0 || (p.challenges?.killParticipation || 0) >= 0.70) {
-                            pMult = 1.0 + (Math.min(kda_val_local, 10) * 0.02); // Peque    o extra
-                            rankLabel += "          Prime"; 
+                            pMult = 1.0 + (Math.min(kda_val_local, 10) * 0.02); // Pequeño extra
+                            rankLabel += "Prime"; 
                         }
                         // Rendimiento MEDIOCRE hoy (pero ganaste) -> Nerf al multiplicador de historia
                         // Si tu media es de Dios (7.0) pero hoy hiciste un 2.0 KDA, no mereces todo el bonus.
@@ -1949,7 +1949,7 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
                              rankLabel += " (Rusty)";
                         }
                         
-                        // --- 4. C    LCULO FINAL ---
+                        // --- 4. CÁLCULO FINAL ---
                         let fPts = mPts * kdaMult * pMult;
                         
                         // 5. Bono Racha (Consistencia inmediata)
@@ -1972,7 +1972,7 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
     // v12.0: Misiones Secretas
       if (k === 8 && d_stats === 8 && a === 8) {
             pointsObj.total += cfg.perfect_kda_777_points;
-            pointsObj.notes.push(`Misión Secreta: 888P    ker`);
+            pointsObj.notes.push(`Misión Secreta: 888Póker`);
       }
       if (k === 7 && d_stats === 7 && a === 7) {
             pointsObj.total += cfg.perfect_kda_777_points;
@@ -1993,7 +1993,7 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
             pointsObj.notes.push(`Misión Secreta: 33`);
       }
 */
-    // ---   NUEVO! L     GICA DE MISIONES DIN    MICAS ---
+    // ---   NUEVO! LÓGICA DE MISIONES DINÁMICAS ---
     const missions = getMissions();
     const missionStateCache = getMissionStateCache();
     const playerState = missionStateCache[summonerName] || {};
@@ -2006,7 +2006,7 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
     for (const m of missions) {
       const state = playerState[m.MissionID] || { Status: 'InProgress', CurrentValue: '' };
 
-      // Si ya est     completada (y no es 'Single' para re-contar), saltar
+      // Si ya está completada (y no es 'Single' para re-contar), saltar
       if (state.Status === 'Completed' ) continue;
 
       let missionCompleted = false;
@@ -2015,7 +2015,7 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
       // --- A. Misiones Acumulativas ---
       if (m.Tracking === 'Cumulative') {
         
-        // A.1. Tipos que usan un Set (Listas     nicas)
+        // A.1. Tipos que usan un Set (Listas únicas)
         if (m.Tipo === 'CHAMPION_REGION' || m.Tipo === 'UNIQUE_LANES') {
           let progressSet = new Set(state.CurrentValue ? state.CurrentValue.split(',') : []);
           
@@ -2031,7 +2031,7 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
           }
         }
         
-        // A.2.   NUEVO TIPO! (Un campe    n en X líneas)
+        // A.2.   NUEVO TIPO! (Un campeón en X líneas)
         else if (m.Tipo === 'CHAMPION_IN_UNIQUE_LANES') {
           if (champion === m.Objetivo) {
             let progressSet = new Set(state.CurrentValue ? state.CurrentValue.split(',') : []);
@@ -2045,7 +2045,7 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
           }
         }
         
-        // A.3.   NUEVO TIPO! (Polivalente: CUALQUIER campe    n en 5 líneas)
+        // A.3.   NUEVO TIPO! (Polivalente: CUALQUIER campeón en 5 líneas)
         else if (m.Tipo === 'ONE_CHAMP_ALL_LANES') {
           if (state.Status === 'Completed') continue; 
           let champMap = {};
@@ -2074,8 +2074,8 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
           
           if (state.Status === 'Completed') continue;
 
-          // --- FIX: NORMALIZACI     N DE ROL ---
-          // Creamos una variable temporal para la comparaci    n
+          // --- FIX: NORMALIZACIÓN DE ROL ---
+          // Creamos una variable temporal para la comparación
           let laneToCheck = lane;
           if (laneToCheck === 'UTILITY') laneToCheck = 'SUPPORT'; 
           // --------------------------------
@@ -2116,7 +2116,7 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
                 ];
             }
 
-            // Solo contamos si el campe    n est     en la lista
+            // Solo contamos si el campeón está en la lista
             if (targetList.includes(champion)) {
                 let val = parseInt(state.CurrentValue) || 0;
                 if (state.Status !== 'Completed') {
@@ -2144,7 +2144,7 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
                 increment = p.largestMultiKill === 5 ? 1 : 0;
             }
 
-            // Solo sumar si hemos hecho algo esta partida Y la misi    n no est     completa
+            // Solo sumar si hemos hecho algo esta partida Y la misión no está completa
             if (increment > 0 && state.Status !== 'Completed') {
                 val += increment;
                 newValue = val.toString();
@@ -2155,7 +2155,7 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
         }
       } // <-- FIN DEL BLOQUE 'Cumulative'
       
-      // --- B. Misiones de Partida     nica ---
+      // --- B. Misiones de Partida única ---
       else if (m.Tracking === 'Single') {
         let completedThisGame = false;
 
@@ -2200,13 +2200,13 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
             if (teamTotalKills > 0) {
                 if (m.Objetivo === 'KILL_SHARE') {
                     const myShare = k / teamTotalKills;
-                    // Opcional: Tambi    n puedes pedir 20 min aqu     si quieres evitar abusos con pocos kills
+                    // Opcional: Tambión puedes pedir 20 min aquí si quieres evitar abusos con pocos kills
                     if (myShare >= m.ValorRequerido && duration_min >= 16) {
                          completedThisGame = true;
                     }
                 }
                 else if (m.Objetivo === 'KP') {
-                    // FIX: A    adido requisito de 20 minutos m    nimo
+                    // FIX: Añadido requisito de 20 minutos mínimo
                     if (kp >= m.ValorRequerido && duration_min >= 16) {
                         completedThisGame = true;
                     }
@@ -2248,14 +2248,14 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
           }
         }
 
-        // Actualizar estado si se complet     (Single)
+        // Actualizar estado si se completó (Single)
         if (completedThisGame) {
-          missionCompleted = true; // Se complet     en esta partida
+          missionCompleted = true; // Se completó en esta partida
           newValue = (parseInt(state.CurrentValue) || 0) + 1;
         }
       } // --- FIN DEL BLOQUE 'Single' ---
 
-      // Si la misi    n se acaba de completar O si es acumulativa y cambi     su valor
+      // Si la misión se acaba de completar O si es acumulativa y cambió su valor
       if (missionCompleted || (m.Tracking === 'Cumulative' && newValue !== state.CurrentValue)) {
         updatesToBatch.push({
           PlayerName: summonerName,
@@ -2268,11 +2268,11 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
           const rewardPts = Number(m.RecompensaPts || 0);
           pointsObj.total = (pointsObj.total || 0) + rewardPts;
 
-          //                 L     GICA DE CONTRABANDO (NO WAR):
-          // Si la misi    n da 50 puntos o m    s, a    adimos la etiqueta oculta [NW:Pts]
-          // Esto le dice a la funci    n de Guerra que NO sume estos puntos al equipo.
+          //                 LÓGICA DE CONTRABANDO (NO WAR):
+          // Si la misión da 50 puntos o más, añadimos la etiqueta oculta [NW:Pts]
+          // Esto le dice a la función de Guerra que NO sume estos puntos al equipo.
           if (rewardPts >= 20) {
-              pointsObj.notes.push(`Misión      pica: ${m.Descripcion} (+${rewardPts}pts) [NW:${rewardPts}]`);
+              pointsObj.notes.push(`Misión Épica: ${m.Descripcion} (+${rewardPts}pts) [NW:${rewardPts}]`);
           } else {
               pointsObj.notes.push(`Misión: ${m.Descripcion} (+${rewardPts}pts)`);
           }
@@ -2283,14 +2283,14 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
     if (updatesToBatch.length > 0) {
       updateMissionStateBatch(updatesToBatch);
     }
-    // --- FIN L     GICA DE MISIONES DIN    MICAS ---
+    // --- FIN LÓGICA DE MISIONES DINÁMICAS ---
 
-      /// C    LCULO DE RACHA (CORREGIDO)
+      /// CÁLCULO DE RACHA (CORREGIDO)
     let newStreak = currentStreak;
     if ((String(result) || '').includes('Win')) {
       newStreak = (currentStreak > 0) ? currentStreak + 1 : 1;
       
-      // CORRECCI     N 2: Usar safeAdd y valores por defecto si falta la config
+      // CORRECCIÓN 2: Usar safeAdd y valores por defecto si falta la config
       if (newStreak === 3) { 
           const bonus = Number(cfg.streak_3_wins_points || 1.0); 
           pointsObj.total = safeAdd(pointsObj.total, bonus); 
@@ -2315,7 +2315,7 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
       pointsObj.total = Math.round(pointsObj.total * 100) / 100;
 
     // =================================================================================
-    //            ZONA CR    TICA BLINDADA: ESCRITURA SEGURA (CORREGIDA)
+    //            ZONA CRÍTICA BLINDADA: ESCRITURA SEGURA (CORREGIDA)
     // =================================================================================
     
     // 1. PREPARAR EL CANDADO
@@ -2323,20 +2323,20 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
     try {
         lock.waitLock(30000); // Esperar turno
     } catch (e) {
-        logToSheet(`             Timeout esperando candado. Reintentando luego.`);
+        logToSheet(`Timeout esperando candado. Reintentando luego.`);
         return currentStreak;
     }
 
     try {
-        // 2. VERIFICACI     N FINAL (DENTRO DEL CANDADO)
+        // 2. VERIFICACIÓN FINAL (DENTRO DEL CANDADO)
         const lastRow = matchesSheet.getLastRow();
         let alreadyExists = false;
 
-        // --- FIX CR    TICO AQU     ---
-        // Solo intentamos leer si hay m    s de 1 fila (es decir, si hay datos aparte de la cabecera)
+        // --- FIX CRÍTICO AQUÍ ---
+        // Solo intentamos leer si hay más de 1 fila (es decir, si hay datos aparte de la cabecera)
         if (lastRow > 1) {
             // getRange(fila_inicio, col_inicio, num_filas, num_cols)
-            // Esto le    a 0 filas si lastRow era 1, causando el error "Out of bounds"
+            // Esto leía 0 filas si lastRow era 1, causando el error "Out of bounds"
             const checkData = matchesSheet.getRange(2, 1, lastRow - 1, 3).getValues();
             
             alreadyExists = checkData.some(row => 
@@ -2347,11 +2347,11 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
         // ------------------------
 
         if (alreadyExists) {
-            console.warn(`           DUPLICADO EVITADO: ${matchId} ya estaba escrita.`);
+            console.warn(`DUPLICADO EVITADO: ${matchId} ya estaba escrita.`);
         } else {
             // --- NO EXISTE: PROCEDEMOS A ESCRIBIR ---
                         // B. Actualizar Precio
-            let priceDelta = 0; // 1. Declarar aqu     fuera para evitar el error
+            let priceDelta = 0; // 1. Declarar aquí fuera para evitar el error
 
             // A. Aplicar Daño al Boss
             try { damageRaidBoss(pointsObj.total); } catch(e) {}
@@ -2363,7 +2363,7 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
             const kpClean = Math.round(kp * 100) / 100;
             const finalNotes = pointsObj.notes.join("; ");
             
-            // Convertimos el super-paquete de estad    sticas en un texto para guardarlo en una sola celda
+            // Convertimos el super-paquete de estadísticas en un texto para guardarlo en una sola celda
             const jsonStats = JSON.stringify(pointsObj.statsPayload || {});
           
             matchesSheet.appendRow([
@@ -2384,33 +2384,33 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
             //           DIVIDENDOS 3.0: ESCALA LEGENDARIA
             // ============================================================
             
-            // Solo entramos si supera el corte m    nimo de calidad (20 pts)
+            // Solo entramos si supera el corte mínimo de calidad (20 pts)
             if (pointsObj.total >= 20) {
                  let reason = "";
 
-                 // 1. Determinar el T    tulo del Dividendo (De mayor a menor)
+                 // 1. Determinar el Título del Dividendo (De mayor a menor)
                  if (pointsObj.total >= 60) {
-                     reason = "           LEYENDA VIVIENTE";
+                     reason = "LEYENDA VIVIENTE";
                  } 
                  else if (pointsObj.total >= 50) {
-                     reason = "       NIVEL DIOS";
+                     reason = "NIVEL DIOS";
                  }
                  else if (pointsObj.total >= 40) {
-                     reason = "          CLASE MAESTRA";
+                     reason = "CLASE MAESTRA";
                  }
                  else if (pointsObj.total >= 30) {
-                     reason = "         DOMINIO TOTAL";
+                     reason = "DOMINIO TOTAL";
                  }
                  else {
-                     reason = "          ALTO RENDIMIENTO";
+                     reason = "ALTO RENDIMIENTO";
                  }
 
-                 // 2. A    adir condecoraci    n si hubo Pentakill
+                 // 2. Añadir condecoración si hubo Pentakill
                  if (pointsObj.notes.some(n => n.includes("Penta") || n.includes("PENTAKILL"))) {
-                     reason += " + PENTAKILL              ";
+                     reason += " + PENTAKILL";
                  }
 
-                 // 3. Ejecutar el pago (El c    lculo matem    tico se hace dentro de distributeDividends)
+                 // 3. Ejecutar el pago (El cálculo matemático se hace dentro de distributeDividends)
                  distributeDividends(summonerName, pointsObj.total, reason);
             }
 
@@ -2418,11 +2418,11 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
             handleHotPotato(summonerName, result, matchId);
             updateRivalryProgress(summonerName, pointsObj.total);
             
-            logToSheet(`        MATCH GUARDADO: ${matchId} (${summonerName}) -> ${pointsObj.total} pts`);
+            logToSheet(`MATCH GUARDADO: ${matchId} (${summonerName}) -> ${pointsObj.total} pts`);
         }
 
     } catch (e) {
-        logToSheet(`       ERROR CR    TICO ESCRIBIENDO: ${e.message}`);
+        logToSheet(`ERROR CRÍTICO ESCRIBIENDO: ${e.message}`);
     } finally {
         lock.releaseLock(); // Soltar candado siempre
     }
@@ -2433,7 +2433,7 @@ function processMatch(matchId, puuid, summonerName, currentStreak, cfg, champDat
    }
 }
 
-/* ----------------- SCORING: computePointsDetailed (VERSI     N FINAL BALANCEADA) ----------------- */
+/* ----------------- SCORING: computePointsDetailed (VERSIÓN FINAL BALANCEADA) ----------------- */
 function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targetName, invSheet, allMatchesData, matchId) {
    try {
       if (!cfg) cfg = readConfigMap();
@@ -2441,20 +2441,20 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
     const ss = SpreadsheetApp.getActive();
    
 
-    // 1. INICIALIZACI     N DE TODAS LAS VARIABLES
-    // (Se calculan aqu     para estar disponibles en todo el c    digo)
+    // 1. INICIALIZACIÓN DE TODAS LAS VARIABLES
+    // (Se calculan aquí para estar disponibles en todo el código)
     // =====================================
-    // A. Definimos si gan    
+    // A. Definimos si ganó
     const isWin = p.win;
 
-    // B. Creamos la libreta de notas (ANTES de cualquier l    gica)
+    // B. Creamos la libreta de notas (ANTES de cualquier lógica)
     const notes = []; 
 
-    // C. Calculamos puntos base (ANTES de cualquier l    gica)
+    // C. Calculamos puntos base (ANTES de cualquier lógica)
     let total = isWin ? Number(cfg.win_points) : Number(cfg.loss_points);
     if (!isFinite(total)) total = 0;
 
-    // Funci    n applyBonus añadida
+    // Función applyBonus añadida
     function applyBonus(label, pointsToAdd) {
         total = safeAdd(total, pointsToAdd);
         notes.push(label);
@@ -2463,7 +2463,7 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
     const k = Number(p.kills || 0);
     const d = Number(p.deaths || 0);
     const a = Number(p.assists || 0);
-    // KDA seguro (evita divisi    n por cero)
+    // KDA seguro (evita división por cero)
     const kda = (k + a) / Math.max(1, d);
 
     const role = (p.teamPosition || "").toUpperCase();
@@ -2471,13 +2471,13 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
     const isSupport = ["SUPPORT", "UTILITY"].includes(role);
     const isLaner = ["TOP", "MIDDLE", "BOTTOM"].includes(role);
 
-    // --- VARIABLES CR    TICAS (MOVIDAS AL INICIO PARA EVITAR EL ERROR DE DPM) ---
+    // --- VARIABLES CRÍTICAS (MOVIDAS AL INICIO PARA EVITAR EL ERROR DE DPM) ---
     const dpm = Number(p.challenges?.damagePerMinute || 0);
     const gpm = (p.goldEarned || 0) / Math.max(1, durationMin);
     const vs = Number(p.visionScore || 0);
     const dmgTakenShare = p.challenges?.damageTakenOnTeamPercentage || 0;
     
-    // --- VARIABLES CR    TICAS (MOVIDAS AQU    ) ---
+    // --- VARIABLES CRÍTICAS (MOVIDAS AQUÍ) ---
     const myTowerDmg = Number(p.damageDealtToTurrets || 0); // <--- ESTA ES LA CLAVE
     const mostTowerDmg = Math.max(...participants.map(pt => pt.damageDealtToTurrets || 0));
     const damage = Number(p.totalDamageDealtToChampions || 0);
@@ -2485,12 +2485,12 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
     const cs = (p.totalMinionsKilled||0) + (p.neutralMinionsKilled||0);
     const csMin = durationMin > 0 ? cs / durationMin : 0;
 
-    // 2. M    tricas de Eficiencia Baus
+    // 2. Métricas de Eficiencia Baus
     const tdpm = durationMin > 0 ? myTowerDmg / durationMin : 0; // Daño a torres por minuto
     const dmgPerDeath = myTowerDmg / Math.max(1, d); // Daño a torres por cada muerte
     
     // Detectar si es un Tanque Real (no un Teemo Top)
-    // Criterio: Rol de Tanque Y ha recibido al menos el 20% del da    o total del equipo
+    // Criterio: Rol de Tanque Y ha recibido al menos el 20% del daño total del equipo
     const isTankRole = ["TOP", "JUNGLE", "SUPPORT", "UTILITY"].includes(role);
 
     const isRealTank = isTankRole && dmgTakenShare > 0.30;
@@ -2500,13 +2500,13 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
     const hardCCCount = Number(p.challenges?.enemyChampionImmobilizations || 0);
     const hardCCPerMin = durationMin > 0 ? hardCCCount / durationMin : 0;
 
-    // 2. TOTAL CC (Puntuación de Tiempo) -> Mide "Presi    n Constante"
+    // 2. TOTAL CC (Puntuación de Tiempo) -> Mide "Presión Constante"
     // Variable: timeCCingOthers (Incluye Slows de Ashe, Nasus, etc.)
     const totalCCScore = Number(p.timeCCingOthers || 0);
     const totalCCPerMin = durationMin > 0 ? totalCCScore / durationMin : 0;
 
     // =====================================================
-    // 1.b DEFINICI     N DE VARIABLES FALTANTES
+    // 1.b DEFINICIÓN DE VARIABLES FALTANTES
     // =====================================================
     
     // Supervivencia
@@ -2522,13 +2522,13 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
     // =====================================================
 
     // ==============================================================================
-    //          CORRECCI     N APLICADA AQU     (Líneas movidas arriba)
+    //          CORRECCIÓN APLICADA AQUÍ (Líneas movidas arriba)
     // ==============================================================================
     
     let punishmentPoints = 0;
     let punishmentNotes = [];
 
-    // 1. Definimos la curaci    n ANTES de usarla
+    // 1. Definimos la curación ANTES de usarla
     let effectiveHeal = Number(p.totalHeal || 0);
     const selfHealers = ["Dr. Mundo", "Zac", "Vladimir", "Warwick", "Trundle", "Swain", "Briar", "Aatrox", "Volibear", "Maokai", "XinZhao", "Hecarim", "Kayn", "Mordekaiser"];
     
@@ -2542,12 +2542,12 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
     const utilityPerMin = durationMin > 0 ? utilityScore / durationMin : 0;
     
     
-    // --- 1.b DEFINICI     N DE VARIABLES ---
+    // --- 1.b DEFINICIÓN DE VARIABLES ---
 
     // Daño Explosivo (Burst)
     const maxCrit = Number(p.largestCriticalStrike || 0);
 
-    // Objetivos Espec    ficos
+    // Objetivos Específicos
     const exactTowers = Number(p.turretKills || 0); 
     
     // Nivel y XP
@@ -2556,7 +2556,7 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
     const allLevels = participants.map(pt => pt.champLevel || 1);
     const avgGameLevel = allLevels.reduce((a, b) => a + b, 0) / Math.max(1, allLevels.length);
 
-    // CC y Visi    n (Correcci    n cr    tica para que no fallen los bonos finales)
+    // CC y Visión (Corrección crítica para que no fallen los bonos finales)
     const ccScore = Number(p.timeCCingOthers || 0); 
     const wardsDestroyed = Number(p.wardsKilled || 0);
 
@@ -2571,11 +2571,11 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
     const dmgShare = p.challenges?.teamDamagePercentage || 0;
     const vsPerMin = vs / Math.max(1, durationMin);
 
-    // --- 1. Obtener Estad    sticas del Oponente ---
+    // --- 1. Obtener Estadísticas del Oponente ---
     // Definir oponente directo
     const opponent = participants.find(o => o.teamId !== p.teamId && o.teamPosition === p.teamPosition);
     
-    //                 FIX: Escudo Anti-Crashes por si Riot no asign     rol al enemigo
+    //                 FIX: Escudo Anti-Crashes por si Riot no asignó rol al enemigo
     const o_vs = opponent ? (opponent.visionScore || 0) : 0;
     const o_k = opponent ? Number(opponent.kills || 0) : 0;
     const o_d = opponent ? Number(opponent.deaths || 0) : 0;
@@ -2595,7 +2595,7 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
         }
     }
     
-    // ---                 RADAR DE MISIONES DE ROL (NUEVA MEC    NICA S15) ---
+    // ---                 RADAR DE MISIONES DE ROL (NUEVA MECÁNICA S15) ---
     try {
         const hiddenKeys = Object.keys(p.challenges || {}).filter(k => 
             k.toLowerCase().includes('quest') || 
@@ -2603,22 +2603,22 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
             k.toLowerCase().includes('bounty')
         );
         if (hiddenKeys.length > 0) {
-            Logger.log(`            PISTAS DE MISI     N PARA ${p.summonerName}!`);
+            Logger.log(`PISTAS DE MISIÓN PARA ${p.summonerName}!`);
             hiddenKeys.forEach(k => {
                 Logger.log(`   - ${k}: ${p.challenges[k]}`);
             });
         }
         
-        //          RADAR EXTRA: Buscar en la ra    z del participante (por si Riot no lo mete en 'challenges')
+        //          RADAR EXTRA: Buscar en la raíz del participante (por si Riot no lo mete en 'challenges')
         const rootKeys = Object.keys(p).filter(k => 
             k.toLowerCase().includes('quest') || 
             k.toLowerCase().includes('mission') ||
             (k.toLowerCase().includes('role') && !k.includes('teamPosition'))
         );
         if (rootKeys.length > 0) {
-            Logger.log(`             PISTA EN RA    Z PARA ${p.summonerName}:`);
+            Logger.log(`PISTA EN RAÍZ PARA ${p.summonerName}:`);
             rootKeys.forEach(k => {
-                // Solo logueamos si es un n    mero o string para no romper el log con objetos gigantes
+                // Solo logueamos si es un número o string para no romper el log con objetos gigantes
                 if (typeof p[k] !== 'object') Logger.log(`   - ${k}: ${p[k]}`);
             });
         }
@@ -2627,7 +2627,7 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
     }
     // ----------------------------------------
   
-   // --- FIX: Definir KP tambi    n aqu     para que no falle el c    lculo de puntos ---
+   // --- FIX: Definir KP tambión aquí para que no falle el cálculo de puntos ---
     let kp = 0;
     if (p.challenges && typeof p.challenges.killParticipation === "number") {
         kp = Number(p.challenges.killParticipation);
@@ -2653,10 +2653,10 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
         // Calculamos la diferencia de oro por minuto (GDPM)
         const goldDiffPerMin = durationMin > 0 ? goldDiff / durationMin : 0;
 
-        // --- A.            CORAZ     N PARTIDO (Derrota Ajustada) ---
+        // --- A.            CORAZÓN PARTIDO (Derrota Ajustada) ---
         if (goldDiffPerMin < 130 ) {
              total = total * 0.75; 
-             notes.push(`           Coraz    n Partido (Final muy ajustado)`);
+             notes.push(`Corazón Partido (Final muy ajustado)`);
         }
         
         // --- B.                STOMPEADA (Derrota Aplastante) ---
@@ -2666,7 +2666,7 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
              
              if (!isAfkMitigated) {
                  total -= 1.5; 
-                 notes.push(`               Stompeada en Contra (Gap de -${(goldDiff/1000).toFixed(1)}k oro)`);
+                 notes.push(`Stompeada en Contra (Gap de -${(goldDiff/1000).toFixed(1)}k oro)`);
              }
         }
     }
@@ -2677,8 +2677,8 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
     if (!isWin) {
         
         // --- A.                 EL PILAR (Resistencia KDA/Farm) ---
-        // L    gica mejorada: Diferencia entre Carries y Supports.
-        // Requisito com    n: Morir menos que la media del equipo (-1.5 de margen).
+        // Lógica mejorada: Diferencia entre Carries y Supports.
+        // Requisito común: Morir menos que la media del equipo (-1.5 de margen).
         // Requisito Anti-AFK: Tener un KP decente (>30%) para demostrar que intentaste ayudar.
         
         const deathLimit = Math.max(0, teamAvgDeaths - 1.5);
@@ -2687,10 +2687,10 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
         if (d <= deathLimit) {
             // CASO 1: LANERS/JUNGLE (Requiere Farm y Presencia)
             if (!isSupport) {
-                // Bajamos CS a 7.0 porque en derrota es dif    cil farmear si te asedian
+                // Bajamos CS a 7.0 porque en derrota es difícil farmear si te asedian
                 if (csMin >= 8.0 && kp >= 0.50) isPillar = true; 
             } 
-            // CASO 2: SUPPORT (Requiere mucha Presencia y Visi    n)
+            // CASO 2: SUPPORT (Requiere mucha Presencia y Visión)
             else {
                 const vspm = durationMin > 0 ? (p.visionScore || 0) / durationMin : 0;
                 if (kp >= 0.50 && vspm >= 1.5) isPillar = true;
@@ -2699,15 +2699,15 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
 
         if (isPillar) {
             total = safeAdd(total, 1.0, "El Pilar", notes);
-            notes.push("         El Pilar (KDA s    lido en derrota)");
+            notes.push("El Pilar (KDA sólido en derrota)");
         }
 
         // --- ESTRUCTURAS DE EQUIPO (Torres e Inhibidores) ---
         const teamtowers = teamInfo?.towerCount || 0;
         const teamInhibs = teamInfo?.inhibitorCount || 0; // <-- 1. Renombrado a teamInhibs
 
-        // C    lculo: 0.1 por Torre / 0.25 por Inhibidor
-        let teamstructurePoints = (teamtowers * 0.1) + (teamInhibs * 0.25); // <-- 2. Actualizado aqu    
+        // Cálculo: 0.1 por Torre / 0.25 por Inhibidor
+        let teamstructurePoints = (teamtowers * 0.1) + (teamInhibs * 0.25); // <-- 2. Actualizado aquí
 
         if (teamstructurePoints > 0) {
             // 1. PUNTOS SILENCIOSOS: Se suman siempre al total
@@ -2715,8 +2715,8 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
 
             // 2. ETIQUETA SOLO EN STOMP:
             // Solo imprimimos si tirasteis 9+ Torres (casi todas) O 2+ Inhibidores
-            if (teamtowers >= 9 || teamInhibs >= 2) { // <-- 3. Actualizado aqu    
-                notes.push(`                Demolici    n Total (${teamtowers}T / ${teamInhibs}I)`); // <-- 4. Actualizado aqu    
+            if (teamtowers >= 9 || teamInhibs >= 2) { // <-- 3. Actualizado aquí
+                notes.push(`Demolición Total (${teamtowers}T / ${teamInhibs}I)`); // <-- 4. Actualizado aquí
             }
         }
 
@@ -2726,14 +2726,14 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
         // =========================================================
       } // <--- Esta llave cierra el bloque if(!isWin) anterior de mitigaciones. NO LA BORRES.
 
-      // 1. PREPARACI     N DE DATOS DE EQUIPO
+      // 1. PREPARACIÓN DE DATOS DE EQUIPO
       const myTeamStats = participants.filter(pt => pt.teamId === p.teamId);
       
-      // FIX: C    lculo real y seguro de las stats globales de tu equipo
+      // FIX: Cálculo real y seguro de las stats globales de tu equipo
       const teamTotalKillsLocal = myTeamStats.reduce((acc, pt) => acc + (Number(pt.kills) || 0), 0) || 1;
       const teamTotalDmgLocal = myTeamStats.reduce((acc, pt) => acc + (Number(pt.totalDamageDealtToChampions) || 0), 0) || 1;
 
-      // 2. FUNCI     N DE PUNTUACI     N DE IMPACTO (El Algoritmo Multilínea)
+      // 2. FUNCIÓN DE PUNTUACIÓN DE IMPACTO (El Algoritmo Multilínea)
       const calculateAdaptiveScore = (pt) => {
           const pRole = String(pt.teamPosition || "").toUpperCase();
           
@@ -2757,10 +2757,10 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
           const pKP = (pK + pA) / Math.max(1, teamTotalKillsLocal);
           const pDmgShare = pDmg / teamTotalDmgLocal;
           
-          // Base Universal: El KDA y la participaci    n siempre importan, morir siempre resta.
+          // Base Universal: El KDA y la participación siempre importan, morir siempre resta.
           let finalScore = (pKDA * 10) + (pKP * 100) - (pD * 5);
 
-          // Escalado Espec    fico por Rol (Equilibrado para un máximo te    rico de ~400-450 pts)
+          // Escalado Específico por Rol (Equilibrado para un máximo teórico de ~400-450 pts)
           if (pRole === "UTILITY" || pRole === "SUPPORT") {
               finalScore += (pVis * 2.5) + (pHealShield / 150) + (pCC * 1.5);
           } 
@@ -2778,7 +2778,7 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
           return finalScore;
       };
 
-      // 3. ENCONTRAR AL L    DER Y AL SEGUNDO
+      // 3. ENCONTRAR AL LÍDER Y AL SEGUNDO
       let myScore = 0;
       let allScores = [];
 
@@ -2795,23 +2795,23 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
       const maxTeamScore = allScores[0];
       const secondBestScore = allScores.length > 1 ? allScores[1] : 0;
 
-      // 4. VERIFICACI     N:   SOY EL MEJOR?
+      // 4. VERIFICACIÓN:   SOY EL MEJOR?
       const amITtheBest = myScore >= maxTeamScore;
 
       // 5. FILTROS DE DIGNIDAD (No puedes ser MVP si fedeaste o te escondiste)
       const maxDeathsAllowed = Math.max(7, durationMin / 4); 
       const disqualified = (kda < 2.0) || (d > maxDeathsAllowed) || (kp < 0.50);
 
-      // 6. C    LCULO PROGRESIVO Y APLICACI     N
+      // 6. CÁLCULO PROGRESIVO Y APLICACIÓN
       if (amITtheBest && !disqualified) {
           
-          // F     RMULA PROGRESIVA: Diferencia entre t     y el 2   mejor jugador de tu equipo.
+          // FÓRMULA PROGRESIVA: Diferencia entre tú y el 2   mejor jugador de tu equipo.
           const scoreGap = myScore - secondBestScore;
           
-          // Generamos una etiqueta din    mica seg    n el rol para el log
+          // Generamos una etiqueta dinámica según el rol para el log
           let mvpReason = "";
           if (isSupport) {
-              mvpReason = `(Visi    n ${vs} | KP ${(kp*100).toFixed(0)}%)`;
+              mvpReason = `(Visión ${vs} | KP ${(kp*100).toFixed(0)}%)`;
           } else if (isJungle) {
               const objK = (Number(p.damageDealtToObjectives || 0) / 1000).toFixed(1);
               mvpReason = `(Objs ${objK}k | KP ${(kp*100).toFixed(0)}%)`;
@@ -2831,7 +2831,7 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
               mvpPts = parseFloat(mvpPts.toFixed(2));
               
               total = safeAdd(total, mvpPts, "MVP Bonus", notes);
-              notes.push(`         MVP de la Partida ${mvpReason} (+${mvpPts} pts)`);
+              notes.push(`MVP de la Partida ${mvpReason} (+${mvpPts} pts)`);
               
           } else {
               //                 MVP DEL PERDEDOR (Consuelo)
@@ -2841,7 +2841,7 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
               svpPts = parseFloat(svpPts.toFixed(2));
 
               total = safeAdd(total, svpPts, "SVP Bonus", notes);
-              notes.push(`                MVP del Perdedor ${mvpReason} (+${svpPts} pts)`);
+              notes.push(`MVP del Perdedor ${mvpReason} (+${svpPts} pts)`);
           }
       }
 
@@ -2855,46 +2855,46 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
         const baronKills = Number(p.baronKills || 0);
         const dragonKills = Number(p.dragonKills || 0); //   NUEVO!
 
-        // 1. ROBO      PICO CERTIFICADO (La m    trica oficial de "Robo")
-        // Ocurre cuando el enemigo hizo la mayor parte del da    o y t     lo rematas.
+        // 1. ROBO ÉPICO CERTIFICADO (La métrica oficial de "Robo")
+        // Ocurre cuando el enemigo hizo la mayor parte del daño y tú lo rematas.
         if (stolenCount > 0) {
              //   Premio gordo! Por defecto 5.0 puntos por cada robo.
              const stealPts = (cfg.laner_steal_points || 5.0) * stolenCount;
              total = safeAdd(total, stealPts, "Laner Steal", notes);
-             notes.push(`                  LANER STEAL! (x${stolenCount} robos     picos)`);
+             notes.push(`LANER STEAL! (x${stolenCount} robos épicos)`);
         }
 
         // 2. ASEGURAR NASHOR (Clutch)
-        // Si mataste al Bar    n y NO cont     como robo (stolenCount < baronKills),
-        // significa que lo aseguraste t     (tu jungla fall     o no estaba).
+        // Si mataste al Barón y NO contó como robo (stolenCount < baronKills),
+        // significa que lo aseguraste tú (tu jungla falló o no estaba).
         if (baronKills > 0) {
-             // Si tenemos m    s kills de bar    n que robos registrados, premiamos la diferencia
+             // Si tenemos más kills de barón que robos registrados, premiamos la diferencia
              const securedBarons = Math.max(0, baronKills - stolenCount);
              
              if (securedBarons > 0) {
                  const baronPts = securedBarons * 2.0; 
                  total = safeAdd(total, baronPts, "Laner Nashor", notes);
-                 notes.push(`         Laner asegur     Nashor (x${securedBarons})`);
+                 notes.push(`Laner aseguró Nashor (x${securedBarons})`);
              }
         }
 
-        // 3. ASEGURAR DRAG     N (Nuevo)
-        // Igual que el Bar    n, pero con Dragones.
+        // 3. ASEGURAR DRAGÓN (Nuevo)
+        // Igual que el Barón, pero con Dragones.
         if (dragonKills > 0) {
-             // Calculamos cu    ntos dragones aseguraste que NO fueron robos oficiales
-             // (Asumimos que los robos de 'stolenCount' priorizan Barones, es una estimaci    n segura)
+             // Calculamos cuántos dragones aseguraste que NO fueron robos oficiales
+             // (Asumimos que los robos de 'stolenCount' priorizan Barones, es una estimación segura)
              const securedDragons = Math.max(0, dragonKills - Math.max(0, stolenCount - baronKills));
 
              if (securedDragons > 0) {
-                 const dragPts = securedDragons * 0.5; // 1 punto por drag    n asegurado siendo Laner
+                 const dragPts = securedDragons * 0.5; // 1 punto por dragón asegurado siendo Laner
                  total = safeAdd(total, dragPts, "Laner Dragon", notes);
-                 notes.push(`         Laner asegur     Drag    n (x${securedDragons})`);
+                 notes.push(`Laner aseguró Dragón (x${securedDragons})`);
              }
         }
     }
 
-    // ---   NUEVO! C    LCULO PREVIO DE MITIGACI     N JG DIFF ---
-    // (Se calcula aqu     para poder usarlo en la penalización de "Fugitivo de Objetivos")
+    // ---   NUEVO! CÁLCULO PREVIO DE MITIGACIÓN JG DIFF ---
+    // (Se calcula aquí para poder usarlo en la penalización de "Fugitivo de Objetivos")
     let willReceiveJgMitigation = false; // Variable de control
     if (!p.win && durationMin >= 15 && !isJungle) {
         
@@ -2910,13 +2910,13 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
                                ((teamInfo.enemyHorde || 0) / 3);
             
             if (enObjScore - myObjScore >= 2) {
-                willReceiveJgMitigation = true; //   Se cumple la condici    n!
+                willReceiveJgMitigation = true; //   Se cumple la condición!
             }
         }
     }
 
     // =====================================================
-    // --- PENALIZACI     N: STOMPEADO V4.0 (Lane Gap Progresivo) ---
+    // --- PENALIZACIÓN: STOMPEADO V4.0 (Lane Gap Progresivo) ---
     // =====================================================
     // Solo Laners (Top, Mid, Bot). 
     if (isLaner) {
@@ -2925,10 +2925,10 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
         // 1. BASELINE: Empezamos a considerar desventaja grave a partir de -1000 de Oro/XP.
         if (laneDeficit < -1000) {
             
-            // 2. F     RMULA PROGRESIVA: Por cada 1 de d    ficit extra, restamos -0.0015 puntos.
+            // 2. FÓRMULA PROGRESIVA: Por cada 1 de déficit extra, restamos -0.0015 puntos.
             // Ej: -1500 -> (1500 - 1000) * -0.0015 = -0.75 pts (Muy similar a tu antiguo -1.0)
             // Ej: -2500 -> (2500 - 1000) * -0.0015 = -2.25 pts (Muy similar a tu antiguo -2.0)
-            // Ej: -3500 -> (3500 - 1000) * -0.0015 = -3.75 pts (Castiga m    s si el feed fue brutal)
+            // Ej: -3500 -> (3500 - 1000) * -0.0015 = -3.75 pts (Castiga más si el feed fue brutal)
             const deficitAmount = Math.abs(laneDeficit);
             let gapPenalty = -((deficitAmount - 1000) * 0.0015);
             
@@ -2938,9 +2938,9 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
             // Solo aplicamos y etiquetamos si el castigo es notable (<= -0.75)
             if (gapPenalty <= -0.75) {
                 // 3. ETIQUETAS ORIGINALES
-                let label = "          Gap en Línea";
+                let label = "Gap en Línea";
                 if (laneDeficit <= -2500) {
-                    label = "               Stompeado en Línea";
+                    label = "Stompeado en Línea";
                 }
                 
                 gapPenalty = parseFloat(gapPenalty.toFixed(2));
@@ -2951,24 +2951,24 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
     }
 
     // =====================================================
-    // --- PENALIZACI     N: CARRY DE ADORNO V4.1 (Bajo Impacto Progresivo) ---
+    // --- PENALIZACIÓN: CARRY DE ADORNO V4.1 (Bajo Impacto Progresivo) ---
     // =====================================================
     if (["MIDDLE", "BOTTOM", "JUNGLE", "TOP"].includes(role) && durationMin > 20) {
         
         const dmgShare = p.challenges?.teamDamagePercentage || 0;
         
-        //                 FIX: Lista oficial de tanques que no tienen por qu     hacer da    o
+        //                 FIX: Lista oficial de tanques que no tienen por qué hacer daño
         const pureTanks = ["Shen", "Ornn", "Sion", "Maokai", "Malphite", "Dr. Mundo", "Cho'Gath", "Tahm Kench", "Rammus", "Zac", "Sejuani", "Nautilus", "Leona", "Braum", "Alistar", "Taric", "Rell", "Galio", "Amumu", "Nunu", "Poppy", "Skarner"];
 
-        // EXCEPCI     N: Es un tanque de la lista, o mitig     una barbaridad (>35k), o es un rol de tanque que absorbi     mucho da    o.
+        // EXCEPCIÓN: Es un tanque de la lista, o mitigó una barbaridad (>35k), o es un rol de tanque que absorbió mucho daño.
         const isTankyStats = isRealTank || (p.damageSelfMitigated > 35000) || pureTanks.includes(p.championName);
 
         if (!isTankyStats) { 
-            // 1. BASELINE: Siendo Carry/Bruiser, hacer menos del 17% (0.17) del da    o empieza a ser deficiente.
+            // 1. BASELINE: Siendo Carry/Bruiser, hacer menos del 17% (0.17) del daño empieza a ser deficiente.
             const baseDmgShare = 0.17;
             
             if (dmgShare < baseDmgShare) {
-                // 2. F     RMULA PROGRESIVA: Restas -0.35 pts por cada 1% que te falte
+                // 2. FÓRMULA PROGRESIVA: Restas -0.35 pts por cada 1% que te falte
                 let carryPenalty = -((baseDmgShare - dmgShare) * 35.0);
                 
                 // Cap de seguridad (Max -5.0 pts por no pegar nada)
@@ -2976,14 +2976,14 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
 
                 // Aplicar solo si es relevante
                 if (carryPenalty <= -0.5) {
-                    let label = "           Bajo Impacto";
+                    let label = "Bajo Impacto";
                     if (dmgShare < 0.11) { // Menos del 11% ya es Fantasma
-                        label = "          Carry Fantasma";
+                        label = "Carry Fantasma";
                     }
 
                     carryPenalty = parseFloat(carryPenalty.toFixed(2));
                     total = safeAdd(total, carryPenalty);
-                    notes.push(`${label} (${(dmgShare*100).toFixed(1)}% da    o, ${carryPenalty} pts)`);
+                    notes.push(`${label} (${(dmgShare*100).toFixed(1)}% daño, ${carryPenalty} pts)`);
                 }
             }
         }
@@ -2991,7 +2991,7 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
 
     // =====================================================
     //               BONO DE DUELO v5.2 (EL ALGORITMO DEFINITIVO + EARLY GAME)
-    // Evaluaci    n Integral y Asim    trica por Rol
+    // Evaluación Integral y Asimétrica por Rol
     // =====================================================
     if (opponent && durationMin >= 15) { 
         let duelScore = 0; 
@@ -3004,7 +3004,7 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
         const o_a = Number(opponent.assists || 0);
         const o_kda = (o_k + o_a) / Math.max(1, o_d);
         
-        // --- 1. SOLO KILLS (La humillaci    n m    xima) ---
+        // --- 1. SOLO KILLS (La humillación máxima) ---
         const mySolo = p.challenges?.soloKills || 0;
         const oppSolo = opponent.challenges?.soloKills || 0;
         const soloDiff = mySolo - oppSolo;
@@ -3034,7 +3034,7 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
             if (!duelNotes.includes("Roam")) duelNotes.push("Roam");
         }
 
-        // --- 3. DOMINIO ECON     MICO FINAL (Oro Total) ---
+        // --- 3. DOMINIO ECONÓMICO FINAL (Oro Total) ---
         const laneGoldDiff = (p.goldEarned||0) - (opponent.goldEarned||0);
         const goldThresh = isSupport ? 400 : 700; 
         
@@ -3078,7 +3078,7 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
              }
         }
 
-        // --- 5. ESPEC    FICO DE LANERS (EARLY GAME + PLACAS + CS) ---
+        // --- 5. ESPECÍFICO DE LANERS (EARLY GAME + PLACAS + CS) ---
         if (isLaner) {
             
             // A. Ventaja Neta de Línea (Min 14)
@@ -3095,7 +3095,7 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
                 if (!duelNotes.includes("Oro Early")) duelNotes.push("Oro Early");
             }
 
-            // B. Denegaci    n de Nivel (Min 14)
+            // B. Denegación de Nivel (Min 14)
             const myLvlLead = Number(p.challenges?.maxLevelLeadLaneOpponent || 0);
             const oppLvlLead = Number(opponent.challenges?.maxLevelLeadLaneOpponent || 0);
             if (myLvlLead >= 1) {
@@ -3146,7 +3146,7 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
             }
         }
 
-        // --- 6. ESPEC    FICO DE JUNGLA (El Rey del Bosque) ---
+        // --- 6. ESPECÍFICO DE JUNGLA (El Rey del Bosque) ---
         if (isJungle) {
             // A. Presencia en Mapa (Ganks / KP)
             const myKP = (p.challenges?.killParticipation || 0);
@@ -3162,7 +3162,7 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
                 if (!duelNotes.includes("Ganks")) duelNotes.push("Ganks");
             }
 
-            // B. Control de Objetivos      picos y Robos (Smite Gap)
+            // B. Control de Objetivos Épicos y Robos (Smite Gap)
             const myObjs = (p.dragonKills||0) + (p.baronKills||0) + (p.riftHeraldKills||0);
             const oppObjs = (opponent.dragonKills||0) + (opponent.baronKills||0) + (opponent.riftHeraldKills||0);
             const mySteals = p.challenges?.epicMonstersStolen || 0;
@@ -3183,7 +3183,7 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
                 if(!duelNotes.includes("Objs")) duelNotes.push("Objs");
             }
 
-            // Si le robaste monstruos     picos directamente
+            // Si le robaste monstruos épicos directamente
             if (mySteals > oppSteals) {
                 duelScore += 1.5 * (mySteals - oppSteals);
                 duelNotes.push("Smite Gap");
@@ -3221,32 +3221,32 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
                 if (!duelNotes.includes("Invades")) duelNotes.push("Invades");
             }
 
-            // E. Visi    n en Jungla
+            // E. Visión en Jungla
             const myVis = p.visionScore || 0;
             const oppVis = opponent.visionScore || 0;
             const visDiff = myVis - oppVis;
             if (visDiff > 20) {
                 duelScore += Math.min(1.0, visDiff / 25);
-                if(!duelNotes.includes("Visi    n")) duelNotes.push("Visi    n");
+                if(!duelNotes.includes("Visión")) duelNotes.push("Visión");
             } else if (visDiff < -20) {
                 duelScore -= Math.min(1.0, Math.abs(visDiff / 25));
-                if (!duelNotes.includes("Visi    n")) duelNotes.push("Visi    n");
+                if (!duelNotes.includes("Visión")) duelNotes.push("Visión");
             }
         }
 
-        // --- 7. ESPEC    FICO DE SUPPORTS (Guerra de Visi    n) ---
+        // --- 7. ESPECÍFICO DE SUPPORTS (Guerra de Visión) ---
         if (isSupport) {
             const myVis = (p.visionScore || 0) + (p.wardsKilled || 0);
             const oppVis = (opponent.visionScore || 0) + (opponent.wardsKilled || 0);
             const visDiff = myVis - oppVis;
             if (visDiff > 15) { 
                 duelScore += Math.min(2.0, visDiff / 10); 
-                duelNotes.push("Visi    n"); 
+                duelNotes.push("Visión"); 
                 dominanceCount++; 
                 keyRoleDominance = true;
             } else if (visDiff < -15) { 
                 duelScore -= Math.min(2.0, Math.abs(visDiff / 10)); 
-                if (!duelNotes.includes("Visi    n")) duelNotes.push("Visi    n");
+                if (!duelNotes.includes("Visión")) duelNotes.push("Visión");
             }
         }
 
@@ -3260,7 +3260,7 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
             if (!duelNotes.includes("KDA")) duelNotes.push("KDA");
         }
 
-        // --- 9. EVALUACI     N Y APLICACI     N FINAL ---
+        // --- 9. EVALUACIÓN Y APLICACIÓN FINAL ---
         const reason = duelNotes.length > 0 ? `(${duelNotes.join(", ")})` : "";
         duelScore = Math.min(8.0, Math.max(-8.0, duelScore)); 
         
@@ -3269,17 +3269,17 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
 
         if (isKing) {
             let finalScore = parseFloat((duelScore + 1.0).toFixed(2));
-            applyBonus(`           REY DE LA L    NEA ${reason}`, Math.min(8.0, finalScore));
+            applyBonus(`REY DE LA LÍNEA ${reason}`, Math.min(8.0, finalScore));
         } else if (duelScore >= 1.5) {
-            applyBonus(`              Duelo Ganado ${reason}`, parseFloat(duelScore.toFixed(2)));
+            applyBonus(`Duelo Ganado ${reason}`, parseFloat(duelScore.toFixed(2)));
         } else if (duelScore <= -1.5) {
             const isProtected = willReceiveJgMitigation || notes.some(n => n.includes("Mitigación") || n.includes("AFK") || n.includes("Camp"));
             if (!isProtected) {
                  let penaltyScore = duelScore < -4.0 ? (duelScore - 1.0) : duelScore;
-                 // Mantenemos el applyBonus para que la l    gica lo guarde y reste los puntos
-                 applyBonus(`          Duelo Perdido ${reason}`, parseFloat(Math.max(-8.0, penaltyScore).toFixed(2)));
+                 // Mantenemos el applyBonus para que la lógica lo guarde y reste los puntos
+                 applyBonus(`Duelo Perdido ${reason}`, parseFloat(Math.max(-8.0, penaltyScore).toFixed(2)));
             } else {
-                 notes.push(`                Duelo Protegido (Mitigación Activa)`);
+                 notes.push(`Duelo Protegido (Mitigación Activa)`);
             }
         }
     }
@@ -3289,10 +3289,10 @@ function computePointsDetailed(p, participants, durationMin, teamInfo, cfg, targ
 // ==========================================================
 if (!isWin && durationMin >= 15) {
 
-    // 1. PREPARACI     N DE DATOS
+    // 1. PREPARACIÓN DE DATOS
     const teamMates = myTeam.filter(m => m.puuid !== p.puuid);
     const teamTotalDmg = myTeam.reduce((acc, m) => acc + (m.totalDamageDealtToChampions || 0), 0);
-    const teamTotalKills = teamInfo.totalKills || 1; // Evitar divisi    n por cero
+    const teamTotalKills = teamInfo.totalKills || 1; // Evitar división por cero
 
     let heavyTeammates = 0;   // Feeders o Trolls (Carga completa = 1.0)
     let uselessTeammates = 0; // Fantasmas inofensivos (Media carga = 0.5)
@@ -3311,7 +3311,7 @@ if (!isWin && durationMin >= 15) {
         const mDmgShare = teamTotalDmg > 0 ? mDmg / teamTotalDmg : 0;
 
         // --- A. CRITERIO DE "ANCLA" (Feeder / Troll) ---
-        // 1. Feeder R    pido: Muere mucho (>0.27/min) y KDA bajo (<1.2). [Ajustado para Ryze]
+        // 1. Feeder Rápido: Muere mucho (>0.27/min) y KDA bajo (<1.2). [Ajustado para Ryze]
         const isFastFeeder = (mDPM >= 0.25 && mKDA < 1.2);
         
         // 2. Feeder Absoluto: Muere 9+ veces y KDA bajo (<1.3).
@@ -3327,11 +3327,11 @@ if (!isWin && durationMin >= 15) {
             heavyTeammates++;
         }
         
-        // --- B. CRITERIO DE "FANTASMA" (In    til / AFK Farm) ---
-        // Baja participaci    n (<30%) Y Bajo da    o (<14%)
+        // --- B. CRITERIO DE "FANTASMA" (Inútil / AFK Farm) ---
+        // Baja participación (<30%) Y Bajo daño (<14%)
         else if (mKP < 0.30 && mDmgShare < 0.14) {
             
-            // EXCEPCI     N: Splitpusher Real
+            // EXCEPCIÓN: Splitpusher Real
             if (mTurretDmg > 8000) {
                 decentTeammates++; 
             } 
@@ -3354,38 +3354,38 @@ if (!isWin && durationMin >= 15) {
     const teamLoad = heavyTeammates + (uselessTeammates * 0.5);
 
     // =========================================================
-    //           ASIGNACI     N DE PUNTOS
+    //           ASIGNACIÓN DE PUNTOS
     // =========================================================
 
-    // --- REQUISITO BASE: T     no fuiste el problema ---
+    // --- REQUISITO BASE: Tú no fuiste el problema ---
     const myDmgShare = teamTotalDmg > 0 ? (p.totalDamageDealtToChampions || 0) / teamTotalDmg : 0;
     const amINotTheProblem = (kda >= 1.5) || (myDmgShare > 0.25 && kda > 1.2);
 
     if (teamLoad >= 1.0 && amINotTheProblem) {
         
-        // TIER 3: ESP    RITU ESPARTANO (Carga >= 3.0)
+        // TIER 3: ESPÍRITU ESPARTANO (Carga >= 3.0)
         if (teamLoad >= 3.0) {
              total = safeAdd(total, 3.5, "Spartan Spirit", notes);
-             notes.push(`                Esp    ritu Espartano (Team Gap Extremo: Carga ${teamLoad})`);
+             notes.push(`Espíritu Espartano (Team Gap Extremo: Carga ${teamLoad})`);
         } 
         // TIER 2: ELO HELL (Carga >= 2.0)
         else if (teamLoad >= 2.0) {
              total = safeAdd(total, 2.5, "Elo Hell", notes);
-             notes.push(`          Elo Hell (Team Gap Alto: Carga ${teamLoad})`);
+             notes.push(`Elo Hell (Team Gap Alto: Carga ${teamLoad})`);
         }
         // TIER 1: EL ANCLA (Carga >= 1.0)
         else {
              total = safeAdd(total, 1.5, "Heavy Anchor", notes);
-             notes.push(`        El Ancla (Mitigación: ${heavyTeammates} lastres detectados)`);
+             notes.push(`El Ancla (Mitigación: ${heavyTeammates} lastres detectados)`);
         }
     }
 
-    // --- NIVEL 2: TIT    N ATLAS (Solo Carry) ---
+    // --- NIVEL 2: TITÁN ATLAS (Solo Carry) ---
     const isWorthyCarry = (kda >= 2.5) || (myDmgShare >= 0.28 && kda >= 2.0);
 
     if (decentTeammates === 0 && isWorthyCarry) {
          total = safeAdd(total, 5.0, "Titan Atlas", notes);
-         notes.push("         TIT    N ATLAS (1v9 Absoluto)");
+         notes.push("TITÁN ATLAS (1v9 Absoluto)");
     }}
 
     
@@ -3393,24 +3393,24 @@ if (!isWin && durationMin >= 15) {
     //           JUSTICIERO V4.0 (Cortar Rachas Progresivo)
     // =====================================================
     // Variable: challenges.shutdownsCollected
-    // Premia cortar la diversi    n del rival (Bounties).
+    // Premia cortar la diversión del rival (Bounties).
     
     const shutdowns = Number(p.challenges?.shutdownsCollected || 0);
     
     if (shutdowns >= 1) {
-        // F     RMULA PROGRESIVA: Cada shutdown otorga +0.45 puntos constantes.
+        // FÓRMULA PROGRESIVA: Cada shutdown otorga +0.45 puntos constantes.
         // 1 = +0.45 pts | 2 = +0.90 pts | 3 = +1.35 pts | 5 = +2.25 pts
         let shutdownPts = shutdowns * 0.45;
         
-        let label = "          Justiciero";
+        let label = "Justiciero";
         if (shutdowns >= 3) {
-            label = "          POLIC    A DE LA DIVERSI     N";
+            label = "POLICÍA DE LA DIVERSIÓN";
         }
 
         // Redondeo limpio
         shutdownPts = parseFloat(shutdownPts.toFixed(2));
         
-        // Sumamos los puntos y a    adimos la nota
+        // Sumamos los puntos y añadimos la nota
         total = safeAdd(total, shutdownPts);
         notes.push(`${label} (${shutdowns} rachas cortadas, +${shutdownPts} pts)`);
     }
@@ -3420,10 +3420,10 @@ if (!isWin && durationMin >= 15) {
     // =========================================================
     const soloKills = Number(p.challenges?.soloKills || 0);
 
-    // Umbral m    nimo para empezar a puntuar
+    // Umbral mínimo para empezar a puntuar
     if (soloKills >= 3) {
         
-        // F     RMULA PROGRESIVA M    GICA: (soloKills - 2) * 0.55
+        // FÓRMULA PROGRESIVA MÁGICA: (soloKills - 2) * 0.55
         // Con esto logramos exactamente tus antiguos escalones pero sin saltos bruscos:
         // 3 kills -> (3 - 2) * 0.55 = +0.55 pts
         // 5 kills -> (5 - 2) * 0.55 = +1.65 pts  (Tu antiguo tier daba 1.75)
@@ -3435,15 +3435,15 @@ if (!isWin && durationMin >= 15) {
         duelPoints = Math.max(0, Math.min(6.0, duelPoints));
 
         // MANTENEMOS TODAS TUS ETIQUETAS ORIGINALES
-        let duelLabel = "              Duelista";
+        let duelLabel = "Duelista";
         if (soloKills >= 10) {
             duelLabel = "           1v9 MACHINE";
         } 
         else if (soloKills >= 7) {
-            duelLabel = "               Rey de la Arena";
+            duelLabel = "Rey de la Arena";
         } 
         else if (soloKills >= 5) {
-            duelLabel = "         Maestro del 1v1";
+            duelLabel = "Maestro del 1v1";
         }
 
         duelPoints = parseFloat(duelPoints.toFixed(2));
@@ -3458,15 +3458,15 @@ if (!isWin && durationMin >= 15) {
     let kdaBonus = 0;
     let kdaLabel = "";
 
-    // Ajuste por Rol: A los Supports se les exige un poco m    s de KDA base
+    // Ajuste por Rol: A los Supports se les exige un poco más de KDA base
     const baseKDA = isSupport ? 3.0 : 2.2; 
     const lowKDA = isSupport ? 1.8 : 1.5;
 
     // A. KDA POSITIVO (Premios)
     if (kda > baseKDA) {
         
-        // 1. C    LCULO BASE (Curva de Rendimientos Decrecientes)
-        // Usamos Math.sqrt (ra    z cuadrada) para que los primeros puntos sean valiosos, 
+        // 1. CÁLCULO BASE (Curva de Rendimientos Decrecientes)
+        // Usamos Math.sqrt (raíz cuadrada) para que los primeros puntos sean valiosos, 
         // pero evite que KDAs inflados (ej. 25.0) rompan el mercado.
         // Ej: KDA 6.2 (Diff 4.0) -> sqrt(4.0) = 2.0 * 1.25 = +2.50 pts
         // Ej: KDA 11.2 (Diff 9.0) -> sqrt(9.0) = 3.0 * 1.25 = +3.75 pts
@@ -3475,13 +3475,13 @@ if (!isWin && durationMin >= 15) {
         // 2.                 FILTRO ANTI "KDA PLAYER" (Multiplicador de Impacto)
         // Tu KDA solo es valioso si te manchaste las manos.
         let impactMult = 1.0;
-        const expectedKP = (role === "TOP") ? 0.35 : 0.45; // Al Top se le permite estar m    s aislado
+        const expectedKP = (role === "TOP") ? 0.35 : 0.45; // Al Top se le permite estar más aislado
 
         if (kp < expectedKP) {
             impactMult = Math.max(0.3, kp / expectedKP); 
         }
 
-        //                 FIX: A    adimos "!isRealTank" para no castigar a Shen, Sejuani, Zac...
+        //                 FIX: Añadimos "!isRealTank" para no castigar a Shen, Sejuani, Zac...
         if (["MIDDLE", "BOTTOM", "JUNGLE"].includes(role) && dmgShare < 0.15 && !isRealTank) {
             impactMult *= 0.5; // Reducimos el premio a la mitad
         }
@@ -3493,20 +3493,20 @@ if (!isWin && durationMin >= 15) {
         kdaBonus = Math.min(5.0, kdaBonus); 
 
         // 3. ETIQUETAS (LORE)
-        if (kdaBonus >= 3.5) kdaLabel = `          KDA DE DIOS`;
-        else if (kdaBonus >= 2.0) kdaLabel = `          KDA      LITE`;
-        else if (kdaBonus >= 1.0) kdaLabel = `         KDA Excelente`;
-        else kdaLabel = `          KDA S    lido`;
+        if (kdaBonus >= 3.5) kdaLabel = `KDA DE DIOS`;
+        else if (kdaBonus >= 2.0) kdaLabel = `KDA ÉLITE`;
+        else if (kdaBonus >= 1.0) kdaLabel = `KDA Excelente`;
+        else kdaLabel = `KDA Sólido`;
         
-        //          SHAME TAG: Si el filtro de cobard    a actu     duramente y ten    as buen KDA...
+        //          SHAME TAG: Si el filtro de cobardía actuó duramente y tenías buen KDA...
         if (impactMult <= 0.65 && kda >= 4.5) {
-             kdaLabel = `                KDA Player (Jug     a no morir)`; 
+             kdaLabel = `KDA Player (Jugó a no morir)`; 
         }
     }
     
     // B. KDA NEGATIVO (Castigos)
     else if (kda < lowKDA) {
-        // F    rmula progresiva inversa: M    s te alejas del m    nimo, m    s te quita.
+        // Fórmula progresiva inversa: Más te alejas del mínimo, más te quita.
         // Ej: KDA 0.5 (Se espera 1.5) -> (1.5 - 0.5) * 2.5 = -2.5 pts
         kdaBonus = -((lowKDA - kda) * 2.5);
         
@@ -3514,10 +3514,10 @@ if (!isWin && durationMin >= 15) {
         if (kp < 0.20 && durationMin > 15) kdaBonus *= 1.25;
 
         kdaBonus = Math.max(-4.0, kdaBonus); // Cap máximo de -4.0
-        kdaLabel = `           KDA Deficiente`;
+        kdaLabel = `KDA Deficiente`;
     }
 
-    // APLICACI     N FINAL
+    // APLICACIÓN FINAL
     if (kdaBonus !== 0) {
         kdaBonus = parseFloat(kdaBonus.toFixed(2));
         total = safeAdd(total, kdaBonus, "KDA Scaling", notes);
@@ -3531,13 +3531,13 @@ if (!isWin && durationMin >= 15) {
     
     if (p.win && openNexus >= 1) {
         // Ganar con el nexo al descubierto es el climax de League of Legends.
-        // Multiplicamos esto si encima hiciste un da    o bestial (Carry de Base)
+        // Multiplicamos esto si encima hiciste un daño bestial (Carry de Base)
         let numanciaPts = 3.5;
         
-        if (dmgShare >= 0.30) numanciaPts += 1.5; // Fuiste t     quien defendi     la base
+        if (dmgShare >= 0.30) numanciaPts += 1.5; // Fuiste tú quien defendió la base
         
         total = safeAdd(total, numanciaPts, "Base Defense", notes);
-        notes.push(`                DEFENSA NUMANTINA (Gan     con el Nexo a 1 HP, +${numanciaPts} pts)`);
+        notes.push(`DEFENSA NUMANTINA (Ganó con el Nexo a 1 HP, +${numanciaPts} pts)`);
     }
 
     // =====================================================
@@ -3547,43 +3547,43 @@ if (!isWin && durationMin >= 15) {
     const earlyTurrets = Number(p.challenges?.kTurretsDestroyedBeforePlatesFall || 0);
 
     if (earlyTurrets > 0) {
-        // F     RMULA PROGRESIVA: Tirar la primera torre da +1.5. Si tiran 2 antes del 14, es un stomp abusivo.
+        // FÓRMULA PROGRESIVA: Tirar la primera torre da +1.5. Si tiran 2 antes del 14, es un stomp abusivo.
         // 1 Torre -> +1.5 pts | 2 Torres -> +3.0 pts | 3 Torres -> +4.5 pts
         let earlyPts = earlyTurrets * 1.5;
         earlyPts = Math.min(4.5, parseFloat(earlyPts.toFixed(2)));
 
-        let label = earlyTurrets >= 2 ? "              APISONADORA (Early Stomp)" : "         Presi    n Temprana";
+        let label = earlyTurrets >= 2 ? "APISONADORA (Early Stomp)" : "Presión Temprana";
         
         total = safeAdd(total, earlyPts, "Early Demolition", notes);
         notes.push(`${label} (${earlyTurrets} torres enteras pre-min 14, +${earlyPts} pts)`);
     }
 
     // =====================================================
-    //          EL SE     UELO PERFECTO (Baiter / Camped)
+    //          EL SEÑUELO PERFECTO (Baiter / Camped)
     // =====================================================
-    // Si moriste mucho (Feeder), pero ganaste y resulta que te comiste todo el da    o del mundo 
-    // sin ser un tanque (Ej: Eres un ADC o Mid Inm    vil).
+    // Si moriste mucho (Feeder), pero ganaste y resulta que te comiste todo el daño del mundo 
+    // sin ser un tanque (Ej: Eres un ADC o Mid Inmóvil).
     const isSquishy = ["BOTTOM", "MIDDLE"].includes(role) && !isRealTank;
     const survivedBursts = Number(p.challenges?.tookLargeDamageSurvived || 0);
     const selfMitigatedDmg = Number(p.damageSelfMitigated || 0);
 
     if (isSquishy && p.win && d >= 6 && survivedBursts >= 2) {
         
-        // F     RMULA: Te damos puntos por cada vez que te hicieron un 'Full Focus' y tu equipo lo aprovech    .
+        // FÓRMULA: Te damos puntos por cada vez que te hicieron un 'Full Focus' y tu equipo lo aprovechó.
         let baitPts = survivedBursts * 0.75;
         baitPts = Math.min(3.0, parseFloat(baitPts.toFixed(2)));
 
         total = safeAdd(total, baitPts, "Camped Mitigation", notes);
-        notes.push(`         El Se    uelo (Campeado pero aguant     ${survivedBursts} focus, +${baitPts} pts)`);
+        notes.push(`El Señuelo (Campeado pero aguantó ${survivedBursts} focus, +${baitPts} pts)`);
     }
 
     // =====================================================
-    //               TENSI     N DE LIGA (LEAGUE API) - PROGRESIVO
+    //               TENSIÓN DE LIGA (LEAGUE API) - PROGRESIVO
     // =====================================================
     const leagueData = fetchLeaguePressure(p.puuid, cfg.riot_region);
     const currentLP = leagueData.lp;
 
-    // --- A. PRESI     N DE ASCENSO (80 - 100 LP) ---
+    // --- A. PRESIÓN DE ASCENSO (80 - 100 LP) ---
     if (currentLP >= 80) {
         // PROGRESIVO: A los 80 LP te da +0.5 pts, a los 99 LP te da +2.4 pts
         let promoPts = (currentLP - 75) * 0.1;
@@ -3591,36 +3591,36 @@ if (!isWin && durationMin >= 15) {
 
         if (p.win) {
             total = safeAdd(total, promoPts, "High Stakes Win", notes);
-            notes.push(`          Partida de Ascenso Superada (${currentLP} LP, +${promoPts} pts)`);
+            notes.push(`Partida de Ascenso Superada (${currentLP} LP, +${promoPts} pts)`);
         } else {
             // Si pierde a 99 LP, el tilt es masivo, se le consuela un poco (+1.0 fijo)
             total = safeAdd(total, 1.0, "Promo Tilt Mitigation", notes);
-            notes.push(`           Se ahog     en la orilla (Perdi     a ${currentLP} LP)`);
+            notes.push(`Se ahogó en la orilla (Perdía ${currentLP} LP)`);
         }
     }
     
     // --- B. AL BORDE DEL ABISMO (0 LP) ---
     else if (currentLP === 0) {
         if (p.win) {
-            // Ganar a 0 LP salva tu rango, tiene much    simo valor psicol    gico
+            // Ganar a 0 LP salva tu rango, tiene muchísimo valor psicológico
             total = safeAdd(total, 2.5, "Demotion Saved", notes);
-            notes.push(`                Salvada Milagrosa (Gan     a 0 LP, +2.5 pts)`);
+            notes.push(`Salvada Milagrosa (Ganó a 0 LP, +2.5 pts)`);
         } else {
-            // Perder a 0 LP implica descender o estar a punto. Castigo an    mico.
+            // Perder a 0 LP implica descender o estar a punto. Castigo anémico.
             total = safeAdd(total, -2.0, "Demotion Loss", notes);
-            notes.push(`           Ca    da al Abismo (Perdi     a 0 LP, -2.0 pts)`);
+            notes.push(`Caída al Abismo (Perdía 0 LP, -2.0 pts)`);
         }
     }
 
     // --- C. RACHA CALIENTE (API OFICIAL) ---
-    // Riot marca "hotStreak: true" cuando ganas 3 o m    s seguidas.
+    // Riot marca "hotStreak: true" cuando ganas 3 o más seguidas.
     if (leagueData.hotStreak && p.win) {
         total = safeAdd(total, 1.5, "Official Hot Streak", notes);
-        notes.push(`          Racha Oficial de Riot (HotStreak, +1.5 pts)`);
+        notes.push(`Racha Oficial de Riot (HotStreak, +1.5 pts)`);
     }
 
       // =====================================================
-    //          M     DULO DE FARMEO (CS/MIN) V4.1 - ETIQUETAS CORREGIDAS
+    //          MÓDULO DE FARMEO (CS/MIN) V4.1 - ETIQUETAS CORREGIDAS
     // =====================================================
     if (!isSupport) { 
         
@@ -3630,10 +3630,10 @@ if (!isWin && durationMin >= 15) {
         // 2. Calcular la diferencia exacta con la media
         const csDiff = csMin - baseCS;
         
-        // 3. Aplicar multiplicador (Progresi    n Continua y Buffada)
+        // 3. Aplicar multiplicador (Progresión Continua y Buffada)
         let csPts = csDiff * 1.80;
         
-        // 4. Limitar los puntos máximos y m    nimos (Caps de Seguridad)
+        // 4. Limitar los puntos máximos y mínimos (Caps de Seguridad)
         csPts = Math.max(-6.0, Math.min(6.0, csPts));
         
         // Perdonar el mal farm si hubo Remake o Surrender al 15
@@ -3649,26 +3649,26 @@ if (!isWin && durationMin >= 15) {
             if (csPts > 0) {
                 // TIERS POSITIVOS (Solo si ganaste puntos)
                 if (isJungle) {
-                    if (csMin >= 8.5) label = "          TARZAN MODE (Perfect Pathing)";
-                    else if (csMin >= 8.0) label = "         ASPIRADORA DE JUNGLA";
-                    else if (csMin >= 7.0) label = "         Pathing Excelente";
-                    else label = "          Buen Farm";
+                    if (csMin >= 8.5) label = "TARZAN MODE (Perfect Pathing)";
+                    else if (csMin >= 8.0) label = "ASPIRADORA DE JUNGLA";
+                    else if (csMin >= 7.0) label = "Pathing Excelente";
+                    else label = "Buen Farm";
                 } else { // Laners
-                    if (csMin >= 10.0) label = "           DIOS DEL FARM (Chovy Mode)";
-                    else if (csMin >= 9.0) label = "         ASPIRADORA HUMANA";
-                    else if (csMin >= 8.0) label = "         Farm de Pro";
-                    else label = "          Buen Farm";
+                    if (csMin >= 10.0) label = "DIOS DEL FARM (Chovy Mode)";
+                    else if (csMin >= 9.0) label = "ASPIRADORA HUMANA";
+                    else if (csMin >= 8.0) label = "Farm de Pro";
+                    else label = "Buen Farm";
                 }
             } else {
                 // TIERS NEGATIVOS (Solo si perdiste puntos)
                 if (isJungle) {
-                    if (csMin < 4.0) label = "                Perdido en el Bosque";
-                    else if (csMin < 5.0) label = "         Alergia a los Campamentos";
-                    else label = "           Jungla Hambriento"; 
+                    if (csMin < 4.0) label = "Perdido en el Bosque";
+                    else if (csMin < 5.0) label = "Alergia a los Campamentos";
+                    else label = "Jungla Hambriento"; 
                 } else { // Laners
-                    if (csMin < 4.5) label = "         Alergia a los Minions";
-                    else if (csMin < 5.5) label = "           D    ficit de Farm Severo";
-                    else label = "           D    ficit de Farm"; 
+                    if (csMin < 4.5) label = "Alergia a los Minions";
+                    else if (csMin < 5.5) label = "Déficit de Farm Severo";
+                    else label = "Déficit de Farm"; 
                 }
             }
 
@@ -3678,7 +3678,7 @@ if (!isWin && durationMin >= 15) {
             // Sumar al total general
             total = safeAdd(total, finalPts);
             
-            // Construir la nota (Ej: "           DIOS DEL FARM (Chovy Mode) (10.8/m, +6.48 pts)")
+            // Construir la nota (Ej: "DIOS DEL FARM (Chovy Mode) (10.8/m, +6.48 pts)")
             const sign = finalPts > 0 ? '+' : '';
             notes.push(`${label} (${csMin.toFixed(1)}/m, ${sign}${finalPts} pts)`);
         }
@@ -3688,21 +3688,21 @@ if (!isWin && durationMin >= 15) {
     //          EL PESCADOR V4.0 (Cazadas por Minuto Progresivo)
     // =====================================================
     // Variable: challenges.pickKillWithAlly
-    // Mide cu    ntas veces cazaste a un enemigo aislado.
+    // Mide cuántas veces cazaste a un enemigo aislado.
     
     let pickKills = Number(p.challenges?.pickKillWithAlly || 0);
 
     // Calculamos el ritmo: Picks por minuto
     const pickPerMin = durationMin > 0 ? pickKills / durationMin : 0;
 
-    // REQUISITO M    NIMO: 4 cazadas totales para empezar a evaluar
+    // REQUISITO MÍNIMO: 4 cazadas totales para empezar a evaluar
     if (pickKills >= 4) {
         
         // 1. BASELINE: 0.50 cazadas por minuto.
         const basePick = 0.50;
         
         if (pickPerMin > basePick) {
-            // 2. F     RMULA PROGRESIVA: Multiplicador de 6.25
+            // 2. FÓRMULA PROGRESIVA: Multiplicador de 6.25
             let pickPts = (pickPerMin - basePick) * 6.25;
             
             // Cap de seguridad
@@ -3711,9 +3711,9 @@ if (!isWin && durationMin >= 15) {
             // Solo aplicamos si la cantidad es relevante (>= 0.75)
             if (pickPts >= 0.75) {
                 // 3. ETIQUETAS ORIGINALES
-                let label = "                Oportunista";
-                if (pickPerMin >= 1.10) label = "          ABDUCTOR ALIEN    GENA";
-                else if (pickPerMin >= 0.82) label = "         EL PESCADOR";
+                let label = "Oportunista";
+                if (pickPerMin >= 1.10) label = "ABDUCTOR ALIENÍGENA";
+                else if (pickPerMin >= 0.82) label = "EL PESCADOR";
 
                 pickPts = parseFloat(pickPts.toFixed(2));
                 total = safeAdd(total, pickPts);
@@ -3726,7 +3726,7 @@ if (!isWin && durationMin >= 15) {
     //            EL CANDADO V4.0 (Setup de Kills Progresivo)
     // =====================================================
     // Variable: challenges.immobilizeAndKillWithAlly
-    // T     lo agarras, tu equipo lo mata. La definici    n de Support/Tanque Carry.
+    // Tú lo agarras, tu equipo lo mata. La definición de Support/Tanque Carry.
     const setupKills = Number(p.challenges?.immobilizeAndKillWithAlly || 0);
     
     // Calculamos Setup por Minuto (SPM)
@@ -3741,7 +3741,7 @@ if (!isWin && durationMin >= 15) {
         const baseSetup = 0.20;
         
         if (setupPerMin > baseSetup) {
-            // 2. F     RMULA PROGRESIVA: Multiplicador de 5.0
+            // 2. FÓRMULA PROGRESIVA: Multiplicador de 5.0
             let setupPts = (setupPerMin - baseSetup) * 5.0;
             
             // Cap de seguridad (Max 3.5 puntos)
@@ -3752,9 +3752,9 @@ if (!isWin && durationMin >= 15) {
                 gotSetupReward = true;
                 
                 // 3. ETIQUETAS ORIGINALES
-                let label = "               En Bandeja";
-                if (setupPerMin >= 0.65) label = "               MAESTRO DE T    TERES";
-                else if (setupPerMin >= 0.50) label = "           EL CANDADO";
+                let label = "En Bandeja";
+                if (setupPerMin >= 0.65) label = "MAESTRO DE TÍTERES";
+                else if (setupPerMin >= 0.50) label = "EL CANDADO";
 
                 setupPts = parseFloat(setupPts.toFixed(2));
                 total = safeAdd(total, setupPts);
@@ -3767,19 +3767,19 @@ if (!isWin && durationMin >= 15) {
     //           JOHN WICK V3.0 (Outplays Progresivo)
     // =====================================================
     // Variable: challenges.outnumberedKills
-    // Mide veces que matas estando en inferioridad num    rica (1v2, 2v3, etc).
+    // Mide veces que matas estando en inferioridad numérica (1v2, 2v3, etc).
     
     const johnWickKills = Number(p.challenges?.outnumberedKills || 0);
     const wickPerMin = durationMin > 0 ? johnWickKills / durationMin : 0;
 
-    // REQUISITO M    NIMO: Al menos 2 jugadas totales.
+    // REQUISITO MÍNIMO: Al menos 2 jugadas totales.
     if (johnWickKills >= 2) {
         
-        // 1. BASELINE: 0.05 outplays por minuto (algo muy b    sico).
+        // 1. BASELINE: 0.05 outplays por minuto (algo muy básico).
         const baseWick = 0.05;
 
         if (wickPerMin > baseWick) {
-            // 2. F     RMULA PROGRESIVA: Multiplicador de 15.0
+            // 2. FÓRMULA PROGRESIVA: Multiplicador de 15.0
             // Ej: a 0.28 (Baba Yaga) -> (0.28 - 0.05) * 15 = 3.45 pts (Casi los 3.5 que dabas)
             // Ej: a 0.17 (Hitman) -> (0.17 - 0.05) * 15 = 1.80 pts (Casi los 1.5 que dabas)
             // Ej: a 0.10 (Outplays) -> (0.10 - 0.05) * 15 = 0.75 pts (Exacto a lo que dabas)
@@ -3791,9 +3791,9 @@ if (!isWin && durationMin >= 15) {
             if (wickPts >= 0.5) {
                 // 3. ETIQUETAS ORIGINALES INTACTAS
                 let rankLabel = "";
-                if (wickPerMin >= 0.28) rankLabel = `             BABA YAGA`;
-                else if (wickPerMin >= 0.17) rankLabel = `                Hitman`;
-                else rankLabel = `               Outplays`;
+                if (wickPerMin >= 0.28) rankLabel = `BABA YAGA`;
+                else if (wickPerMin >= 0.17) rankLabel = `Hitman`;
+                else rankLabel = `Outplays`;
 
                 wickPts = parseFloat(wickPts.toFixed(2));
                 total = safeAdd(total, wickPts);
@@ -3811,28 +3811,28 @@ if (!isWin && durationMin >= 15) {
     const ambushKills = Number(p.challenges?.killAfterHiddenWithAlly || 0);
     const ambushPerMin = durationMin > 0 ? ambushKills / durationMin : 0;
 
-    // REQUISITO: M    nimo 2 para evitar sesgos en partidas muy cortas o suerte puntual
+    // REQUISITO: Mínimo 2 para evitar sesgos en partidas muy cortas o suerte puntual
     if (ambushKills >= 3) {
         
         // TIER 3: SOMBRA LETAL (> 0.20/min) 
         // Ritmo absurdo. Ej: 6 emboscadas en 30 min (1 cada 5 min).
         if (ambushPerMin >= 0.25) {
             total = safeAdd(total, 3.0, "Ninja God", notes);
-            notes.push(`         SOMBRA LETAL (${ambushKills} emboscadas, ${ambushPerMin.toFixed(2)}/min)`);
+            notes.push(`SOMBRA LETAL (${ambushKills} emboscadas, ${ambushPerMin.toFixed(2)}/min)`);
         }
         
         // TIER 2: ASSASSIN'S CREED (> 0.12/min)
         // Ritmo alto. Ej: 4 emboscadas en 30 min (1 cada 7-8 min).
         else if (ambushPerMin >= 0.18) {
             total = safeAdd(total, 2.0, "Assassin", notes);
-            notes.push(`                Assassin's Creed (${ambushKills} emboscadas)`);
+            notes.push(`Assassin's Creed (${ambushKills} emboscadas)`);
         }
         
-        // TIER 1: CAMPERO T    CTICO (> 0.06/min)
+        // TIER 1: CAMPERO TÁCTICO (> 0.06/min)
         // Ritmo constante. Ej: 2 emboscadas en 30 min.
         else if (ambushPerMin >= 0.12) {
             total = safeAdd(total, 1.0, "Camper", notes);
-            notes.push(`        Campero T    ctico (${ambushKills} emboscadas)`);
+            notes.push(`Campero Táctico (${ambushKills} emboscadas)`);
         }
     }
 
@@ -3840,7 +3840,7 @@ if (!isWin && durationMin >= 15) {
     //          EL FRANCOTIRADOR (Distancia Máxima de Kill)
     // =====================================================
     // Variable: challenges.maxKillDistance
-    // Un ataque b    sico de Caitlyn son 650 unidades. La pantalla son ~1500-2000.
+    // Un ataque básico de Caitlyn son 650 unidades. La pantalla son ~1500-2000.
     const maxDist = Number(p.challenges?.maxKillDistance || 0);
 
     if (maxDist > 0) {
@@ -3848,13 +3848,13 @@ if (!isWin && durationMin >= 15) {
         // Kills desde base o medio mapa (Ezreal, Jinx, Ashe, Karthus, Gangplank)
         if (maxDist >= 10000) {
             total = safeAdd(total, 1.0, "ICBM Kill", notes);
-            notes.push(`          MISIL INTERCONTINENTAL (Kill a ${(maxDist/100).toFixed(0)}m de distancia)`);
+            notes.push(`MISIL INTERCONTINENTAL (Kill a ${(maxDist/100).toFixed(0)}m de distancia)`);
         }
         // TIER 2: SNIPER ELITE (> 3,000 unidades)
         // Kills fuera de pantalla (Xerath, Jhin, Caitlyn R, Nidalee Q max range)
         else if (maxDist >= 3000) {
             total = safeAdd(total, 0.5, "Sniper", notes);
-            notes.push(`          Sniper Elite (Kill fuera de pantalla)`);
+            notes.push(`Sniper Elite (Kill fuera de pantalla)`);
         }
     }
 
@@ -3865,17 +3865,17 @@ if (!isWin && durationMin >= 15) {
     if (diveKills > 0) {
         const divePts = diveKills * 0.75; // 0.75 pts por cada dive exitoso
         total = safeAdd(total, divePts, "Dive Master", notes);
-        notes.push(`         Dive Master (${diveKills} kills bajo torre)`);
+        notes.push(`Dive Master (${diveKills} kills bajo torre)`);
     }
 
-    // --- NUEVO: COORDINACI     N PERFECTA (Flawless Ace) ---
+    // --- NUEVO: COORDINACIÓN PERFECTA (Flawless Ace) ---
     // Variable: challenges.flawlessAces
     const cleanAces = Number(p.challenges?.flawlessAces || 0);
 
     if (cleanAces > 0) {
         const acePts = cleanAces * 0.5; // 2 puntos por cada Exterminio limpio (es raro que pase)
         total = safeAdd(total, acePts, "Clean Ace", notes);
-        notes.push(`       Exterminio Perfecto (x${cleanAces})`);
+        notes.push(`Exterminio Perfecto (x${cleanAces})`);
     }
 
 
@@ -3887,7 +3887,7 @@ if (!isWin && durationMin >= 15) {
     // Empezamos a premiar el ritmo de asesinatos a partir de 0.40 KPM
     if (kpm >= 0.40) { 
         
-        // 1. F     RMULA PROGRESIVA: Base en 0.28 KPM, multiplicador de 8.33
+        // 1. FÓRMULA PROGRESIVA: Base en 0.28 KPM, multiplicador de 8.33
         // Ej: 0.40 KPM -> (0.40 - 0.28) * 8.33 = +1.00 pts
         // Ej: 0.55 KPM -> (0.55 - 0.28) * 8.33 = +2.25 pts
         // Ej: 0.70 KPM -> (0.70 - 0.28) * 8.33 = +3.50 pts
@@ -3896,15 +3896,15 @@ if (!isWin && durationMin >= 15) {
         // Cap de seguridad máximo (+4.5 puntos, para evitar que stomps de 15 minutos rompan el sistema)
         kpmPts = Math.min(4.5, parseFloat(kpmPts.toFixed(2)));
 
-        // 2. ASIGNACI     N DE ETIQUETAS (LORE)
-        let label = "          Sicario";
+        // 2. ASIGNACIÓN DE ETIQUETAS (LORE)
+        let label = "Sicario";
         if (kpm >= 0.70) {
-            label = "             La Parca";
+            label = "La Parca";
         } else if (kpm >= 0.55) {
-            label = "           Terminator";
+            label = "Terminator";
         }
 
-        // 3. APLICACI     N
+        // 3. APLICACIÓN
         applyBonus(`${label} (${kpm.toFixed(2)} kills/min)`, kpmPts);
     }
 
@@ -3914,30 +3914,30 @@ if (!isWin && durationMin >= 15) {
     const apm = durationMin > 0 ? a / durationMin : 0;
     
     // 1. EXPECTATIVAS POR ROL (El "Punto 0")
-    //   Cu    ntas asistencias por minuto se consideran "lo normal" para tu rol?
+    //   Cuántas asistencias por minuto se consideran "lo normal" para tu rol?
     let baseAPM = 0.20; // Laners (Top, Mid, Bot) no asisten tanto
     if (isSupport) baseAPM = 0.30; // El Support DEBE asistir
-    else if (isJungle) baseAPM = 0.25; // El Jungla est     en medio
+    else if (isJungle) baseAPM = 0.25; // El Jungla está en medio
 
-    // 2. C    LCULO DE DIFERENCIA
+    // 2. CÁLCULO DE DIFERENCIA
     const apmDiff = apm - baseAPM;
     let apmPts = 0;
     let label = "";
 
     // --- A. RECOMPENSAS (Mercado Altruista) ---
     if (apmDiff > 0.10) { 
-        // F     RMULA PROGRESIVA: +4.0 pts por cada 1.0 APM por encima de lo esperado
+        // FÓRMULA PROGRESIVA: +4.0 pts por cada 1.0 APM por encima de lo esperado
         // Ej Supp: 1.15 APM (base 0.65) -> +0.50 extra * 4.0 = +2.0 pts
         // Ej Top: 0.75 APM (base 0.25) -> +0.50 extra * 4.0 = +2.0 pts
         apmPts = apmDiff * 5.0;
         apmPts = Math.min(4.5, parseFloat(apmPts.toFixed(2))); // Cap máximo de +4.5
 
-        // SISTEMA DE 5 TIERS (Din    mico seg    n la diferencia)
-        if (apmDiff >= 0.65) label = "                  MES    AS DE LA GRIETA";       // Nivel S++
-        else if (apmDiff >= 0.45) label = "                  Heroes Never die!";    // Nivel S
-        else if (apmDiff >= 0.30) label = "          Hospital Ambulante";   // Nivel A
-        else if (apmDiff >= 0.15) label = "           Enfermero";            // Nivel B
-        else label = "         Primeros Auxilios";                         // Nivel C
+        // SISTEMA DE 5 TIERS (Dinámico según la diferencia)
+        if (apmDiff >= 0.65) label = "MESÍAS DE LA GRIETA";       // Nivel S++
+        else if (apmDiff >= 0.45) label = "Heroes Never die!";    // Nivel S
+        else if (apmDiff >= 0.30) label = "Hospital Ambulante";   // Nivel A
+        else if (apmDiff >= 0.15) label = "Enfermero";            // Nivel B
+        else label = "Primeros Auxilios";                         // Nivel C
     }
     
     // --- B. PENALIZACIONES (Solo para Supports y Junglas) ---
@@ -3947,11 +3947,11 @@ if (!isWin && durationMin >= 15) {
         apmPts = (apmDiff + 0.20) * 5.0; 
         apmPts = Math.max(-3.5, parseFloat(apmPts.toFixed(2)));
 
-        if (apm < 0.15) label = "          Compa    ero de Cart    n"; // Literalmente no ha tocado a nadie
-        else label = "                              Jugador Solitario";
+        if (apm < 0.15) label = "Compañero de Cartón"; // Literalmente no ha tocado a nadie
+        else label = "Jugador Solitario";
     }
 
-    // 3. APLICACI     N
+    // 3. APLICACIÓN
     if (apmPts !== 0 && label !== "") {
         total = safeAdd(total, apmPts, "APM Scaling", notes);
         notes.push(`${label} (${apm.toFixed(2)} ast/min, ${apmPts > 0 ? '+' : ''}${apmPts} pts)`);
@@ -3962,58 +3962,58 @@ if (!isWin && durationMin >= 15) {
     // =====================================================
     if (durationMin >= 20) {
         
-        // Calcular si el jugador particip     activamente o solo se escondi    
+        // Calcular si el jugador participó activamente o solo se escondió
         // Si KP es bajo (< 25%) y no eres Splitpusher, eres un "KDA Player"
         const isPassivePlayer = (kp < 0.35) && !notes.some(n => n.includes("Split"));
-        const isLongGame = durationMin >= 35; // Mantener el 0 en late game es muy dif    cil
+        const isLongGame = durationMin >= 35; // Mantener el 0 en late game es muy difícil
 
         if (d === 0) {
             if (isPassivePlayer) {
                 // Castigo por jugar demasiado seguro sin ayudar
-                applyBonus("                KDA Player (0 muertes, bajo impacto)", 1.0);
+                applyBonus("KDA Player (0 muertes, bajo impacto)", 1.0);
             } 
             else {
                 // PREMIO REAL: Inmortalidad con impacto
-                // Si la partida fue muy larga (>35 min), vale m    s (+4.0)
+                // Si la partida fue muy larga (>35 min), vale más (+4.0)
                 // Si el KDA ya es absurdo (>15), bajamos un poco la base para no inflar (+2.0 + bonus)
                 let basePoints = (kda > 15) ? 1.5 : 3.0;
                 
                 if (isLongGame) {
                     basePoints += 1.0; // Bonus por dificultad de tiempo
-                    applyBonus("           INMORTAL LEGENDARIO (>35 min sin morir)", basePoints);
+                    applyBonus("INMORTAL LEGENDARIO (>35 min sin morir)", basePoints);
                 } else {
-                    applyBonus("           Inmortal", basePoints);
+                    applyBonus("Inmortal", basePoints);
                 }
             }
         } 
         else if (d === 1) {
             // Casi perfecto: Se mantiene igual, es un buen premio
-            applyBonus("                Casi Perfecto", 2.0);
+            applyBonus("Casi Perfecto", 2.0);
         } 
         else if (d <= 3) {
-            // Si moriste poco, pero la partida fue ETERNA (>40 min), tiene m    rito extra
+            // Si moriste poco, pero la partida fue ETERNA (>40 min), tiene mérito extra
             if (durationMin >= 40) {
-                 applyBonus("         Superviviente de Marat    n", 1.5);
+                 applyBonus("Superviviente de Maratón", 1.5);
             } else {
-                 applyBonus("         Superviviente", 1.0);
+                 applyBonus("Superviviente", 1.0);
             }
         }
     }
 
       // =====================================================
-    //                 EL OJO DE SAURON 2.0: CONTROL DE VISI     N PROGRESIVO
+    //                 EL OJO DE SAURON 2.0: CONTROL DE VISIÓN PROGRESIVO
     // =====================================================
     
-    // 1. Obtener la m    trica exacta (Visi    n por Minuto)
+    // 1. Obtener la métrica exacta (Visión por Minuto)
     const vspm = Number(p.challenges?.visionScorePerMinute || (durationMin > 0 ? vs / durationMin : 0));
 
-    // --- A. BONUS POR ROL (Escalado Matem    tico) ---
+    // --- A. BONUS POR ROL (Escalado Matemático) ---
     
-    // 1. SUPPORTS (La funci    n principal: Exigencia Máxima)
+    // 1. SUPPORTS (La función principal: Exigencia Máxima)
     if (isSupport) {
-        // F    rmula Progresiva:
+        // Fórmula Progresiva:
         // Baseline = 1.5 vspm (0 puntos). 
-        // Si tienes m    s, sumas x1.8 por cada punto. Si tienes menos, restas x2.0.
+        // Si tienes más, sumas x1.8 por cada punto. Si tienes menos, restas x2.0.
         let vspmPts = vspm > 1.5 ? (vspm - 1.5) * 1.8 : (vspm - 1.5) * 2.0;
         
         // Cap de seguridad: Max +4.5 pts | Min -3.0 pts
@@ -4022,13 +4022,13 @@ if (!isWin && durationMin >= 15) {
         // Perdonar partidas demasiado cortas (remakes o surrenders al 15)
         if (vspmPts < 0 && durationMin <= 15) vspmPts = 0; 
 
-        // Asignaci    n de Etiquetas (Lore)
+        // Asignación de Etiquetas (Lore)
         let label = "";
-        if (vspmPts >= 3.8) label = "                OJO DE SAURON";
-        else if (vspmPts >= 2.5) label = "          Mapa Iluminado";
-        else if (vspmPts >= 1.5) label = "                Control de Zona";
-        else if (vspmPts >= 0.5) label = "           Visi    n Decente";
-        else if (vspmPts <= -1.0) label = "          Support Ciego";
+        if (vspmPts >= 3.8) label = "OJO DE SAURON";
+        else if (vspmPts >= 2.5) label = "Mapa Iluminado";
+        else if (vspmPts >= 1.5) label = "Control de Zona";
+        else if (vspmPts >= 0.5) label = "Visión Decente";
+        else if (vspmPts <= -1.0) label = "Support Ciego";
         
         if (vspmPts !== 0 && label !== "") {
             vspmPts = parseFloat(vspmPts.toFixed(2));
@@ -4038,7 +4038,7 @@ if (!isWin && durationMin >= 15) {
     } 
     
     // =====================================================
-    // 2. JUNGLAS (Exigencia media-alta: Visi    n y Control)
+    // 2. JUNGLAS (Exigencia media-alta: Visión y Control)
     // =====================================================
     else if (isJungle) {
         // Baseline = 1.0 vspm (0 puntos). 
@@ -4048,17 +4048,17 @@ if (!isWin && durationMin >= 15) {
         // Cap de seguridad ampliado: Max +3.5 pts | Min -2.0 pts
         vspmPts = Math.max(-2.0, Math.min(3.5, parseFloat(vspmPts.toFixed(2))));
 
-        // Perd    n en remakes o stomps r    pidos
+        // Perdón en remakes o stomps rápidos
         if (vspmPts < 0 && durationMin <= 15) vspmPts = 0;
 
         let label = "";
         // Premios
-        if (vspmPts >= 3.0) label = "                                      EL OJO QUE TODO LO VE";
-        else if (vspmPts >= 2.0) label = "         Radar Humano";
-        else if (vspmPts >= 1.0) label = "          Vig    a de Jungla";
+        if (vspmPts >= 3.0) label = "EL OJO QUE TODO LO VE";
+        else if (vspmPts >= 2.0) label = "Radar Humano";
+        else if (vspmPts >= 1.0) label = "Vigía de Jungla";
         // Castigos
-        else if (vspmPts <= -1.5) label = "          CIEGO LEGAL";
-        else if (vspmPts <= -0.8) label = "                Lee Sin Cosplay";
+        else if (vspmPts <= -1.5) label = "CIEGO LEGAL";
+        else if (vspmPts <= -0.8) label = "Lee Sin Cosplay";
 
         if (vspmPts !== 0 && label !== "") {
             total = safeAdd(total, vspmPts, "Jungle VSPM", notes);
@@ -4072,15 +4072,15 @@ if (!isWin && durationMin >= 15) {
     else {
         // Empezamos a premiar notablemente a partir de 0.6 vspm
         if (vspm >= 0.60) {
-            // F    rmula: Base 0.5 vspm, multiplicador de 2.0
+            // Fórmula: Base 0.5 vspm, multiplicador de 2.0
             // Ej: 1.0 vspm -> (1.0 - 0.5) * 2 = +1.0 pts
             // Ej: 1.5 vspm -> (1.5 - 0.5) * 2 = +2.0 pts
             let vspmPts = (vspm - 0.5) * 2.0;
             vspmPts = Math.min(2.5, parseFloat(vspmPts.toFixed(2))); // Cap máximo en +2.5
 
-            let label = "          Ayudante de Visi    n";
-            if (vspmPts >= 2.0) label = "          Ojo de Halc    n Supremo";
-            else if (vspmPts >= 1.2) label = "          Laner Visionario";
+            let label = "Ayudante de Visión";
+            if (vspmPts >= 2.0) label = "Ojo de Halcón Supremo";
+            else if (vspmPts >= 1.2) label = "Laner Visionario";
             
             total = safeAdd(total, vspmPts, "Laner VSPM", notes);
             notes.push(`${label} (${vspm.toFixed(2)}/m, +${vspmPts} pts)`);
@@ -4088,21 +4088,21 @@ if (!isWin && durationMin >= 15) {
     }
 
     // =====================================================
-    // --- B. DOMINANCIA DE VISI     N (Support vs Oponente) ---
+    // --- B. DOMINANCIA DE VISIÓN (Support vs Oponente) ---
     // =====================================================
     if (isSupport && opponent) {
         const vsDiff = (p.visionScore || 0) - (opponent.visionScore || 0);
         
-        // Empezamos a premiar si le sacas al menos +10 de visi    n al rival
+        // Empezamos a premiar si le sacas al menos +10 de visión al rival
         if (vsDiff >= 10) { 
-            // F    rmula progresiva: +0.12 pts por cada punto de visi    n de diferencia
+            // Fórmula progresiva: +0.12 pts por cada punto de visión de diferencia
             // +20 diff = +1.20 pts | +35 diff = +3.0 pts | +45 diff = +4.2 pts
             let gapPts = (vsDiff - 10) * 0.12;
             gapPts = Math.min(4.0, parseFloat(gapPts.toFixed(2))); // Cap ampliado a +4.0
             
-            let label = "          Vision Gap";
-            if (gapPts >= 3.0) label = "                OMNISCIENCIA ABSOLUTA";
-            else if (gapPts >= 1.5) label = "          Dominio del Mapa";
+            let label = "Vision Gap";
+            if (gapPts >= 3.0) label = "OMNISCIENCIA ABSOLUTA";
+            else if (gapPts >= 1.5) label = "Dominio del Mapa";
 
             total = safeAdd(total, gapPts, "Vision Gap", notes);
             notes.push(`${label} (+${vsDiff} vs rival, +${gapPts} pts)`);
@@ -4110,28 +4110,28 @@ if (!isWin && durationMin >= 15) {
     }
 
     // =====================================================
-    //           PARTICIPACI     N DE KILLS (KP) - PROGRESIVO V4.0
+    //           PARTICIPACIÓN DE KILLS (KP) - PROGRESIVO V4.0
     // =====================================================
     if (durationMin > 12) { 
 
-        // 1. DEFINIR EXPECTATIVA BASE (El "M    nimo para no restar")
+        // 1. DEFINIR EXPECTATIVA BASE (El "Mínimo para no restar")
         // Mid/Adc empiezan en 35%
         let baseKP = 0.40; 
 
         // AJUSTE POR ROL:
         // Top: Vive en una isla -> Se le exige menos (25%)
-        // Jgl/Supp: Roamers -> Se les exige m    s (40%)
+        // Jgl/Supp: Roamers -> Se les exige más (40%)
         if (isJungle || isSupport) {
             baseKP += 0.05;
         }
 
-        // 2. F     RMULA MATEM    TICA PROGRESIVA
+        // 2. FÓRMULA MATEMÁTICA PROGRESIVA
         // Por cada 10% (0.10) por encima de tu base, ganas +1.0 punto.
         // Ej Mid: 75% KP -> (0.75 - 0.35) * 10 = +4.0 pts
         // Ej Jgl: 50% KP -> (0.50 - 0.40) * 10 = +1.0 pts
         let kpPts = (kp - baseKP) * 10.0;
         
-        // Cap de seguridad: M    ximo +4.5 pts | M    nimo -3.0 pts
+        // Cap de seguridad: Máximo +4.5 pts | Mínimo -3.0 pts
         kpPts = Math.max(-3.0, Math.min(4.5, kpPts));
 
         // 3. EXCEPCIONES PARA NO CASTIGAR (Solo si los puntos son negativos)
@@ -4144,11 +4144,11 @@ if (!isWin && durationMin >= 15) {
 
             if (isSplitpusher) {
                 kpPts = 0;
-                notes.push(`         Splitpusher Solitario (Baja KP justificada)`);
+                notes.push(`Splitpusher Solitario (Baja KP justificada)`);
             } 
             else if (isFastStomp) {
                 kpPts = 0;
-                notes.push(`       Stomp R    pido (Baja KP perdonada)`);
+                notes.push(`Stomp Rápido (Baja KP perdonada)`);
             }
             else if (isTopIsland) {
                 kpPts = 0;
@@ -4156,36 +4156,36 @@ if (!isWin && durationMin >= 15) {
             }
         }
 
-        // 4. ASIGNACI     N DE ETIQUETAS (LORE) Y APLICACI     N
+        // 4. ASIGNACIÓN DE ETIQUETAS (LORE) Y APLICACIÓN
         let label = "";
         
         // Etiquetas para rendimientos positivos
-        if (kpPts >= 3.5) label = "                Omnipresente";        // Aprox > 75% KP
-        else if (kpPts >= 2.5) label = "              Motor del Equipo"; // Aprox > 65% KP
-        else if (kpPts >= 1.5) label = "         Socio Clave";      // Aprox > 55% KP
-        else if (kpPts >= 0.5) label = "         Trabajador";       // Aprox > 45% KP
+        if (kpPts >= 3.5) label = "Omnipresente";        // Aprox > 75% KP
+        else if (kpPts >= 2.5) label = "Motor del Equipo"; // Aprox > 65% KP
+        else if (kpPts >= 1.5) label = "Socio Clave";      // Aprox > 55% KP
+        else if (kpPts >= 0.5) label = "Trabajador";       // Aprox > 45% KP
         // (Entre 0.0 y 0.5 es "Decente", no ponemos nota para no spamear)
         
         // Etiqueta para castigos (Si los puntos siguen siendo negativos tras las excepciones)
         else if (kpPts <= -0.5) {
-            label = "          Fantasma";
+            label = "Fantasma";
         }
 
-        // 5. SUMAR PUNTOS Y A     ADIR AL REGISTRO
+        // 5. SUMAR PUNTOS Y AÑADIR AL REGISTRO
         if (kpPts !== 0 && label !== "") {
             kpPts = parseFloat(kpPts.toFixed(2));
             total = safeAdd(total, kpPts);
             
-            // Genera la nota: "                Omnipresente (78% KP, +4.3 pts)" o "          Fantasma (22% KP, -1.3 pts)"
+            // Genera la nota: "Omnipresente (78% KP, +4.3 pts)" o "Fantasma (22% KP, -1.3 pts)"
             notes.push(`${label} (${(kp * 100).toFixed(0)}% KP, ${kpPts > 0 ? '+' : ''}${kpPts} pts)`);
         }
     }
 
 
     // =========================================================
-    //           M     DULO ROI V5.0: EL LOBO DE WALL STREET (PROGRESIVO)
+    //           MÓDULO ROI V5.0: EL LOBO DE WALL STREET (PROGRESIVO)
     // =========================================================
-    // Solo aplica a Laners y Junglas (Supports tienen su propia l    gica de utilidad)
+    // Solo aplica a Laners y Junglas (Supports tienen su propia lógica de utilidad)
     if (durationMin > 15 && !isSupport) {
         
         const myGold = Math.max(1, Number(p.goldEarned || 0));
@@ -4213,26 +4213,26 @@ if (!isWin && durationMin >= 15) {
         const goldRank = sortedGold.findIndex(x => x.puuid === p.puuid) + 1;
         const dmgRank = sortedDmg.findIndex(x => x.puuid === p.puuid) + 1;
 
-        // --- NIVEL 1: C    LCULO DE EFICIENCIA PURA (PROGRESIVO) ---
-        // Requisito: Haber hecho da    o relevante (>15% del total)
+        // --- NIVEL 1: CÁLCULO DE EFICIENCIA PURA (PROGRESIVO) ---
+        // Requisito: Haber hecho daño relevante (>15% del total)
         if (dmgShare > 0.15 && teamAvgROI > 0) {
             
-            // Calculamos cu    ntas veces mejor eres que la media (Ej: 1.30 = 30% mejor)
+            // Calculamos cuántas veces mejor eres que la media (Ej: 1.30 = 30% mejor)
             const roiRatio = myROI / teamAvgROI;
             
-            // F     RMULA PROGRESIVA:
+            // FÓRMULA PROGRESIVA:
             // Empezamos a premiar si igualas a la media (1.0).
             // Por cada 10% por encima de la media, ganas +0.5 pts. (Multiplicador: 5.0)
             let roiPts = (roiRatio - 1.0) * 5.0;
             
-            // Cap de seguridad: M    ximo +4.5 pts
+            // Cap de seguridad: Máximo +4.5 pts
             roiPts = Math.max(0, Math.min(4.5, roiPts));
 
-            // Filtro para no dar premios residuales (m    nimo +0.5 pts para aparecer)
+            // Filtro para no dar premios residuales (mínimo +0.5 pts para aparecer)
             if (roiPts >= 0.5) { 
-                let label = "          Inversi    n Rentable";
-                if (roiRatio >= 1.55) label = "         LOBO DE WALL STREET";
-                else if (roiRatio >= 1.25) label = "          STONKS!";
+                let label = "Inversión Rentable";
+                if (roiRatio >= 1.55) label = "LOBO DE WALL STREET";
+                else if (roiRatio >= 1.25) label = "STONKS!";
                 
                 roiPts = parseFloat(roiPts.toFixed(2));
                 total = safeAdd(total, roiPts);
@@ -4245,22 +4245,22 @@ if (!isWin && durationMin >= 15) {
         if (goldRank >= 3 && dmgRank <= 2) {
             const gapBonus = (goldRank - dmgRank) * 0.5; // +0.5 por cada puesto de diferencia
             total = safeAdd(total, gapBonus);
-            notes.push(`              Economía de Guerra (Top ${dmgRank} Dmg con Top ${goldRank} Oro, +${gapBonus} pts)`);
+            notes.push(`Economía de Guerra (Top ${dmgRank} Dmg con Top ${goldRank} Oro, +${gapBonus} pts)`);
         }
 
         // --- NIVEL 3: LIDERAZGO TOTAL (El 1/1) PROGRESIVO ---
         // Eres el n  1 en Oro y el n  1 en Daño.
         if (goldRank === 1 && dmgRank === 1 && p.win) {
             
-            //            FILTRO: Solo aplicamos si el KDA es s    lido (> 3.0)
+            //            FILTRO: Solo aplicamos si el KDA es sólido (> 3.0)
             if (kda >= 3.0) {
-                let leaderBonus = 1.5; // Bono base por ser el l    der
+                let leaderBonus = 1.5; // Bono base por ser el líder
                 const dmg2nd = sortedDmg[1]?.totalDamageDealtToChampions || 1;
                 
-                // EXTRA PROGRESIVO: Si le sacaste mucho da    o al segundo de tu equipo
+                // EXTRA PROGRESIVO: Si le sacaste mucho daño al segundo de tu equipo
                 const dmgGapRatio = myDmg / dmg2nd;
                 if (dmgGapRatio > 1.1) {
-                    // Por cada 10% de da    o extra sobre el segundo, te llevas +0.4 pts
+                    // Por cada 10% de daño extra sobre el segundo, te llevas +0.4 pts
                     let stompExtra = (dmgGapRatio - 1.0) * 4.0; 
                     stompExtra = Math.min(2.5, stompExtra); // Cap del extra en +2.5
                     
@@ -4270,7 +4270,7 @@ if (!isWin && durationMin >= 15) {
                 }
 
                 leaderBonus = parseFloat(leaderBonus.toFixed(2));
-                let label = leaderBonus >= 3.0 ? "           REY SOL" : "           L    der del Proyecto";
+                let label = leaderBonus >= 3.0 ? "REY SOL" : "Líder del Proyecto";
 
                 total = safeAdd(total, leaderBonus);
                 notes.push(`${label} (1   Oro, 1   Daño, KDA ${kda.toFixed(1)}, +${leaderBonus} pts)`);
@@ -4281,7 +4281,7 @@ if (!isWin && durationMin >= 15) {
     // =====================================================
     //          ROI DE UTILIDAD v3.0 (SUPER BUFFED & PROGRESIVO)
     // =====================================================
-    // Mide cu    nta utilidad generas por cada moneda de oro que ganas.
+    // Mide cuánta utilidad generas por cada moneda de oro que ganas.
     if (isSupport && durationMin > 15) {
         const totalHeal = Number(p.totalHealsOnTeammates || 0);
         const totalShield = Number(p.totalDamageShieldedOnTeammates || 0);
@@ -4289,25 +4289,25 @@ if (!isWin && durationMin >= 15) {
         const selfMitigated = Number(p.damageSelfMitigated || 0); 
         const gold = Math.max(1, Number(p.goldEarned || 0));
 
-        // F    rmula base de peso de utilidad
+        // Fórmula base de peso de utilidad
         const utilityScore = totalHeal + totalShield + (ccSeconds * 125) + (selfMitigated * 0.40);
         const roi = utilityScore / gold;
 
-        // F     RMULA PROGRESIVA:
+        // FÓRMULA PROGRESIVA:
         // Baseline = 1.2 de ROI (Menos de esto es 0 puntos).
         // Multiplicador de 1.25 pts por cada punto de ROI por encima de la base.
         // Ej: ROI 2.0 -> (2.0 - 1.2) * 1.25 = +1.0 pts
         // Ej: ROI 3.6 -> (3.6 - 1.2) * 1.25 = +3.0 pts
         let utilPts = (roi - 1.2) * 1.25;
         
-        // Cap de seguridad: M    ximo +4.5 pts
+        // Cap de seguridad: Máximo +4.5 pts
         utilPts = Math.max(0, Math.min(4.5, utilPts));
 
-        if (utilPts >= 0.5) { // Filtro m    nimo para reportar
-            let label = "          Utilidad Rentable";
-            if (utilPts >= 3.5) label = "         OR    CULO DE WALL STREET";
-            else if (utilPts >= 2.0) label = "          Inversor Maestro";
-            else if (utilPts >= 1.2) label = "              Support Eficiente";
+        if (utilPts >= 0.5) { // Filtro mínimo para reportar
+            let label = "Utilidad Rentable";
+            if (utilPts >= 3.5) label = "ORÁCULO DE WALL STREET";
+            else if (utilPts >= 2.0) label = "Inversor Maestro";
+            else if (utilPts >= 1.2) label = "Support Eficiente";
 
             utilPts = parseFloat(utilPts.toFixed(2));
             total = safeAdd(total, utilPts);
@@ -4325,32 +4325,32 @@ if (!isWin && durationMin >= 15) {
         const oppLvl = Number(opponent.champLevel || 1);
         const levelDiff = myLvl - oppLvl;
 
-        // TIER 3: ABUSO TOTAL (+3 Niveles o m    s)
+        // TIER 3: ABUSO TOTAL (+3 Niveles o más)
         // Esto es un stomp de manual. El rival no puede ni acercarse.
         if (levelDiff >= 3) {
             total = safeAdd(total, 3.0, "XP Stomp", notes);
-            notes.push(`                LA CIMA (+${levelDiff} niveles sobre su Top)`);
+            notes.push(`LA CIMA (+${levelDiff} niveles sobre su Top)`);
         }
         // TIER 2: DOMINIO (+2 Niveles)
         else if (levelDiff >= 2) {
             total = safeAdd(total, 2.0, "XP Gap", notes);
-            notes.push(`       Gap de Nivel (+${levelDiff} lvls)`);
+            notes.push(`Gap de Nivel (+${levelDiff} lvls)`);
         }
         // TIER 1: VENTAJA (+1 Nivel y ganando)
         else if (levelDiff >= 1 && p.win) {
             total = safeAdd(total, 0.5, "XP Lead", notes);
-            notes.push(`          Ventaja de XP`);
+            notes.push(`Ventaja de XP`);
         }
         
-        // CASTIGO: Si te sacan 2 niveles o m    s
+        // CASTIGO: Si te sacan 2 niveles o más
         else if (levelDiff <= -2) {
             total = safeAdd(total, -1.5, "XP Deficit", notes);
-            notes.push(`           Outleveled (${levelDiff} lvls)`);
+            notes.push(`Outleveled (${levelDiff} lvls)`);
         }
     }
 
     // ---                 PREMIO: PROTECTOR DEL SHUTDOWN (S26) ---
-    // Si ten    as una racha de asesinatos alta (Bounty activo) y terminaste la partida SIN morir (o muriendo 1 vez),
+    // Si tenías una racha de asesinatos alta (Bounty activo) y terminaste la partida SIN morir (o muriendo 1 vez),
     // negaste mucho oro al enemigo. Eso vale puntos.
     
     const largestSpree = Number(p.largestKillingSpree || 0);
@@ -4359,7 +4359,7 @@ if (!isWin && durationMin >= 15) {
         // Si ganaste y protegiste tu bounty
         if (p.win) {
             total = safeAdd(total, 2.0, "Bounty Keeper", notes);
-            notes.push(`          Bounty Keeper (Racha de ${largestSpree} protegida)`);
+            notes.push(`Bounty Keeper (Racha de ${largestSpree} protegida)`);
         }
     }
 
@@ -4370,19 +4370,19 @@ if (!isWin && durationMin >= 15) {
 
     // Empezamos a premiar desde la racha de 8 (como antes)
     if (spree >= 8) {
-        // F     RMULA PROGRESIVA: Por cada kill por encima de 5, ganas +0.25 pts.
-        // Ej: Racha 8 -> (8 - 5) * 0.25 = +0.75 pts (  Coincide exacto con tu versi    n anterior!)
+        // FÓRMULA PROGRESIVA: Por cada kill por encima de 5, ganas +0.25 pts.
+        // Ej: Racha 8 -> (8 - 5) * 0.25 = +0.75 pts (  Coincide exacto con tu versión anterior!)
         // Ej: Racha 13 -> (13 - 5) * 0.25 = +2.00 pts (Un poco mejor que tu 1.5 anterior)
         // Ej: Racha 18 -> (18 - 5) * 0.25 = +3.25 pts
         let spreePts = (spree - 5) * 0.25;
         
-        // Cap de seguridad: Nadie puede sacar m    s de 4.5 puntos por racha
+        // Cap de seguridad: Nadie puede sacar más de 4.5 puntos por racha
         spreePts = Math.min(4.5, spreePts);
 
-        let label = "          Imparable";
-        if (spree >= 23) label = "            ALIEN!";
-        else if (spree >= 18) label = "       DIVINO";
-        else if (spree >= 13) label = "          LEGENDARIO";
+        let label = "Imparable";
+        if (spree >= 23) label = "ALIEN!";
+        else if (spree >= 18) label = "DIVINO";
+        else if (spree >= 13) label = "LEGENDARIO";
 
         spreePts = parseFloat(spreePts.toFixed(2));
         total = safeAdd(total, spreePts, "Killing Spree", notes);
@@ -4396,13 +4396,13 @@ if (!isWin && durationMin >= 15) {
     const redemptionScore = k + (a / 3); 
     const deathGap = d - redemptionScore;
 
-    // CONDICI     N: Solo activo si la partida dura > 15 min y el Gap es alto
+    // CONDICIÓN: Solo activo si la partida dura > 15 min y el Gap es alto
     if (durationMin > 15 && deathGap >= 3.5) {
         
         const isAlreadyPunished = notes.some(n => n.includes("Feeder") || n.includes("INTING") || n.includes("Pantalla Gris"));
         
-        // F     RMULA PROGRESIVA: Por cada punto de Gap extra, el castigo aumenta -0.40 pts.
-        // Gap 3.5 -> (3.5 - 1.0) * -0.40 = -1.0 pts (Coincide exacto con tu versi    n)
+        // FÓRMULA PROGRESIVA: Por cada punto de Gap extra, el castigo aumenta -0.40 pts.
+        // Gap 3.5 -> (3.5 - 1.0) * -0.40 = -1.0 pts (Coincide exacto con tu versión)
         // Gap 6.0 -> (6.0 - 1.0) * -0.40 = -2.0 pts (Coincide exacto)
         // Gap 10.0 -> (10.0 - 1.0) * -0.40 = -3.6 pts
         let spiralPenalty = (deathGap - 1.0) * -0.40;
@@ -4410,9 +4410,9 @@ if (!isWin && durationMin >= 15) {
         // Cap de seguridad máximo
         spiralPenalty = Math.max(-4.0, spiralPenalty);
 
-        let spiralLabel = "         Tilteado";
-        if (spiralPenalty <= -3.0) spiralLabel = "       Agujero Negro";
-        else if (spiralPenalty <= -2.0) spiralLabel = "           Ca    da Libre";
+        let spiralLabel = "Tilteado";
+        if (spiralPenalty <= -3.0) spiralLabel = "Agujero Negro";
+        else if (spiralPenalty <= -2.0) spiralLabel = "Caída Libre";
 
         // FACTOR DE PIEDAD: Si ya fue castigado por Feeder, reducimos el impacto a la mitad
         if (isAlreadyPunished) {
@@ -4431,33 +4431,33 @@ if (!isWin && durationMin >= 15) {
     }
 
     // =====================================================
-    //           EL SE     OR DE LAS BESTIAS (Solo Objectives - Multiplicativo)
+    //           EL SEÑOR DE LAS BESTIAS (Solo Objectives - Multiplicativo)
     // =====================================================
     const soloBaron = Number(p.challenges?.soloBaronKills || 0);
 
     if (soloBaron > 0) {
-        // Al ser un evento casi imposible, si alguien se hace 2 Nashors solo en una partida     pica,
+        // Al ser un evento casi imposible, si alguien se hace 2 Nashors solo en una partida épica,
         // le multiplicamos el premio (x4.5 puntos cada uno)
         let baronPts = soloBaron * 4.5;
         total = safeAdd(total, baronPts, "Solo Nashor", notes);
-        notes.push(`          Se    or de las Bestias (Se hizo el Nashor SOLO x${soloBaron}, +${baronPts} pts)`);
+        notes.push(`Señor de las Bestias (Se hizo el Nashor SOLO x${soloBaron}, +${baronPts} pts)`);
     }
 
     // =========================================================
-    //          EL RECAUDADOR (Gesti    n de Recursos de Jungla - Progresivo)
+    //          EL RECAUDADOR (Gestión de Recursos de Jungla - Progresivo)
     // =========================================================
     if (isLaner && durationMin > 15) {
         const alliedJungle = Number(p.challenges?.alliedJungleMonsterKills || 0);
         const alliedJungleMPM = alliedJungle / durationMin; // Monstruos robados por minuto
 
-        // Umbral de activaci    n: 0.6 MPM
+        // Umbral de activación: 0.6 MPM
         if (alliedJungleMPM >= 0.6) {
             
             const dmgShareForTax = p.challenges?.teamDamagePercentage || 0;
             const isHardCarry = (dmgShareForTax >= 0.28 || kda >= 4.0);
             const isValidAdcFarming = (role === 'BOTTOM' && dmgShareForTax > 0.20);
 
-            // CASO 1: EL "FUNNELING" (Inversi    n con Retorno)
+            // CASO 1: EL "FUNNELING" (Inversión con Retorno)
             if (isHardCarry) {
                 // PROGRESIVO: Ganas +3.0 pts por cada MPM por encima de 0.4.
                 // 0.6 MPM -> +0.6 pts | 1.0 MPM -> +1.8 pts
@@ -4465,18 +4465,18 @@ if (!isWin && durationMin >= 15) {
                 taxReward = parseFloat(Math.min(2.5, taxReward).toFixed(2)); // Cap en +2.5 pts
                 
                 total = safeAdd(total, taxReward, "Hyper-Carry Intake", notes); 
-                notes.push(`         Rey de la Selva (${alliedJungleMPM.toFixed(1)} MPM extra    dos, +${taxReward} pts)`);
+                notes.push(`Rey de la Selva (${alliedJungleMPM.toFixed(1)} MPM extraídos, +${taxReward} pts)`);
             } 
             
-            // CASO 2: EL "PAR    SITO" (Robo SIN Impacto)
-            // Empieza a castigar suavemente a partir de 0.7 MPM si el da    o es baj    simo (<15%)
+            // CASO 2: EL "PARÁSITO" (Robo SIN Impacto)
+            // Empieza a castigar suavemente a partir de 0.7 MPM si el daño es bajísimo (<15%)
             else if (alliedJungleMPM >= 0.7 && dmgShareForTax < 0.15) {
                 // PROGRESIVO: 0.8 MPM -> -1.5 pts | 1.1 MPM -> -3.0 pts
                 let taxPenalty = (alliedJungleMPM - 0.5) * -5.0;
                 taxPenalty = parseFloat(Math.max(-4.0, taxPenalty).toFixed(2));
 
                 total = safeAdd(total, taxPenalty, "Parasite", notes);
-                notes.push(`         Par    sito de Recursos (Farm sin Daño, ${taxPenalty} pts)`);
+                notes.push(`Parásito de Recursos (Farm sin Daño, ${taxPenalty} pts)`);
             }
             
             // CASO 3: TAXING MOLESTO (Solo para No-Carries)
@@ -4487,29 +4487,29 @@ if (!isWin && durationMin >= 15) {
                     taxPenalty = parseFloat(Math.max(-2.5, taxPenalty).toFixed(2));
 
                     total = safeAdd(total, taxPenalty, "Bad Taxing", notes);
-                    notes.push(`         Granjero Ego    sta (Le quit     jungla al JG y perdi    , ${taxPenalty} pts)`);
+                    notes.push(`Granjero Egoísta (Le quitó jungla al JG y perdió, ${taxPenalty} pts)`);
                 }
             }
         }
     }
 
 
-    // --- NUEVO: INVADE MORTAL (Acci    n Nivel 1 - CON FIX ANTI-BUG) ---
+    // --- NUEVO: INVADE MORTAL (Acción Nivel 1 - CON FIX ANTI-BUG) ---
     // Variable: challenges.takedownsBeforeJungleMinionSpawn
     let lvl1Action = Number(p.challenges?.takedownsBeforeJungleMinionSpawn || 0);
 
-    //                 SANITY CHECK: Es imposible matar a m    s de 5 personas antes de los minions.
-    // Si la API devuelve m    s de 5, seguramente est     dando "puntos de desaf    o" y no "cantidad".
+    //                 SANITY CHECK: Es imposible matar a más de 5 personas antes de los minions.
+    // Si la API devuelve más de 5, seguramente está dando "puntos de desafío" y no "cantidad".
     // Lo corregimos asumiendo que si es > 5, probablemente fue 1 o 2 kills reales, 
     // pero para no inflar, lo limitamos a máximo 2 si detectamos el bug.
     if (lvl1Action > 5) {
-        lvl1Action = 1; // Asumimos 1 acci    n real si el dato viene corrupto (ej: 18)
+        lvl1Action = 1; // Asumimos 1 acción real si el dato viene corrupto (ej: 18)
     }
 
     if (lvl1Action > 0) {
-        const invadePts = lvl1Action * 0.3; // Subimos un poco el valor (0.5 por acci    n real)
+        const invadePts = lvl1Action * 0.3; // Subimos un poco el valor (0.5 por acción real)
         total = safeAdd(total, invadePts, "Invade God", notes);
-        notes.push(`              Invade Mortal (x${lvl1Action} acci    n pre-minions)`);
+        notes.push(`Invade Mortal (x${lvl1Action} acción pre-minions)`);
     }
 
 
@@ -4523,7 +4523,7 @@ if (!isWin && durationMin >= 15) {
         if (jgStolen > 0) {
              const stealPts = (cfg.role_jng_steal_points || 1.5) * jgStolen; // Buffado base a 1.5
              total = safeAdd(total, stealPts, "Jg Steal", notes);
-             notes.push(`       Smite God (Robaste ${jgStolen} objetivos, +${stealPts} pts)`);
+             notes.push(`Smite God (Robaste ${jgStolen} objetivos, +${stealPts} pts)`);
         }
 
         // --- B. BONUS: EL INVASOR (Counter Jungle Progresivo) ---
@@ -4536,18 +4536,18 @@ if (!isWin && durationMin >= 15) {
             invadePts = Math.min(3.5, invadePts); // Cap de seguridad
             
             if (invadePts >= 0.5) {
-                let label = enemyCamps >= 24 ? "         TERROR DEL BOSQUE" : "         El Invasor";
+                let label = enemyCamps >= 24 ? "TERROR DEL BOSQUE" : "El Invasor";
                 invadePts = parseFloat(invadePts.toFixed(2));
                 total = safeAdd(total, invadePts, "Invader", notes);
-                notes.push(`${label} (Rob     ~${Math.floor(enemyCamps / 4)} camps, +${invadePts} pts)`);
+                notes.push(`${label} (Robó ~${Math.floor(enemyCamps / 4)} camps, +${invadePts} pts)`);
             }
         }
 
-        // --- C. BONUS: REY DEL R    O (Scuttles Progresivo) ---
+        // --- C. BONUS: REY DEL RÍO (Scuttles Progresivo) ---
         const scuttles = Number(p.challenges?.scuttleCrabKills || 0);
         const scuttlesPerMin = durationMin > 0 ? scuttles / durationMin : 0;
 
-        // Baseline: 0.10 scuttles por minuto (M    nimo exigible)
+        // Baseline: 0.10 scuttles por minuto (Mínimo exigible)
         if (scuttlesPerMin > 0.10) {
             // Multiplicador de 12.5 para igualar tus antiguos tiers
             // Ej: 0.22/min -> (0.22 - 0.10) * 12.5 = 1.5 pts
@@ -4555,7 +4555,7 @@ if (!isWin && durationMin >= 15) {
             riverPts = Math.min(2.5, riverPts); // Cap
 
             if (riverPts >= 0.5) {
-                let label = scuttlesPerMin >= 0.22 ? "          Rey del R    o" : "         Control de R    o";
+                let label = scuttlesPerMin >= 0.22 ? "Rey del Río" : "Control de Río";
                 riverPts = parseFloat(riverPts.toFixed(2));
                 total = safeAdd(total, riverPts, "River King", notes);
                 notes.push(`${label} (${scuttles} scuttles, +${riverPts} pts)`);
@@ -4581,7 +4581,7 @@ if (!isWin && durationMin >= 15) {
                 let csGapPts = (jgDiff - 20) * 0.05;
                 csGapPts = Math.min(3.5, parseFloat(csGapPts.toFixed(2)));
                 
-                let label = jgDiff >= 100 ? "          JUNGLE CANYON" : "         Control de Jungla";
+                let label = jgDiff >= 100 ? "JUNGLE CANYON" : "Control de Jungla";
                 total = safeAdd(total, csGapPts, "Jg CS Gap", notes);
                 notes.push(`${label} (+${jgDiff} CS, +${csGapPts} pts)`);
             } 
@@ -4591,7 +4591,7 @@ if (!isWin && durationMin >= 15) {
                 let csGapPen = (jgDiff + 20) * 0.06; 
                 csGapPen = Math.max(-4.0, parseFloat(csGapPen.toFixed(2)));
                 
-                let label = jgDiff <= -60 ? "         Sin Jungla" : "           Outjungled";
+                let label = jgDiff <= -60 ? "Sin Jungla" : "Outjungled";
                 total = safeAdd(total, csGapPen, "Jg Diff", notes);
                 notes.push(`${label} (${jgDiff} CS, ${csGapPen} pts)`);
             }
@@ -4606,20 +4606,20 @@ if (!isWin && durationMin >= 15) {
                 let gankPts = (kpDiff - 0.10) * 6.66; // 30% diff -> +1.3 pts
                 gankPts = Math.min(2.5, parseFloat(gankPts.toFixed(2)));
                 total = safeAdd(total, gankPts, "Gank Gap", notes);
-                notes.push(`         Gank Gap (+${(kpDiff*100).toFixed(0)}% KP, +${gankPts} pts)`);
+                notes.push(`Gank Gap (+${(kpDiff*100).toFixed(0)}% KP, +${gankPts} pts)`);
             } 
             else if (kpDiff <= -0.15 && durationMin >= 15) {
                 let gankPen = (kpDiff + 0.10) * 6.66;
                 gankPen = Math.max(-2.5, parseFloat(gankPen.toFixed(2)));
-                // Evitar doble castigo brutal si ya sac     "Fantasma"
+                // Evitar doble castigo brutal si ya sac"Fantasma"
                 if (!notes.some(n => n.includes("Fantasma"))) {
                     total = safeAdd(total, gankPen, "Gank Gap Deficit", notes);
-                    notes.push(`                              Ausente del Mapa (${(kpDiff*100).toFixed(0)}% KP vs rival, ${gankPen} pts)`);
+                    notes.push(`Ausente del Mapa (${(kpDiff*100).toFixed(0)}% KP vs rival, ${gankPen} pts)`);
                 }
             }
         }
 
-        // --- E. PENALIZACI     N: SMITE GAP (Te robaron) ---
+        // --- E. PENALIZACIÓN: SMITE GAP (Te robaron) ---
         let enemyStoleSomething = 0;
         participants.forEach(enemy => {
             if (enemy.teamId !== p.teamId) {
@@ -4633,11 +4633,11 @@ if (!isWin && durationMin >= 15) {
              smitePenalty = Math.max(-6.0, smitePenalty); 
              
              total = safeAdd(total, smitePenalty, "Smite Fail", notes);
-             notes.push(`         Smite Gap (Te robaron ${enemyStoleSomething} obj     pico/s, ${smitePenalty} pts)`);
+             notes.push(`Smite Gap (Te robaron ${enemyStoleSomething} obj épico/s, ${smitePenalty} pts)`);
         }
 
         // --- F. GAP DE OBJETIVOS (Macro Game Directo y Severo) ---
-        // Ahora usamos la diferencia neta, no dividida por minuto. Un drag    n vale oro siempre.
+        // Ahora usamos la diferencia neta, no dividida por minuto. Un dragón vale oro siempre.
         const myGrubs = (teamInfo.hordeCount || 0);
         const enGrubs = (teamInfo.enemyHorde || 0);
         
@@ -4646,34 +4646,34 @@ if (!isWin && durationMin >= 15) {
         
         const objDiff = myObjScore - enObjScore;
 
-        // A. PREMIO: Tu equipo domin     los objetivos (Dif >= +1.5)
+        // A. PREMIO: Tu equipo dominó los objetivos (Dif >= +1.5)
         if (objDiff >= 1.5) {
             // Multiplicador: +0.8 pts por cada objetivo de ventaja
             let objPts = (objDiff - 0.5) * 0.8;
             objPts = Math.min(4.5, parseFloat(objPts.toFixed(2))); // Cap subido a +4.5
 
-            let label = "          Ventaja Macro";
-            if (objDiff >= 4.0) label = "           Rey del Mapa";
-            else if (objDiff >= 2.5) label = "         Control S    lido";
+            let label = "Ventaja Macro";
+            if (objDiff >= 4.0) label = "Rey del Mapa";
+            else if (objDiff >= 2.5) label = "Control Sólido";
 
             total = safeAdd(total, objPts, "Map Stomp", notes);
             notes.push(`${label} (+${objDiff.toFixed(1)} Obj, +${objPts} pts)`);
         } 
-        // B. CASTIGO: El enemigo te barri     del mapa (Dif <= -1.5)
+        // B. CASTIGO: El enemigo te barrió del mapa (Dif <= -1.5)
         else if (objDiff <= -1.5 && durationMin > 15) {
-            // El castigo es m    s agresivo que el premio (x1.2 pts por cada objetivo por debajo)
+            // El castigo es más agresivo que el premio (x1.2 pts por cada objetivo por debajo)
             let objPen = (objDiff + 0.5) * 1.2;
             objPen = Math.max(-6.0, parseFloat(objPen.toFixed(2))); // Cap hundido hasta -6.0
 
-            let label = "           D    ficit de Objetivos";
-            if (objDiff <= -4.0) label = "         JUNGLE DIFF ABSOLUTO";
-            else if (objDiff <= -2.5) label = "          Out-Macroed";
+            let label = "Déficit de Objetivos";
+            if (objDiff <= -4.0) label = "JUNGLE DIFF ABSOLUTO";
+            else if (objDiff <= -2.5) label = "Out-Macroed";
 
             total = safeAdd(total, objPen, "Map Gap", notes);
             notes.push(`${label} (${objDiff.toFixed(1)} Obj, ${objPen} pts)`);
         }
 
-        // --- G. PENALIZACI     N: JUNGLA HERB    VORO (AFK Farming UNIFICADO) ---
+        // --- G. PENALIZACIÓN: JUNGLA HERBÍVORO (AFK Farming UNIFICADO) ---
         if (durationMin >= 20) {
             const objectivesTaken = (p.dragonKills || 0) + (p.baronKills || 0) + (p.riftHeraldKills || 0) + (p.hordeKills || 0);
             const myKP = (p.challenges?.killParticipation || 0);
@@ -4683,7 +4683,7 @@ if (!isWin && durationMin >= 15) {
                 // Castigo base por 0 objetivos
                 let herbivorePen = -1.5;
                 
-                // Si adem    s no ganke     (KP bajo), el castigo escala hasta -3.5
+                // Si además no gankeó (KP bajo), el castigo escala hasta -3.5
                 if (myKP < 0.50) {
                     herbivorePen -= ((0.50 - myKP) * 4.0);
                 }
@@ -4692,7 +4692,7 @@ if (!isWin && durationMin >= 15) {
                 total = safeAdd(total, herbivorePen, "Jungla Pasivo", notes);
                 
                 const extraTxt = myKP < 0.40 ? " y Ausente" : "";
-                notes.push(`         Jungla Herb    voro (0 Objetivos${extraTxt}, ${herbivorePen} pts)`);
+                notes.push(`Jungla Herbívoro (0 Objetivos${extraTxt}, ${herbivorePen} pts)`);
             }
         }
     }
@@ -4701,16 +4701,16 @@ if (!isWin && durationMin >= 15) {
     //           IMPACTO EN MONSTRUOS (V15.0 - NEUTRALES PROGRESIVOS)
     // =====================================================
     // OBJETIVO: Medir control de Dragones/Baron/Heraldo.
-    // EXCLUIMOS: Las Torres (ya tienen su propia secci    n de puntos).
+    // EXCLUIMOS: Las Torres (ya tienen su propia sección de puntos).
     
     // 1. LIMPIEZA DE DATOS (Restar Torres)
     const rawObjDmg = Number(p.damageDealtToObjectives || 0);
     const turretDmg = Number(p.damageDealtToTurrets || 0);
     const monsterDpm = durationMin > 0 ? Math.max(0, rawObjDmg - turretDmg) / durationMin : 0;
 
-    // 2. CONFIGURACI     N DIN    MICA POR ROL
+    // 2. CONFIGURACIÓN DINÁMICA POR ROL
     let baseDpm = 0; // El punto donde empiezas a ganar puntos
-    let mult = 0;    // Cu    nto vale cada punto de DPM
+    let mult = 0;    // Cuánto vale cada punto de DPM
     let tGod = 0, tLeg = 0, tEpic = 0, minReq = 0;
 
     if (isJungle) {
@@ -4727,41 +4727,41 @@ if (!isWin && durationMin >= 15) {
     }
 
     // 3. APLICAR RECOMPENSAS PROGRESIVAS
-    // Solo empezamos a premiar si supera el umbral "     pico" de su rol
+    // Solo empezamos a premiar si supera el umbral "pico" de su rol
     if (monsterDpm >= tEpic) {
         
-        // F     RMULA: Lo que supere la base * multiplicador del rol
+        // FÓRMULA: Lo que supere la base * multiplicador del rol
         // Ej JGL: 1500 DPM -> (1500 - 500) * 0.00135 = +1.35 pts
         // Ej LANER: 1200 DPM -> (1200 - 150) * 0.0019 = +2.00 pts
         let monsterPts = (monsterDpm - baseDpm) * mult;
         monsterPts = Math.min(3.5, parseFloat(monsterPts.toFixed(2))); // Cap máximo de seguridad
 
-        let label = "                Apoyo en Objetivos";
-        if (monsterDpm >= tGod) label = "          CAZADOR APEX";
-        else if (monsterDpm >= tLeg) label = "          Domador de Bestias";
+        let label = "Apoyo en Objetivos";
+        if (monsterDpm >= tGod) label = "CAZADOR APEX";
+        else if (monsterDpm >= tLeg) label = "Domador de Bestias";
 
         if (monsterPts >= 0.5) {
             total = safeAdd(total, monsterPts, "Monster Impact", notes);
             // Evitamos spamear a los laners con la nota menor, solo mostramos las grandes
-            if (label !== "                Apoyo en Objetivos" || !isJungle) {
+            if (label !== "Apoyo en Objetivos" || !isJungle) {
                 notes.push(`${label} (${(monsterDpm).toFixed(0)} dpm a monstruos, +${monsterPts} pts)`);
             }
         }
     }
 
-    // 4. PENALIZACI     N PROGRESIVA: JUNGLA AL     RGICO AL DRAG     N
+    // 4. PENALIZACIÓN PROGRESIVA: JUNGLA ALÉRGICO AL DRAGÓN
     else if (isJungle && monsterDpm < minReq && durationMin >= 20) {
         const objectivesStolen = Number(p.challenges?.epicMonstersStolen || 0);
         
         if (objectivesStolen === 0 && !willReceiveJgMitigation) {
-            // F     RMULA DE CASTIGO: Cuanto m    s cerca del 0, peor.
+            // FÓRMULA DE CASTIGO: Cuanto más cerca del 0, peor.
             // 250 DPM -> (250 - 500) * 0.005 = -1.25 pts
             // 0 DPM -> (0 - 500) * 0.005 = -2.50 pts
             let afkPen = (monsterDpm - minReq) * 0.005;
             afkPen = Math.max(-3.5, parseFloat(afkPen.toFixed(2)));
 
             total = safeAdd(total, afkPen, "Jungle AFK Obj", notes); 
-            notes.push(`          Jungla Al    rgico (0 Control y <${minReq} dpm, ${afkPen} pts)`);
+            notes.push(`Jungla Alérgico (0 Control y <${minReq} dpm, ${afkPen} pts)`);
         }
     }
 
@@ -4772,10 +4772,10 @@ if (!isWin && durationMin >= 15) {
     const totalDmgTaken = Number(p.totalDamageTaken || 1);
     const tradeEff = totalDmgDealt / Math.max(1, totalDmgTaken);
 
-    //                 FIX: Lista oficial de tanques que no tienen por qu     hacer da    o
+    //                 FIX: Lista oficial de tanques que no tienen por qué hacer daño
     const pureTanks = ["Shen", "Ornn", "Sion", "Maokai", "Malphite", "Dr. Mundo", "Cho'Gath", "Tahm Kench", "Rammus", "Zac", "Sejuani", "Nautilus", "Leona", "Braum", "Alistar", "Taric", "Rell", "Galio", "Amumu", "Nunu", "Poppy", "Skarner"];
 
-    // 1. Filtro de evaluaci    n
+    // 1. Filtro de evaluación
     const isDamageSupport = isSupport && (p.challenges?.teamDamagePercentage > 0.15);
     const shouldEvaluate = !pureTanks.includes(p.championName) && (!isSupport || isDamageSupport);
 
@@ -4784,15 +4784,15 @@ if (!isWin && durationMin >= 15) {
         // --- A. PREMIOS (Mercado Alcista de Trades) ---
         // Empieza a premiar a partir de 1.1x de eficiencia
         if (tradeEff >= 1.3) {
-            // F     RMULA PROGRESIVA: Por cada 0.1 de ratio extra, ganas +0.15 pts
+            // FÓRMULA PROGRESIVA: Por cada 0.1 de ratio extra, ganas +0.15 pts
             // 1.80 ratio -> (1.8 - 1.1) * 1.5 = +1.05 pts
             // 2.70 ratio -> (2.7 - 1.1) * 1.5 = +2.40 pts (Casi clavado a tu +2.5 antiguo)
             let tradePts = (tradeEff - 1.1) * 1.5; 
             tradePts = Math.min(3.5, parseFloat(tradePts.toFixed(2))); // Cap
 
-            let label = "          Intercambio Rentable";
-            if (tradeEff >= (cfg.trade_eff_excellent || 2.7)) label = "         Trade GOD";
-            else if (tradeEff >= 1.8) label = "       Dominio de Trades";
+            let label = "Intercambio Rentable";
+            if (tradeEff >= (cfg.trade_eff_excellent || 2.7)) label = "Trade GOD";
+            else if (tradeEff >= 1.8) label = "Dominio de Trades";
 
             total = safeAdd(total, tradePts, "Trade God", notes);
             notes.push(`${label} (x${tradeEff.toFixed(2)} eficiencia, +${tradePts} pts)`);
@@ -4800,7 +4800,7 @@ if (!isWin && durationMin >= 15) {
 
         // --- B. CASTIGOS GENERALES (Solo Laners y Junglas de Daño) ---
         else if (!isSupport && tradeEff <= 0.85) { 
-            // F     RMULA PROGRESIVA INVERSA
+            // FÓRMULA PROGRESIVA INVERSA
             // 0.75 ratio -> (0.75 - 0.85) * 6.0 = -0.60 pts
             // 0.50 ratio -> (0.50 - 0.85) * 6.0 = -2.10 pts
             // 0.35 ratio -> (0.35 - 0.85) * 6.0 = -3.00 pts
@@ -4809,9 +4809,9 @@ if (!isWin && durationMin >= 15) {
 
             // Aplicamos si el castigo es relevante
             if (tradePen <= -0.75) {
-                let label = "             Trade Ineficiente";
-                if (tradeEff <= 0.35) label = "          Saco de Boxeo";
-                else if (tradeEff <= 0.50) label = "           Malos Trades";
+                let label = "Trade Ineficiente";
+                if (tradeEff <= 0.35) label = "Saco de Boxeo";
+                else if (tradeEff <= 0.50) label = "Malos Trades";
 
                 total = safeAdd(total, tradePen, "Trade Fail", notes);
                 notes.push(`${label} (x${tradeEff.toFixed(2)} eficiencia, ${tradePen} pts)`);
@@ -4820,13 +4820,13 @@ if (!isWin && durationMin >= 15) {
         
         // --- C. CASTIGOS EXCLUSIVOS (Supports de Daño que Fedean) ---
         else if (isDamageSupport && tradeEff < 0.65) {
-            // Un support de da    o que recibe el doble de da    o del que hace es un estorbo
+            // Un support de daño que recibe el doble de daño del que hace es un estorbo
             let glassPen = (tradeEff - 0.65) * 4.0;
             glassPen = Math.max(-2.5, parseFloat(glassPen.toFixed(2)));
 
             if (glassPen <= -0.5) {
                 total = safeAdd(total, glassPen, "Glass Cannon Fail", notes);
-                notes.push(`           Ca        n de Cristal Roto (x${tradeEff.toFixed(2)}, ${glassPen} pts)`);
+                notes.push(`Cañón de Cristal Roto (x${tradeEff.toFixed(2)}, ${glassPen} pts)`);
             }
         }
     }
@@ -4839,16 +4839,16 @@ if (!isWin && durationMin >= 15) {
     // 1. Requisito de Supervivencia: Morir al menos 1 vez menos que el promedio del equipo.
     if (d <= (teamAvgDeaths - 2)) {
         
-        // A. Para Carries (Top/Mid/Bot): Se exige DA     O (>28%)
+        // A. Para Carries (Top/Mid/Bot): Se exige DAÑO (>28%)
         if (["TOP", "MIDDLE", "BOTTOM", "JUNGLE"].includes(role) && dmgShare >= 0.28) {
-             applyBonus("          Posicionamiento Perfecto", 3.0); 
+             applyBonus("Posicionamiento Perfecto", 3.0); 
         }
         
-        // B. Para Supports: Se exige KP ALTO (>60%) o DA     O DE MAGO (>25%)
-        // (Adaptamos la exigencia porque un support de utilidad impacta con asistencias, no con da    o)
+        // B. Para Supports: Se exige KP ALTO (>60%) o DAÑO DE MAGO (>25%)
+        // (Adaptamos la exigencia porque un support de utilidad impacta con asistencias, no con daño)
         else if (["SUPPORT", "UTILITY"].includes(role)) {
              if (kp >= 0.65 || dmgShare >= 0.25) {
-                 applyBonus("          Posicionamiento Perfecto", 3.0); 
+                 applyBonus("Posicionamiento Perfecto", 3.0); 
              }
         }
     }
@@ -4859,67 +4859,67 @@ if (!isWin && durationMin >= 15) {
     if (isSupport) {
         const dmgShare = p.challenges?.teamDamagePercentage || 0;
         
-        // --- A. DA     O MASIVO (Escalado progresivo desde el 15%) ---
+        // --- A. DAÑO MASIVO (Escalado progresivo desde el 15%) ---
         if (dmgShare >= 0.15) {
-            // F    rmula: (Tu % Daño - 15%) * 25
+            // Fórmula: (Tu % Daño - 15%) * 25
             // Ej 20%: (0.20 - 0.15) * 25 = +1.25 pts
             // Ej 28%: (0.28 - 0.15) * 25 = +3.25 pts
             let dmgPts = (dmgShare - 0.15) * 25.0;
             dmgPts = Math.min(4.5, parseFloat(dmgPts.toFixed(2))); // Cap en +4.5
 
-            let label = "       Soporte Agresivo";
+            let label = "Soporte Agresivo";
             if (dmgShare >= 0.25) {
-                label = "          CARRY OCULTO";
+                label = "CARRY OCULTO";
             }
 
             total = safeAdd(total, dmgPts, "Mage Support", notes);
-            notes.push(`${label} (${(dmgShare * 100).toFixed(1)}% del da    o total, +${dmgPts} pts)`);
+            notes.push(`${label} (${(dmgShare * 100).toFixed(1)}% del daño total, +${dmgPts} pts)`);
         }
 
         // --- B. ASESINO / SUPPORT SLAYER (Escalado progresivo desde 4 kills) ---
         // Requiere no ser un suicida (KDA >= 2.0)
         if (k >= 4 && kda >= 2.0) {
-            // F    rmula: +0.4 pts por cada kill a partir de la 4   (La 4   te da +0.4)
+            // Fórmula: +0.4 pts por cada kill a partir de la 4   (La 4   te da +0.4)
             // Ej 6 kills: (6 - 3) * 0.4 = +1.20 pts
             // Ej 10 kills: (10 - 3) * 0.4 = +2.80 pts
             let killerPts = (k - 3) * 0.4;
             killerPts = Math.min(3.0, parseFloat(killerPts.toFixed(2))); // Cap en +3.5
 
             total = safeAdd(total, killerPts, "Killer Supp", notes);
-            notes.push(`                Support Slayer (${k} Kills, +${killerPts} pts)`);
+            notes.push(`Support Slayer (${k} Kills, +${killerPts} pts)`);
         }
     }
 
     // ------------------------------------------------------------
     // D. EL "SUPP KILLER" (Castigo Progresivo por KS sin impacto)
     // ------------------------------------------------------------
-    // Eval    a si te llevas kills (K >= 4) pero tu da    o es pobre (< 15%).
+    // Evalúa si te llevas kills (K >= 4) pero tu daño es pobre (< 15%).
     if (isSupport && k >= 4) {
         const dmgPercentage = p.challenges?.teamDamagePercentage || 0;
 
         if (dmgPercentage < 0.15) {
-            // Calculamos el d    ficit de da    o (Lo que te falta para llegar al 15% m    nimo digno)
+            // Calculamos el déficit de daño (Lo que te falta para llegar al 15% mínimo digno)
             const dmgDeficit = 0.15 - dmgPercentage; // Ej: 0.15 - 0.08 = 0.07 deficit
             
-            // F    rmula: (Tus Kills extra) * (Tu d    ficit de da    o * 20)
-            // Si robas 6 kills y haces solo 8% de da    o: (6 - 3) * (0.07 * 20) = 3 * 1.4 = -4.2 pts te    ricos
+            // Fórmula: (Tus Kills extra) * (Tu déficit de daño * 20)
+            // Si robas 6 kills y haces solo 8% de daño: (6 - 3) * (0.07 * 20) = 3 * 1.4 = -4.2 pts teóricos
             let ksPenalty = (k - 3) * (dmgDeficit * 20);
 
-            // Agravante: Si encima mueres mucho (D >= 8), la penalización duele un 50% m    s
+            // Agravante: Si encima mueres mucho (D >= 8), la penalización duele un 50% más
             if (d >= 8) ksPenalty *= 1.5;
 
-            // Atenuante: Si el equipo GAN      a pesar de los KS, reducimos la multa a la mitad
+            // Atenuante: Si el equipo GANÓ a pesar de los KS, reducimos la multa a la mitad
             if (p.win) ksPenalty *= 0.5;
 
-            // Aplicamos un l    mite para que no rompa la escala matem    tica (M    nimo -0.5, M    ximo -4.0)
+            // Aplicamos un límite para que no rompa la escala matemática (Mínimo -0.5, Máximo -4.0)
             ksPenalty = Math.max(0.5, Math.min(3.0, parseFloat(ksPenalty.toFixed(2)))); 
 
             punishmentPoints -= ksPenalty;
-            punishmentNotes.push(`           KDA In    til (Robaste ${k} kills pero hiciste solo ${(dmgPercentage * 100).toFixed(0)}% da    o, -${ksPenalty} pts)`);
+            punishmentNotes.push(`KDA Inútil (Robaste ${k} kills pero hiciste solo ${(dmgPercentage * 100).toFixed(0)}% daño, -${ksPenalty} pts)`);
         }
     }
 
-      // --- 3. OBJETIVOS (L    gica de Roles: El Smite con Prop    sito) ---
+      // --- 3. OBJETIVOS (Lógica de Roles: El Smite con Propósito) ---
     if (isJungle) {
         const dragons = teamInfo?.dragonsCount || 0;
         const barons = teamInfo?.baronCount || 0;
@@ -4929,18 +4929,18 @@ if (!isWin && durationMin >= 15) {
         let objPotentialPoints = 0;
         let objNotes = [];
 
-        // A. C    lculo de Puntos Brutos (MEJORADO CON ALMA)
+        // A. Cálculo de Puntos Brutos (MEJORADO CON ALMA)
         if (dragons >= 4) { 
             // ALMA OBTENIDA
             // Base: 2.0 puntos por el Alma
             let soulPoints = 2.0;
-            let soulLabel = "Alma de Drag    n";
+            let soulLabel = "Alma de Dragón";
 
             // BONUS: ALMA PERFECTA (4-0)
             // Si el enemigo tiene 0 dragones, es un STOMP de objetivos
             if (teamInfo.enemyDragons === 0) {
                 soulPoints += 1.0; // Total 3.0
-                soulLabel = "          ALMA PERFECTA (4-0)";
+                soulLabel = "ALMA PERFECTA (4-0)";
             }
 
             objPotentialPoints += soulPoints;
@@ -4954,7 +4954,7 @@ if (!isWin && durationMin >= 15) {
         if (barons > 0) { 
             const baronScore = 1.5 + ((barons - 1) * 0.5);
             objPotentialPoints += baronScore;
-            objNotes.push(`${barons} Bar    n(es)`);
+            objNotes.push(`${barons} Barón(es)`);
         }
 
         if (heralds > 0) { objPotentialPoints += 0.75; objNotes.push("Heraldo"); }
@@ -4973,31 +4973,31 @@ if (!isWin && durationMin >= 15) {
         
         if (durationMin > 18 && !hasGoodDamage && !hasGoodCC && !hasGoodUtility) {
             finalObjPoints = objPotentialPoints * 0.4;
-            notes.push(`         Jungla Pasivo (Bono objetivos reducido 60% por falta de presencia)`);
+            notes.push(`Jungla Pasivo (Bono objetivos reducido 60% por falta de presencia)`);
         }
 
-        // C. CAP DE SEGURIDAD Y APLICACI     N
+        // C. CAP DE SEGURIDAD Y APLICACIÓN
         finalObjPoints = Math.min(finalObjPoints, 5.0);
 
         if (finalObjPoints > 0) {
             total = safeAdd(total, finalObjPoints, "Jg Objectives", notes);
-            notes.push(`          Impacto Macro (+${finalObjPoints.toFixed(1)} pts)`);
+            notes.push(`Impacto Macro (+${finalObjPoints.toFixed(1)} pts)`);
             if (objNotes.length > 0) notes.push(`[${objNotes.join(", ")}]`);
         }
     }
 
     // --- BONUS DE EQUIPO: ALMA ---
     if (teamInfo.dragonsCount >= 4) {
-        // Un peque    o extra para todos por conseguir la condici    n de victoria
+        // Un pequeño extra para todos por conseguir la condición de victoria
         total = safeAdd(total, 1.0, "Soul Team", notes);
-        notes.push("          Bonus Alma");
+        notes.push("Bonus Alma");
     }
 
     // --- ESTRUCTURAS DE EQUIPO (Torres e Inhibidores) ---
     const towers = teamInfo?.towerCount || 0;
     const inhibs = teamInfo?.inhibitorCount || 0;
     
-    // C    lculo: 0.1 por Torre / 0.25 por Inhibidor
+    // Cálculo: 0.1 por Torre / 0.25 por Inhibidor
     let structurePoints = (towers * 0.1) + (inhibs * 0.25);
 
     if (structurePoints > 0) {
@@ -5007,21 +5007,21 @@ if (!isWin && durationMin >= 15) {
         // 2. ETIQUETA SOLO EN STOMP:
         // Solo imprimimos si tirasteis 9+ Torres (casi todas) O 2+ Inhibidores
         if (towers >= 9 || inhibs >= 2) {
-            notes.push(`                Demolici    n Total (${towers}T / ${inhibs}I)`);
+            notes.push(`Demolición Total (${towers}T / ${inhibs}I)`);
         }
     }
 
-    // --- 4. BIG PLAYS & MOMENTOS      PICOS ---
+    // --- 4. BIG PLAYS & MOMENTOS ÉPICOS ---
     const multi = p.largestMultiKill || 0;
     if (multi >= 5) { total = safeAdd(total, cfg.penta_points || 10, "Penta", notes); notes.push("  PENTAKILL!"); }
     else if (multi === 4) { total = safeAdd(total, 3.0, "Quadra", notes); notes.push("Quadrakill"); }
 
-    if (p.firstBloodKill) { total = safeAdd(total, 0.5, "First Blood", notes); notes.push("         Primera Sangre"); }
+    if (p.firstBloodKill) { total = safeAdd(total, 0.5, "First Blood", notes); notes.push("Primera Sangre"); }
 
-    // --- PENALIZACI     N: PRIMERA V    CTIMA ---
+    // --- PENALIZACIÓN: PRIMERA VÍCTIMA ---
     if (p.firstBloodVictim) {
         total = safeAdd(total, -1.0, "FB Victim", notes);
-        notes.push(`         Primera V    ctima (Regal     la FB)`);
+        notes.push(`Primera Víctima (Regaló la FB)`);
     }
 
     // --- NUEVO: CAZARRECOMPENSAS (Shutdowns) ---
@@ -5031,32 +5031,32 @@ if (!isWin && durationMin >= 15) {
     if (bountiesCollected >= 1) {
         // 1 punto por cada shutdown, son muy valiosos
         total = safeAdd(total, bountiesCollected * 1.0, "Bounty Hunter", notes);
-        notes.push(`          Cazarrecompensas (Cobr     ${bountiesCollected} shutdowns)`);
+        notes.push(`Cazarrecompensas (Cobró ${bountiesCollected} shutdowns)`);
     }
 
     const clutchKills = p.challenges?.killsOnPlayersWithinKills || 0;
     if (clutchKills > 0) {
         const clutchPts = clutchKills * cfg.clutch_play_points;
-        applyBonus(`         El Clutch (x${clutchKills})`, clutchPts);
+        applyBonus(`El Clutch (x${clutchKills})`, clutchPts);
     }
 
     // =====================================================
     //           EL SECUESTRADOR V3.0 (Insec Plays Progresivo)
     // =====================================================
     // Variable: knockEnemyIntoTeamAndKill
-    // Mide cu    ntas veces desplazaste a un enemigo hacia tu equipo y muri    .
+    // Mide cuántas veces desplazaste a un enemigo hacia tu equipo y murió.
     
     const insecPlays = Number(p.challenges?.knockEnemyIntoTeamAndKill || 0);
     const insecPerMin = durationMin > 0 ? insecPlays / durationMin : 0;
 
-    // REQUISITO M    NIMO: 4 jugadas totales para considerar que fue intencional y no suerte.
+    // REQUISITO MÍNIMO: 4 jugadas totales para considerar que fue intencional y no suerte.
     if (insecPlays >= 4) {
         
-        // 1. BASELINE: 0.10 jugadas por minuto como el "m    nimo para empezar a puntuar".
+        // 1. BASELINE: 0.10 jugadas por minuto como el "mínimo para empezar a puntuar".
         const baseInsec = 0.10;
         
         if (insecPerMin > baseInsec) {
-            // 2. F     RMULA PROGRESIVA: Por cada 0.1 jugadas/min extra, damos +0.5 pts.
+            // 2. FÓRMULA PROGRESIVA: Por cada 0.1 jugadas/min extra, damos +0.5 pts.
             let insecPts = (insecPerMin - baseInsec) * 5.0;
             
             // Cap máximo de seguridad
@@ -5065,9 +5065,9 @@ if (!isWin && durationMin >= 15) {
             if (insecPts >= 0.5) {
                 // 3. ETIQUETAS ORIGINALES INTACTAS (Basadas en tus umbrales)
                 let rankLabel = "";
-                if (insecPerMin >= 0.50) rankLabel = `               Sensei Coral`;
-                else if (insecPerMin >= 0.38) rankLabel = `          Cintur    n Negro`;
-                else rankLabel = `         Judoka`;
+                if (insecPerMin >= 0.50) rankLabel = `Sensei Coral`;
+                else if (insecPerMin >= 0.38) rankLabel = `Cinturón Negro`;
+                else rankLabel = `Judoka`;
 
                 insecPts = parseFloat(insecPts.toFixed(2));
                 total = safeAdd(total, insecPts);
@@ -5076,18 +5076,18 @@ if (!isWin && durationMin >= 15) {
         }
     }
 
-    // --- NUEVO: WOMBO COMBO (Multikill Instant    nea) ---
+    // --- NUEVO: WOMBO COMBO (Multikill Instantánea) ---
     // Variable: challenges.multiKillOneSpell
     // Detecta ultimates devastadoras (MF, Fiddle, Kennen, GP...)
     const womboCount = Number(p.challenges?.multiKillOneSpell || 0);
 
     if (womboCount > 0) {
         total = safeAdd(total, 1.5, "Wombo Combo", notes);
-        notes.push(`          Colateral`);
+        notes.push(`Colateral`);
     }
    
     // =================================================================
-    //                 DEMOLICI     N Y ESTRUCTURAS (Ajustado por Rol v3.1)
+    //                 DEMOLICIÓN Y ESTRUCTURAS (Ajustado por Rol v3.1)
     // =================================================================
     
     // --- 1. PLACAS (Early Game) ---
@@ -5098,50 +5098,50 @@ if (!isWin && durationMin >= 15) {
         const platePoints = plates * 0.05;
         total = safeAdd(total, platePoints);
 
-        // Etiqueta: Solo para Laners (evita que un Jungla que pasa por ah     se la lleve)
+        // Etiqueta: Solo para Laners (evita que un Jungla que pasa por ahí se la lleve)
         if (plates >= 6 && isLaner) {
-            notes.push(`                El Destructor (${plates} placas)`);
+            notes.push(`El Destructor (${plates} placas)`);
         }
     }
 
     // --- 2. PRIMER LADRILLO ---
     const gotFirstBrick = p.firstTowerKill || p.firstTowerAssist || (p.challenges?.firstTurretKilled);
     if (gotFirstBrick) {
-         applyBonus("         Primer Ladrillo", 1.25);
+         applyBonus("Primer Ladrillo", 1.25);
     }
 
    // =================================================================
-    //          DA     O A ESTRUCTURAS V4.0 (Progresivo Escalado por Rol)
+    //          DAÑO A ESTRUCTURAS V4.0 (Progresivo Escalado por Rol)
     // =================================================================
     const towerDmg = Number(p.damageDealtToTurrets || 0);
     const towerDpm = durationMin > 0 ? towerDmg / durationMin : 0;
     
     // --- FACTOR DE EXIGENCIA POR ROL ---
-    // Cuanto m    s alto es el factor, m    s DPM a torres necesitas para empezar a ganar puntos.
+    // Cuanto más alto es el factor, más DPM a torres necesitas para empezar a ganar puntos.
     let roleFactor = 1.0;
     if (role === 'TOP') roleFactor = 1.0;
     else if (role === 'MIDDLE' || role === 'JUNGLE') roleFactor = 1.25;
     else if (role === 'BOTTOM') roleFactor = 1.35; 
-    else roleFactor = 3.0; // Los supports lo tienen muy dif    cil
+    else roleFactor = 3.0; // Los supports lo tienen muy difícil
 
-    // 1. BASELINE: Lo m    nimo para que se considere un "Buen Asedio"
+    // 1. BASELINE: Lo mínimo para que se considere un "Buen Asedio"
     // Para un Toplaner son 200 DPM a torres. Para un Supp son 600 DPM.
     const baseTowerDpm = 200 * roleFactor;
 
-    // Solo calculamos si superas la exigencia m    nima de tu rol
+    // Solo calculamos si superas la exigencia mínima de tu rol
     if (towerDpm > baseTowerDpm) {
         
-        // 2. F     RMULA PROGRESIVA: Por cada 100 de DPM extra sobre la base, damos +0.5 pts. (Multiplicador: 0.005)
+        // 2. FÓRMULA PROGRESIVA: Por cada 100 de DPM extra sobre la base, damos +0.5 pts. (Multiplicador: 0.005)
         let structPts = (towerDpm - baseTowerDpm) * 0.004;
         
-        // Cap máximo de seguridad (Nadie puede ganar m    s de 3.0 pts solo por pegar a torres)
+        // Cap máximo de seguridad (Nadie puede ganar más de 3.0 pts solo por pegar a torres)
         structPts = Math.max(0, Math.min(3.0, structPts)); 
 
         // Solo aplicamos si la cantidad es relevante (>= 0.5) para no ensuciar el log con "+0.1 pts"
         if (structPts >= 0.5) {
-            let label = "         Buen asedio";
-            if (structPts >= 3.0) label = "            Demoledor Pro!";
-            else if (structPts >= 2.0) label = "         Asedio Pesado";
+            let label = "Buen asedio";
+            if (structPts >= 3.0) label = "Demoledor Pro!";
+            else if (structPts >= 2.0) label = "Asedio Pesado";
 
             structPts = parseFloat(structPts.toFixed(2));
             total = safeAdd(total, structPts);
@@ -5163,29 +5163,29 @@ if (!isWin && durationMin >= 15) {
         const structuresLocal = Number(p.turretKills || 0) + Number(p.inhibitorKills || 0);
         const isValidSiege = (role === 'TOP') || (structuresLocal >= 2);
 
-        // Adem    s, exigimos un da    o bruto m    nimo de 5000 para que nadie gane puntos
-        // teniendo el 100% de share en un equipo que solo hizo 100 de da    o a una torre.
+        // Además, exigimos un daño bruto mínimo de 5000 para que nadie gane puntos
+        // teniendo el 100% de share en un equipo que solo hizo 100 de daño a una torre.
         if (isValidSiege && towerDmg > 5000) {
             
-            // 1. BASELINE: Asumimos que hacer el 25% (0.25) del da    o ya es tu responsabilidad base.
+            // 1. BASELINE: Asumimos que hacer el 25% (0.25) del daño ya es tu responsabilidad base.
             const baseShare = 0.25;
             
             if (towerShare > baseShare) {
-                // 2. F     RMULA PROGRESIVA: Por cada 10% (0.10) extra sobre el 25%, damos +1.0 pt. (Multiplicador: 10)
+                // 2. FÓRMULA PROGRESIVA: Por cada 10% (0.10) extra sobre el 25%, damos +1.0 pt. (Multiplicador: 10)
                 let siegePts = (towerShare - baseShare) * 10.0;
                 
-                // Cap máximo de seguridad (3.5 pts si haces el 70% del da    o o m    s)
+                // Cap máximo de seguridad (3.5 pts si haces el 70% del daño o más)
                 siegePts = Math.max(0, Math.min(3.5, siegePts));
                 
                 // Solo registramos si es un puntaje destacable
                 if (siegePts >= 0.8) {
-                    let label = "          Alba    il";
-                    if (siegePts >= 3.0) label = "                EL ASEDIO";
-                    else if (siegePts >= 2.0) label = "         Ariete";
+                    let label = "Albañil";
+                    if (siegePts >= 3.0) label = "EL ASEDIO";
+                    else if (siegePts >= 2.0) label = "Ariete";
 
                     siegePts = parseFloat(siegePts.toFixed(2));
                     total = safeAdd(total, siegePts);
-                    notes.push(`${label} (${(towerShare*100).toFixed(0)}% del da    o, +${siegePts} pts)`);
+                    notes.push(`${label} (${(towerShare*100).toFixed(0)}% del daño, +${siegePts} pts)`);
                 }
             }
         }
@@ -5195,20 +5195,20 @@ if (!isWin && durationMin >= 15) {
     //          EL LOBO ESTEPARIO (Torres en Solitario Late Game)
     // =====================================================
     // Variable: challenges.soloTurretsLategame
-    // Destruir torres completamente solo despu    s del early game.
+    // Destruir torres completamente solo después del early game.
     const soloTurrets = Number(p.challenges?.soloTurretsLategame || 0);
 
     if (soloTurrets > 1) {
         // TIER 2: REY DEL BACKDOOR (2+ Torres Solitarias)
-        // Abrir la base t     solo mientras tu equipo distrae.
+        // Abrir la base tú solo mientras tu equipo distrae.
         if (soloTurrets >= 3) {
             total = safeAdd(total, 2.5, "Split God", notes);
-            notes.push(`         LOBO ESTEPARIO (Tir     ${soloTurrets} torres completamente solo)`);
+            notes.push(`LOBO ESTEPARIO (Tiró ${soloTurrets} torres completamente solo)`);
         }
-        // TIER 1: PRESI     N DIVIDIDA (1 Torre Solitaria)
+        // TIER 1: PRESIÓN DIVIDIDA (1 Torre Solitaria)
         else {
             total = safeAdd(total, 1.0, "Solo Split", notes);
-            notes.push(`               Presi    n Dividida (1 torre solo)`);
+            notes.push(`Presión Dividida (1 torre solo)`);
         }
     }
 
@@ -5220,13 +5220,13 @@ if (!isWin && durationMin >= 15) {
       const tankEfficiency = dmgTaken / deathsForTank;
       if (["TOP", "JUNGLE", "SUPPORT"].includes(role) && tankEfficiency >= (cfg.tank_efficiency_threshold || 40000)) {
           total = safeAdd(total, cfg.tank_efficiency_points || 1.5, "Saco Boxeo", notes);
-          notes.push(`         Saco de Boxeo (${(tankEfficiency/1000).toFixed(0)}k dmg/muerte)`);
+          notes.push(`Saco de Boxeo (${(tankEfficiency/1000).toFixed(0)}k dmg/muerte)`);
       }
 
     
 
       // --- Lobo Solitario (Splitpush) ---
-      // Usamos 'hullbreaker' (da    o a torres sin aliados cerca) si est     disponible, o una aproximaci    n
+      // Usamos 'hullbreaker' (daño a torres sin aliados cerca) si está disponible, o una aproximación
       const splitDmg = p.challenges?.hullbreakerDamage || 0;
       if (role === "TOP" && splitDmg >= (cfg.hullbreaker_threshold || 4000)) {
           total = safeAdd(total, cfg.hullbreaker_points || 1.0, "Lobo Solitario", notes);
@@ -5236,80 +5236,80 @@ if (!isWin && durationMin >= 15) {
       // --- Moneda al Aire (Real Gamble 50/50) ---
       // Si tienes Kills >= 10 Y Muertes >= 10, eres inestable. El sistema decide tu suerte.
       if (k >= 11 && d >= 11) {
-          // Math.random() genera un n    mero entre 0.0 y 1.0
+          // Math.random() genera un número entre 0.0 y 1.0
           const isHeads = Math.random() >= 0.5; // 50% Probabilidad
 
           if (isHeads) {
               total = safeAdd(total, 1.0, "Coinflip Win", notes);
-              notes.push(`          Coinflip: CARA (+1.0)`);
+              notes.push(`Coinflip: CARA (+1.0)`);
           } else {
               total = safeAdd(total, -1.0, "Coinflip Loss", notes);
-              notes.push(`          Coinflip: CRUZ (-1.0)`);
+              notes.push(`Coinflip: CRUZ (-1.0)`);
           }
       }
 
       // --- Maratoniano ---
       if (p.win && durationMin >= (cfg.marathon_min || 47)) {
           total = safeAdd(total, cfg.marathon_points || -3.5, "Maratoniano", notes);
-          notes.push(`         Desatascador (+${durationMin} min)`);
+          notes.push(`Desatascador (+${durationMin} min)`);
       }
 
       // --- La Mochila (Carried) ---
       if (p.win && !isSupport && kda < 1.6 && dmgShare < 0.14) {
           // Restamos puntos para equilibrar los puntos de victoria base
           total = safeAdd(total, -2.0, "Carried", notes); 
-          notes.push(`           GET CARRIED (Ganaste pero... KDA ${kda.toFixed(1)})`);
+          notes.push(`GET CARRIED (Ganaste pero... KDA ${kda.toFixed(1)})`);
       }
 
     // =========================================================
-    //           M     DULO: EL CRON     METRO DE LA PARCA V4.0 (Progresivo + Etiquetas Cl    sicas)
+    //           MÓDULO: EL CRONÓMETRO DE LA PARCA V4.0 (Progresivo + Etiquetas Clásicas)
     // =========================================================
     const timeDeadSeconds = Number(p.totalTimeSpentDead || 0);
     const gameDurationSeconds = durationMin * 60;
     
-    // Solo analizamos partidas de >15 min para evitar sesgos en stomps r    pidos
+    // Solo analizamos partidas de >15 min para evitar sesgos en stomps rápidos
     if (gameDurationSeconds > 0 && durationMin > 15) {
         
         const deadRatio = timeDeadSeconds / gameDurationSeconds;
         const deadPercent = (deadRatio * 100).toFixed(1);
         
-        // --- 1. DETECCI     N DE CONTEXTO ---
+        // --- 1. DETECCIÓN DE CONTEXTO ---
         const teamTowerDmgTotal = participants.filter(pt => pt.teamId === p.teamId).reduce((ac, c) => ac + (c.damageDealtToTurrets||0), 0);
         const isSplitStrategy = (myTowerDmg > 7500) || 
                                 (teamTowerDmgTotal > 0 && (myTowerDmg/teamTowerDmgTotal) > 0.65 && myTowerDmg > 3500);
 
         const isMartyr = kp >= 0.65;
 
-        // --- 2. ASIGNACI     N DE ETIQUETA (LORE) ---
+        // --- 2. ASIGNACIÓN DE ETIQUETA (LORE) ---
         let baseNote = "";
         
         if (deadRatio >= 0.30) {
-            baseNote = `         Netflix & Chill`;
+            baseNote = `Netflix & Chill`;
         } else if (deadRatio >= 0.25) {
-            baseNote = `          Espectador VIP`;
+            baseNote = `Espectador VIP`;
         } else if (deadRatio >= 0.20) {
-            baseNote = `          Simulador de Pantalla Gris`;
+            baseNote = `Simulador de Pantalla Gris`;
         } else if (deadRatio >= 0.15 && kp < 0.40) {
-            // A los descuidados solo se les castiga si adem    s ayudan poco
-            baseNote = `             Descuidado`;
+            // A los descuidados solo se les castiga si además ayudan poco
+            baseNote = `Descuidado`;
         }
 
-        // --- 3. C    LCULO PROGRESIVO DE PUNTOS ---
+        // --- 3. CÁLCULO PROGRESIVO DE PUNTOS ---
         if (baseNote !== "") {
             // Empezamos a restar desde el 12% (0.12) de tiempo muerto base aceptable.
-            // F    rmula: -(Exceso * 35). Da un escalado muy parecido a tus puntos originales, pero con decimales.
+            // Fórmula: -(Exceso * 35). Da un escalado muy parecido a tus puntos originales, pero con decimales.
             let rawPenalty = -((deadRatio - 0.12) * 35); 
 
             let modifier = 1.0;
             let suffix = "";
 
-            // --- 4. APLICACI     N DE MODIFICADORES (Intactos) ---
+            // --- 4. APLICACIÓN DE MODIFICADORES (Intactos) ---
             if (isSplitStrategy) {
                 modifier = 0.85; 
                 suffix = " (Mitigado: Splitpush)";
             } else if (isMartyr) {
                 modifier = 0.70; 
-                suffix = " (Mitigado: Sacrificio     til)";
+                suffix = " (Mitigado: Sacrificio útil)";
             } else if (kp < 0.30) {
                 modifier = 1.50; 
                 suffix = " +            Cero Impacto";
@@ -5317,34 +5317,34 @@ if (!isWin && durationMin >= 15) {
 
             let finalTimerPenalty = rawPenalty * modifier;
 
-            // Cap máximo de seguridad (Para que nadie pierda m    s de 12 puntos por esto)
+            // Cap máximo de seguridad (Para que nadie pierda más de 12 puntos por esto)
             finalTimerPenalty = Math.max(-12.0, finalTimerPenalty);
 
             // Redondeamos para el historial
             finalTimerPenalty = parseFloat(finalTimerPenalty.toFixed(2));
             
             total = safeAdd(total, finalTimerPenalty);
-            // El mensaje quedar     igual que antes, pero con el valor progresivo:
-            // Ej: "          Simulador de Pantalla Gris (22.4% muerto, -3.64 pts)"
+            // El mensaje quedará igual que antes, pero con el valor progresivo:
+            // Ej: "Simulador de Pantalla Gris (22.4% muerto, -3.64 pts)"
             notes.push(`${baseNote} (${deadPercent}% muerto${suffix}, ${finalTimerPenalty} pts)`);
         }
     }
 
     // --- NUEVO: EL SHOTCALLER (Liderazgo) ---
-    // Sumamos pings     tiles (Peligro, SS, Atr    s)
+    // Sumamos pings útiles (Peligro, SS, Atrás)
     const comms = (p.enemyMissingPings || 0) + (p.dangerPings || 0) + (p.getBackPings || 0);
     
-    // Filtro Anti-Spam: Si haces m    s de 80 pings de estos, probablemente est    s tilteado spameando
+    // Filtro Anti-Spam: Si haces más de 80 pings de estos, probablemente estás tilteado spameando
     if (comms >= 30 && comms <= 80) {
-        total = safeAdd(total, 1.0, "L    der", notes);
-        notes.push(`                Shotcaller (${comms} pings t    cticos)`);
+        total = safeAdd(total, 1.0, "Líder", notes);
+        notes.push(`Shotcaller (${comms} pings tácticos)`);
     } else if (comms > 80) {
-        // Opcional: Penalizaci    n por spammer t    xico
+        // Opcional: Penalización por spammer tóxico
         total = safeAdd(total, -0.5, "Toxic", notes);
-         notes.push(`           Spammer (${comms} pings)`);
+         notes.push(`Spammer (${comms} pings)`);
     }
 
-    // --- NUEVO: CONTROL DE MAPA (Visi    n Ofensiva - NERF S26) ---
+    // --- NUEVO: CONTROL DE MAPA (Visión Ofensiva - NERF S26) ---
     const aggressiveVision = Number(p.challenges?.controlWardTimeCoverageInRiverOrEnemyHalf || 0);
     
     // Subimos la exigencia: 
@@ -5352,10 +5352,10 @@ if (!isWin && durationMin >= 15) {
     // Tier 2: De 0.85 -> 0.88 (88%)
     if (aggressiveVision >= 0.85) {
         total = safeAdd(total, 1.5, "Gran Hermano", notes);
-        notes.push(`                Gran Hermano (${(aggressiveVision*100).toFixed(0)}% mapa controlado)`);
+        notes.push(`Gran Hermano (${(aggressiveVision*100).toFixed(0)}% mapa controlado)`);
     } else if (aggressiveVision >= 0.72) {
-        total = safeAdd(total, 0.5, "Vig    a", notes);
-        notes.push(`          Vig    a de R    o (${(aggressiveVision*100).toFixed(0)}% mapa controlado)`);
+        total = safeAdd(total, 0.5, "Vigía", notes);
+        notes.push(`Vigía de Río (${(aggressiveVision*100).toFixed(0)}% mapa controlado)`);
     }
 
 
@@ -5366,12 +5366,12 @@ if (!isWin && durationMin >= 15) {
     const raidBossMoments = Number(p.challenges?.survivedThreeImmobilizesInFight || 0);
     const bossPerMin = durationMin > 0 ? raidBossMoments / durationMin : 0;
 
-    // M    nimo 2 momentos para puntuar
+    // Mínimo 2 momentos para puntuar
     if (raidBossMoments >= 2) {
         let bossPts = 0;
         let label = "";
         
-        // Distinguir nombre seg    n el rol (Sabor)
+        // Distinguir nombre según el rol (Sabor)
         const isTanky = ["TOP", "JUNGLE", "SUPPORT"].includes(role);
 
         // TIER 2: INDESTRUCTIBLE (> 0.25/min)
@@ -5379,14 +5379,14 @@ if (!isWin && durationMin >= 15) {
         // Ej: 5 veces en 20 min || 8 veces en 30 min.
         if (bossPerMin >= 0.31) {
             bossPts = 2.0;
-            label = isTanky ? `          RAID BOSS` : `          INATRAPABLE`;
+            label = isTanky ? `RAID BOSS` : `INATRAPABLE`;
             notes.push(`${label} (Focus resistido ${raidBossMoments} veces)`);
         } 
         // TIER 1: DURO DE MATAR (> 0.12/min)
         // Ej: 3 veces en 20 min || 4 veces en 30 min.
         else if (bossPerMin >= 0.20) {
             bossPts = 1.0;
-            label = isTanky ? `                Coloso` : `         Mente Fr    a`;
+            label = isTanky ? `Coloso` : `Mente Fría`;
             notes.push(`${label} (Focus resistido ${raidBossMoments} veces)`);
         }
 
@@ -5401,20 +5401,20 @@ if (!isWin && durationMin >= 15) {
     const escapes = Number(p.challenges?.survivedSingleDigitHpCount || 0);
     
     if (escapes >= 1) {
-        // F    rmula progresiva: +0.8 pts por cada escape al l    mite
+        // Fórmula progresiva: +0.8 pts por cada escape al límite
         // 1 escape = +0.80 | 2 escapes = +1.60 | 3 escapes = +2.40 | 4 = +3.20
         let escapePts = escapes * 0.8;
         escapePts = Math.min(4.0, parseFloat(escapePts.toFixed(2))); // Cap máximo de +4.0
 
-        let label = "          Supervivencia Extrema";
+        let label = "Supervivencia Extrema";
         if (escapes >= 4) {
-            label = "          GRAN ESCAPISTA";
+            label = "GRAN ESCAPISTA";
         } else if (escapes >= 2) {
-            label = "         HOUDINI";
+            label = "HOUDINI";
         }
 
         total = safeAdd(total, escapePts, "Escapista", notes);
-        notes.push(`${label} (x${escapes} al l    mite, +${escapePts} pts)`);
+        notes.push(`${label} (x${escapes} al límite, +${escapePts} pts)`);
     }
 
     // =====================================================
@@ -5429,20 +5429,20 @@ if (!isWin && durationMin >= 15) {
         // Empezamos a premiar de forma notable a partir de los 1200/min
         if (mitigatedPerMin >= 1200) {
             
-            // F    rmula: Base 1000. Ganas +1.0 pts por cada 500 de da    o mitigado extra.
+            // Fórmula: Base 1000. Ganas +1.0 pts por cada 500 de daño mitigado extra.
             // Ej 1500/min: (1500 - 1000) * 0.002 = +1.00 pts (Exacto a tu Tier 1 antiguo)
             // Ej 2500/min: (2500 - 1000) * 0.002 = +3.00 pts (Buffado respecto a tu Tier 2)
             // Ej 3500/min: (3500 - 1000) * 0.002 = +5.00 pts
             let tankPts = (mitigatedPerMin - 1000) * 0.002;
             tankPts = Math.min(5.0, parseFloat(tankPts.toFixed(2))); // Cap máximo
 
-            let label = "                Escudo Humano";
+            let label = "Escudo Humano";
             if (mitigatedPerMin >= 3000) {
-                label = "                COLOSO INAMOVIBLE";
+                label = "COLOSO INAMOVIBLE";
             } else if (mitigatedPerMin >= 2200) {
-                label = "                Muralla de Titanio";
+                label = "Muralla de Titanio";
             } else if (mitigatedPerMin >= 1500) {
-                label = "                Duro de Pelar";
+                label = "Duro de Pelar";
             }
 
             total = safeAdd(total, tankPts, "Tank Mitigado", notes);
@@ -5450,7 +5450,7 @@ if (!isWin && durationMin >= 15) {
         }
     }
 
-    // --- NUEVO: SPAWN CAMPER (Humillaci    n) ---
+    // --- NUEVO: SPAWN CAMPER (Humillación) ---
     // Variable: challenges.takedownsInEnemyFountain
     // Mide si mataste a alguien buceando en SU fuente.
     const fountainKills = Number(p.challenges?.takedownsInEnemyFountain || 0);
@@ -5458,7 +5458,7 @@ if (!isWin && durationMin >= 15) {
     if (fountainKills > 0) {
         // Es una jugada de riesgo y bm (bad manners), pero indica stomp.
         total = safeAdd(total, 1.0 * fountainKills, "Spawn Camper", notes);
-        notes.push(`           Spawn Camper (Mat     a ${fountainKills} en la fuente)`);
+        notes.push(`Spawn Camper (Mató a ${fountainKills} en la fuente)`);
     }
 
     // =========================================================
@@ -5482,17 +5482,17 @@ if (!isWin && durationMin >= 15) {
         // TIER 3: NEO (> 5.2/min) - Subido de 5.0
         if (dodgedPerMin >= 5.2 && dodged > 180) {
             total = safeAdd(total, 2.5, "Neo Mode", notes);
-            notes.push(`                NEO: El Elegido (${dodged} esquives, ${dodgedPerMin.toFixed(1)}/min)`);
+            notes.push(`NEO: El Elegido (${dodged} esquives, ${dodgedPerMin.toFixed(1)}/min)`);
         } 
         // TIER 2: MATRIX MODE (> 4.0/min) - Subido de 3.8
         else if (dodgedPerMin >= 4.0 && dodged > 120) {
             total = safeAdd(total, 1.25, "Matrix Mode", notes);
-            notes.push(`          Matrix Mode (${dodgedPerMin.toFixed(1)} esquives/min)`);
+            notes.push(`Matrix Mode (${dodgedPerMin.toFixed(1)} esquives/min)`);
         } 
         // TIER 1: PIES LIGEROS (> 3.0/min) - Subido de 2.7
         else if (dodgedPerMin >= 3.0 && dodged > 60) {
             total = safeAdd(total, 0.75, "Pies Ligeros", notes);
-            notes.push(`          Pies Ligeros (${dodgedPerMin.toFixed(1)} esquives/min)`);
+            notes.push(`Pies Ligeros (${dodgedPerMin.toFixed(1)} esquives/min)`);
         }
     }
 
@@ -5500,28 +5500,28 @@ if (!isWin && durationMin >= 15) {
     const clutchDodges = Number(p.challenges?.dodgeSkillShotsSmallWindow || 0);
     const clutchPerMin = durationMin > 0 ? clutchDodges / durationMin : 0;
 
-    if (clutchDodges >= 3 && !isInting) { // A    adido !isInting
+    if (clutchDodges >= 3 && !isInting) { // Añadido !isInting
         // TIER 3:   SCRIPTER?
         if (clutchPerMin >= 1.5) {
             total = safeAdd(total, 2.5, "Human Script", notes);
-            notes.push(`            SCRIPTER? (${clutchDodges} dodges, ${clutchPerMin.toFixed(2)}/min)`);
+            notes.push(`SCRIPTER? (${clutchDodges} dodges, ${clutchPerMin.toFixed(2)}/min)`);
         } 
         // TIER 2: ULTRA INSTINTO
         else if (clutchPerMin >= 0.9) {
             total = safeAdd(total, 1.5, "Ultra Instinto", notes);
-            notes.push(`       Ultra Instinto (${clutchPerMin.toFixed(2)}/min)`);
+            notes.push(`Ultra Instinto (${clutchPerMin.toFixed(2)}/min)`);
         } 
         // TIER 1: BUENOS REFLEJOS
         else if (clutchPerMin >= 0.6) {
             total = safeAdd(total, 0.75, "Reflejos", notes);
-            notes.push(`          Buenos Reflejos (${clutchPerMin.toFixed(2)}/min)`);
+            notes.push(`Buenos Reflejos (${clutchPerMin.toFixed(2)}/min)`);
         }
     }
 
     // =====================================================
     //          EL PIANISTA (Casteos por Minuto - CPM)
     // =====================================================
-    // Suma cu    ntas veces puls     Q, W, E, R
+    // Suma cuántas veces pulsó Q, W, E, R
     const casts = (p.spell1Casts || 0) + (p.spell2Casts || 0) + (p.spell3Casts || 0) + (p.spell4Casts || 0);
     const cpm = durationMin > 0 ? casts / durationMin : 0;
 
@@ -5533,23 +5533,23 @@ if (!isWin && durationMin >= 15) {
     // (Unas 1350 habilidades en 30 min)
     if (cpm >= 35) {
         total = safeAdd(total, 2.5, "Pianista God", notes);
-        notes.push(`         DEDOS DE FUEGO (${cpm.toFixed(0)} casts/min)`);
+        notes.push(`DEDOS DE FUEGO (${cpm.toFixed(0)} casts/min)`);
     }
-    // TIER 2: MEC    NICO (> 30 casts/min)
+    // TIER 2: MECÁNICO (> 30 casts/min)
     else if (cpm >= 20) {
         total = safeAdd(total, 1.5, "Mechanics", notes);
-        notes.push(`              Mec    nico (${cpm.toFixed(0)} casts/min)`);
+        notes.push(`Mecánico (${cpm.toFixed(0)} casts/min)`);
     }
     
-    // PENALIZACI     N: EL DORMIL     N (Solo para Spammers)
+    // PENALIZACIÓN: EL DORMILÓN (Solo para Spammers)
     // Si usas a Zeri o Ryze y tiras menos de 15 habilidades por minuto, algo va mal.
     else if (isMasher && cpm < 10 && durationMin > 15) {
         total = safeAdd(total, -1.0, "Low APM", notes);
-        notes.push(`          Dormil    n con ${p.championName} (${cpm.toFixed(0)} casts/min)`);
+        notes.push(`Dormilón con ${p.championName} (${cpm.toFixed(0)} casts/min)`);
     }
 
     // =====================================================
-    //           EL CLEPT     MANO (Robo de Red/Blue)
+    //           EL CLEPTÓMANO (Robo de Red/Blue)
     // =====================================================
     // Variable: challenges.buffsStolen
     const stolenBuffs = Number(p.challenges?.buffsStolen || 0);
@@ -5558,19 +5558,19 @@ if (!isWin && durationMin >= 15) {
         // TIER 2: PESADILLA DEL JUNGLA (3+ Buffs robados)
         if (stolenBuffs >= 4) {
             total = safeAdd(total, 1.0, "Buff Thief God", notes);
-            notes.push(`          CLEPT     MANO (Rob     ${stolenBuffs} Buffs Rojos/Azules)`);
+            notes.push(`CLEPTÓMANO (Robó ${stolenBuffs} Buffs Rojos/Azules)`);
         }
         // TIER 1: LADRONZUELO (1-2 Buffs)
         else {
             total = safeAdd(total, 0.2, "Buff Thief", notes);
-            notes.push(`          Ladr    n de Buffs (x${stolenBuffs})`);
+            notes.push(`Ladrón de Buffs (x${stolenBuffs})`);
         }
     }    
 
     // =========================================================
-    // 4. EL LADR     N (Counter Jungle) - CORREGIDO
+    // 4. EL LADRÓN (Counter Jungle) - CORREGIDO
     // =========================================================
-    // FIX: La variable est     dentro de 'challenges', no en la ra    z.
+    // FIX: La variable está dentro de 'challenges', no en la raíz.
     const enemyJungleCS = Number(p.challenges?.enemyJungleMonsterKills || 0);
     
     // Calculamos ritmo (CS robado por minuto)
@@ -5579,17 +5579,17 @@ if (!isWin && durationMin >= 15) {
     // Solo aplica si NO eres Support y has robado algo significativo (>15 CS)
     if (role !== "SUPPORT" && enemyJungleCS >= 15) {
         
-        // TIER 2: TU JUNGLA ES M    A (> 1.2 CS robados/min)
+        // TIER 2: TU JUNGLA ES MÍA (> 1.2 CS robados/min)
         // Ej: Robar ~36 CS en 30 min (Aprox 6-7 campamentos enteros)
         if (invadesPerMin >= 1.0) {
             total = safeAdd(total, 1.5, "Jungle Gap", notes);
-            notes.push(`                Tu Jungla es M    a (${enemyJungleCS} CS robados)`);
+            notes.push(`Tu Jungla es Mía (${enemyJungleCS} CS robados)`);
         } 
         // TIER 1: INVASOR (> 0.6 CS robados/min)
         // Ej: Robar ~18 CS en 30 min (Aprox 3-4 campamentos)
         else if (invadesPerMin >= 0.5) {
             total = safeAdd(total, 0.5, "Invasor", notes);
-            notes.push(`         Invasor (${enemyJungleCS} CS robados)`);
+            notes.push(`Invasor (${enemyJungleCS} CS robados)`);
         }
     }
 
@@ -5603,25 +5603,25 @@ if (!isWin && durationMin >= 15) {
 
     if (shotsPerMin >= (8 * spammerFactor) && skillshotsLanded > (200 * spammerFactor)) { 
         total = safeAdd(total, 2.0, "Scripting", notes);
-        notes.push(`          Aimbot.exe (${skillshotsLanded} hits)`);
+        notes.push(`Aimbot.exe (${skillshotsLanded} hits)`);
 
     } else if (shotsPerMin >= (5.0 * spammerFactor)) {
         total = safeAdd(total, 1.0, "Sniper", notes);
-        notes.push(`         Francotirador`);
+        notes.push(`Francotirador`);
     }
-    // TIER 1: OJO DE HALC     N (Decente)
+    // TIER 1: OJO DE HALCÓN (Decente)
     // Subido a 3.0/min
     else if (shotsPerMin >= (3.0 * spammerFactor)) {
         total = safeAdd(total, 0.5, "Hawkeye", notes);
-        notes.push(`         Ojo de Halc    n)`);
+        notes.push(`Ojo de Halcón)`);
     }
 
     // =========================================================
-    // 2. PESADILLA EN LA JUNGLA (Presi    n Profunda) - RECALIBRADO
+    // 2. PESADILLA EN LA JUNGLA (Presión Profunda) - RECALIBRADO
     // =========================================================
     // Variable: challenges.takedownsInEnemyJungle
     // Mide Kills + Asistencias ocurridos DENTRO de los cuadrantes de jungla rival.
-    // NOTA: Es muy estricto con la posici    n. El R    o NO cuenta.
+    // NOTA: Es muy estricto con la posición. El Río NO cuenta.
 
     const deepKills = Number(p.challenges?.takedownsInEnemyJungle || 0);
     
@@ -5629,120 +5629,120 @@ if (!isWin && durationMin >= 15) {
     // Invadir y matar 4 veces en su propia casa es un Stomp.
     if (deepKills >= 4) {
          total = safeAdd(total, 2.0, "Deep Terror", notes);
-         notes.push(`                TERROR EN LA JUNGLA (x${deepKills} cazadas internas)`);
+         notes.push(`TERROR EN LA JUNGLA (x${deepKills} cazadas internas)`);
     }
     // TIER 1: CAZADOR FURTIVO (2+ cazadas)
     // Matar al jungla rival en su Red y luego volver a matarlo en Lobos.
     else if (deepKills >= 2) {
          total = safeAdd(total, 0.75, "Invade Kills", notes);
-         notes.push(`         Cazador Furtivo (x${deepKills} cazadas internas)`);
+         notes.push(`Cazador Furtivo (x${deepKills} cazadas internas)`);
     }
 
     // =========================================================
     //          CONTROL DE MASAS (CC) - SISTEMA DUAL
     // =========================================================
-    // --- FUNCI     N A: HARD CC (El Carcelero) ---
+    // --- FUNCIÓN A: HARD CC (El Carcelero) ---
     
     // Premia a Leona, Nautilus, Morgana, Amumu.
     if (hardCCPerMin >= 4.6 && hardCCCount > 70) {
         total = safeAdd(total, 3.0, "Hard CC God", notes);
-        notes.push(`          KRAKEN (${hardCCCount} stuns, ${hardCCPerMin.toFixed(1)}/min)`);
+        notes.push(`KRAKEN (${hardCCCount} stuns, ${hardCCPerMin.toFixed(1)}/min)`);
     } 
     else if (hardCCPerMin >= 3.0 && hardCCCount > 55) {
         total = safeAdd(total, 1.5, "Hard CC", notes);
-        notes.push(`               Cadena Perpetua (${hardCCCount} inmovilizaciones)`);
+        notes.push(`Cadena Perpetua (${hardCCCount} inmovilizaciones)`);
     }
     // PARALIZADOR (Hard CC)
     else if (hardCCPerMin >= 1.5 && hardCCCount > 35) {
-        total = safeAdd(total, 0.75, "      El Paralizador", notes);
-        notes.push(`       El Paralizador (${hardCCCount} stuns)`);
+        total = safeAdd(total, 0.75, "El Paralizador", notes);
+        notes.push(`El Paralizador (${hardCCCount} stuns)`);
     } 
 
-    // --- FUNCI     N B: TOTAL CC (La Reina del Hielo) ---
+    // --- FUNCIÓN B: TOTAL CC (La Reina del Hielo) ---
     // Premia a Ashe, Singed, Trundle, Nasus (y suma extra a los de Hard CC).
     
     // TIER 1: GOD (2.5s/min + 65s total) -> +1.7 pts
     if (totalCCPerMin >= 3.0 && totalCCScore > 85) {
-        // Si ya cobr     por Kraken, damos un poco menos aqu     para no inflar demasiado
+        // Si ya cobró por Kraken, damos un poco menos aquí para no inflar demasiado
         // Pero si es Ashe (que no tiene Hard CC), esto es su premio gordo.
         total = safeAdd(total, 2.5, "Total CC God", notes);
-        notes.push(`              REINA DEL HIELO (${totalCCScore}s de control)`);
+        notes.push(`REINA DEL HIELO (${totalCCScore}s de control)`);
     } 
     // TIER 2: HIGH (1.6s/min + 40s total) -> +0.85 pts
     else if (totalCCPerMin >= 2.4 && totalCCScore > 50) {
         total = safeAdd(total, 1.75, "Total CC", notes);
-        notes.push(`         Pegamento (${totalCCScore}s de control)`);
+        notes.push(`Pegamento (${totalCCScore}s de control)`);
     }
     // TIER 3: MID (1.0s/min + 25s total) -> +0.5 pts [NUEVO]
     else if (totalCCPerMin >= 1.9 && totalCCScore > 25) {
         total = safeAdd(total, 1.0, "Soft CC", notes);
-        notes.push(`         Ralentizador (${totalCCScore}s de control)`);
+        notes.push(`Ralentizador (${totalCCScore}s de control)`);
     }
 
     else {
-        // --- PROTECCI     N ANTI-MUEBLE V2 (ASSASSIN FRIENDLY) ---
+        // --- PROTECCIÓN ANTI-MUEBLE V2 (ASSASSIN FRIENDLY) ---
         
         // 1. EXCEPCIONES DE ROL
         // Los ADCs no suelen tener CC.
         const isAdc = (role === "BOTTOM");
         
         // 2. EXCEPCIONES DE RENDIMIENTO (Si vas fed, no eres un mueble)
-        // El Kha'Zix del ejemplo ten    a KDA 8.0 -> Se salva autom    ticamente aqu    .
+        // El Kha'Zix del ejemplo tenía KDA 8.0 -> Se salva automáticamente aquí.
         const isPerforming = (kda >= 5.0) || (kp >= 0.5) ;
 
-        // 3. EXCEPCIONES DE DA     O/UTILIDAD
+        // 3. EXCEPCIONES DE DAÑO/UTILIDAD
         // Bajamos la exigencia de DPM para Junglas/Assassins (que burstean, no dps-ean constante)
-        // Antes ped    as 650 a todos. Ahora al Jungla le pedimos 450.
+        // Antes pedías 650 a todos. Ahora al Jungla le pedimos 450.
         const dpmThreshold = (role === "JUNGLE") ? 450 : 650; 
         const hasNumbers = (dpm > dpmThreshold) || (utilityScore > 12000);
 
-        // COMBINACI     N: Si cumples CUALQUIERA de estas condiciones, te libras.
+        // COMBINACIÓN: Si cumples CUALQUIERA de estas condiciones, te libras.
         const isSafe = isAdc || isPerforming || hasNumbers;
 
         if (!isSafe) {
-            // Solo entramos aqu     si:
+            // Solo entramos aquí si:
             // 1. No eres ADC.
             // 2. Jugaste MAL (KDA bajo, KP bajo, Perdiste).
             // 3. No hiciste Daño ni curaste.
             // 4. Y ENCIMA no metiste CC.
-            // ENTONCES S     ERES UN MUEBLE.
+            // ENTONCES SÍ ERES UN MUEBLE.
 
             if (totalCCPerMin < 0.20) {
                 total = safeAdd(total, -1.5, "Sin Utilidad", notes);
-                notes.push(`          Mueble (0 Impacto: Sin CC, Daño ni KDA)`);
+                notes.push(`Mueble (0 Impacto: Sin CC, Daño ni KDA)`);
             } 
             else if (totalCCPerMin < 0.6) {
-                // Penalizaci    n leve
+                // Penalización leve
                 total = safeAdd(total, -1.0, "Poca Utilidad", notes);
             }
         }
     }
 
     // =====================================================
-    //           ARTILLER    A PESADA (Daño Alto, Kills Bajas)
+    //           ARTILLERÍA PESADA (Daño Alto, Kills Bajas)
     // =====================================================
     // Detecta al que baja las vidas para que el ADC remate (Brand, Karthus, Ziggs, Zyra).
     
     const dmgShareClean = p.challenges?.teamDamagePercentage || 0;
     
-    // Condici    n: Hacer m    s del 25% del da    o del equipo
+    // Condición: Hacer más del 25% del daño del equipo
     if (dmgShareClean >= 0.25) {
         
         // Ratio: Debes tener al menos 3 Asistencias por cada Kill para demostrar que "cedes" las muertes.
         // Ejemplo: 4/5/15 (15 >= 12) -> CUMPLE. 
         // Ejemplo: 2/2/10 (10 >= 6) -> CUMPLE.
-        // Tambi    n exigimos un m    nimo de 8 asistencias totales.
+        // Tambión exigimos un mínimo de 8 asistencias totales.
         if (a >= (k * 3) && a >= 8) {
             
             // TIER 2: EL ARQUITECTO DEL CAOS (> 30% Daño)
             if (dmgShareClean >= 0.30) {
                 total = safeAdd(total, 2.0, "Chaos Architect", notes);
-                notes.push(`         Arquitecto del Caos (${(dmgShareClean*100).toFixed(0)}% dmg, Ratio K/A Altruista)`);
+                notes.push(`Arquitecto del Caos (${(dmgShareClean*100).toFixed(0)}% dmg, Ratio K/A Altruista)`);
             }
             // TIER 1: ABLANDADOR (> 25% Daño)
             else {
                 total = safeAdd(total, 1.0, "Softener", notes);
-                notes.push(`               La Mesa Puesta (${(dmgShareClean*100).toFixed(0)}% dmg, trabajo sucio)`);
+                notes.push(`La Mesa Puesta (${(dmgShareClean*100).toFixed(0)}% dmg, trabajo sucio)`);
             }
         }
     }
@@ -5756,45 +5756,45 @@ if (!isWin && durationMin >= 15) {
     if (dmgShare >= 0.33 && dpm > 850 && (d < 9 || durationMin > 40)) {
 
         // TIER 3: EXODIA (> 50% Daño)
-        // Literalmente has hecho m    s da    o que tus 4 compa    eros juntos.
+        // Literalmente has hecho más daño que tus 4 compañeros juntos.
         if (dmgShare >= 0.50) {
-            total = safeAdd(total, 4.0, "EXODIA", notes); // +4 Puntos, es hist    rico
-            notes.push(`           EXODIA: EL PROHIBIDO (${(dmgShare*100).toFixed(0)}% del da    o total)`);
+            total = safeAdd(total, 4.0, "EXODIA", notes); // +4 Puntos, es histórico
+            notes.push(`EXODIA: EL PROHIBIDO (${(dmgShare*100).toFixed(0)}% del daño total)`);
         }
         
         // TIER 2: THANOS (> 40% Daño)
-        // "Lo har     yo mismo".
+        // "Lo haré yo mismo".
         else if (dmgShare >= 0.40) {
             total = safeAdd(total, 3.0, "Thanos Mode", notes);
-            notes.push(`         THANOS: 1v9 (${(dmgShare*100).toFixed(0)}% del da    o)`);
+            notes.push(`THANOS: 1v9 (${(dmgShare*100).toFixed(0)}% del daño)`);
         }
         
         // TIER 1: HARD CARRY (> 30% Daño)
-        // Carrileada estándar s    lida.
+        // Carrileada estándar sólida.
         else {
             total = safeAdd(total, 2.0, "Hard Carry", notes);
-            notes.push(`          Hard Carry (${(dmgShare*100).toFixed(0)}% del da    o)`);
+            notes.push(`Hard Carry (${(dmgShare*100).toFixed(0)}% del daño)`);
         }
     }
 
     // =========================================================
     //          THE BAUSFFS SPECIAL V3.0 (Progresivo y Preciso)
     // =========================================================
-    // Requisito: Ganar, Morir mucho (8+), ser el que m    s tira, KDA pobre y buen farm.
+    // Requisito: Ganar, Morir mucho (8+), ser el que más tira, KDA pobre y buen farm.
     if (p.win && d >= 8 && myTowerDmg === mostTowerDmg && myTowerDmg > 0 && kda < 2.2) {
 
         // Validamos que no sea un "Int" sin sentido: Debe tener buen farm
         if (csMin >= 6.0) {
             
-            // 1. F     RMULA TDPM (Daño a torres por minuto)
+            // 1. FÓRMULA TDPM (Daño a torres por minuto)
             // Base en 100. Ej: 300 -> 1.5 pts | 500 -> 3.0 pts
             let ptsFromTdpm = (tdpm - 100) * 0.0075;
             
-            // 2. F     RMULA DPD (Daño a torres por muerte)
+            // 2. FÓRMULA DPD (Daño a torres por muerte)
             // Base en 500. Ej: 1000 -> 1.5 pts | 1500 -> 3.0 pts
             let ptsFromDpd = (dmgPerDeath - 500) * 0.003;
 
-            // Tomamos la m    trica donde el jugador haya sido m    s bestia
+            // Tomamos la métrica donde el jugador haya sido más bestia
             let bausBonus = Math.max(ptsFromTdpm, ptsFromDpd);
 
             // Filtro de entrada (Solo premiamos si supera el equivalente al antiguo Tier 1)
@@ -5803,11 +5803,11 @@ if (!isWin && durationMin >= 15) {
                 // Cap máximo de seguridad para que no rompa la escala (+4.5 pts)
                 bausBonus = Math.min(4.5, parseFloat(bausBonus.toFixed(2)));
                 
-                let bausLabel = "         Good Death (Presi    n constante a pesar de morir)";
+                let bausLabel = "Good Death (Presión constante a pesar de morir)";
                 
-                // Si llega al equivalente del antiguo Tier 2, le damos el t    tulo de Dios
+                // Si llega al equivalente del antiguo Tier 2, le damos el título de Dios
                 if (bausBonus >= 3.0) {
-                    bausLabel = `         THE BAUS SPECIAL (Mueres ${d} veces pero abres la base)`;
+                    bausLabel = `THE BAUS SPECIAL (Mueres ${d} veces pero abres la base)`;
                 }
 
                 total = safeAdd(total, bausBonus, "Baus Logic", notes);
@@ -5823,7 +5823,7 @@ if (!isWin && durationMin >= 15) {
       const quickCleanses = p.challenges?.quickCleanse || 0;
       if (quickCleanses > 0) {
             total = safeAdd(total, cfg.quick_cleanse_bonus * quickCleanses, "Limpieza Rápida", notes);
-            notes.push(`         Limpieza Rápida (x${quickCleanses}, +${cfg.quick_cleanse_bonus * quickCleanses})`);
+            notes.push(`Limpieza Rápida (x${quickCleanses}, +${cfg.quick_cleanse_bonus * quickCleanses})`);
       }
 
       // 7. Bono "Maestro del Dive" (No requiere Win)
@@ -5839,7 +5839,7 @@ if (!isWin && durationMin >= 15) {
     // REMONTADA / THROW (SISTEMA DE 2 NIVELES)
     // =====================================================
     
-    // --- CONFIGURACI     N INTERNA (O puedes añadirlas a la hoja CONFIG) ---
+    // --- CONFIGURACIÓN INTERNA (O puedes añadirlas a la hoja CONFIG) ---
     const comeback_little_gold = Number(cfg.comeback_gold_threshold || 4500); // Umbral normal
     const comeback_std_gold = Number(cfg.comeback_gold_threshold || 7500); // Umbral normal
     const comeback_ext_gold = Number(cfg.comeback_extreme_threshold || 11500); // Umbral MILAGRO
@@ -5855,19 +5855,19 @@ if (!isWin && durationMin >= 15) {
              // NIVEL 2: EL MILAGRO (Ej: +5 puntos)
              const miraclePts = Number(cfg.comeback_extreme_points || 5.0);
              total = safeAdd(total, miraclePts, "Milagro", notes);
-             notes.push(`        MILAGRO (${(maxDeficit/1000).toFixed(1)}k remontados)`); 
+             notes.push(`MILAGRO (${(maxDeficit/1000).toFixed(1)}k remontados)`); 
         } 
         else if (maxDeficit >= comeback_std_gold) { 
              // NIVEL 1: REMONTADA (Ej: +3 puntos)
              const comebackPts = Number(cfg.comeback_points || 3.0);
              total = safeAdd(total, comebackPts, "Remontada", notes); 
-             notes.push(`          Remontada (${(maxDeficit/1000).toFixed(1)}k de desventaja)`); 
+             notes.push(`Remontada (${(maxDeficit/1000).toFixed(1)}k de desventaja)`); 
         }
         else if (maxDeficit >= comeback_little_gold) { 
              // NIVEL 1: REMONTADA (Ej: +3 puntos)
              const comebackPts = Number(cfg.comeback_points || 1.5);
              total = safeAdd(total, comebackPts, "Remontada", notes); 
-             notes.push(`          Remontada (${(maxDeficit/1000).toFixed(1)}k de desventaja)`); 
+             notes.push(`Remontada (${(maxDeficit/1000).toFixed(1)}k de desventaja)`); 
         }
 
     } else {
@@ -5875,26 +5875,26 @@ if (!isWin && durationMin >= 15) {
         const maxAdv = Math.abs(Number(p.challenges?.maxGoldAdvantage || 0));
 
         if (maxAdv >= throw_ext_gold) { 
-             // NIVEL 2: C    RCEL (Ej: -5 puntos)
+             // NIVEL 2: CÁRCEL (Ej: -5 puntos)
              const disasterPts = Number(cfg.throw_extreme_penalty || -5.0);
              total = safeAdd(total, disasterPts, "Disaster", notes); 
-             notes.push(`          CRIMINAL (${(maxAdv/1000).toFixed(1)}k tirados a la basura)`); 
+             notes.push(`CRIMINAL (${(maxAdv/1000).toFixed(1)}k tirados a la basura)`); 
         }
         else if (maxAdv >= throw_std_gold) { 
              // NIVEL 1: THROW (Ej: -3 puntos)
              const throwPts = Number(cfg.throw_penalty || -3.0);
              total = safeAdd(total, throwPts, "Throw", notes); 
-             notes.push(`         THROW (${(maxAdv/1000).toFixed(1)}k de ventaja perdida)`); 
+             notes.push(`THROW (${(maxAdv/1000).toFixed(1)}k de ventaja perdida)`); 
         }
         else if (maxAdv >= throw_little_gold) { 
              // NIVEL 1: THROW (Ej: -3 puntos)
              const throwPts = Number(cfg.throw_penalty || 1.5);
              total = safeAdd(total, throwPts, "Throw", notes); 
-             notes.push(`         Mini THROW (${(maxAdv/1000).toFixed(1)}k de ventaja perdida)`); 
+             notes.push(`Mini THROW (${(maxAdv/1000).toFixed(1)}k de ventaja perdida)`); 
         }
     }
 
-      // --- 5. BONOS ESPEC    FICOS DE ROL (v12.0) ---
+      // --- 5. BONOS ESPECÍFICOS DE ROL (v12.0) ---
     if (p.win) {
         // A. TANQUES (Top/Jng/Supp que han tanqueado de verdad)
         if (["TOP", "JUNGLE", "SUPPORT"].includes(role)) {
@@ -5916,21 +5916,21 @@ if (!isWin && durationMin >= 15) {
             // TIER 3: OMNIPRESENTE (4+ Kills fuera de línea)
             if (roamKills >= 4) {
                 total = safeAdd(total, 3.0, "Map God", notes);
-                notes.push(`                INTERAIL (x${roamKills} kills en otras líneas)`);
+                notes.push(`INTERAIL (x${roamKills} kills en otras líneas)`);
             }
             
             // TIER 2: TROTAMUNDOS (2-3 Kills fuera de línea)
             else if (roamKills >= 2) {
                 const bonus = cfg.roaming_bonus_points || 2.0;
                 total = safeAdd(total, bonus, "Trotamundos", notes);
-                notes.push(`                                      Trotamundos (x${roamKills} kills)`);
+                notes.push(`Trotamundos (x${roamKills} kills)`);
             }
             
-            // TIER 1: VISITA DE CORTES    A (1 Kill)
-            // Solo para TOP y MID. Al Support se le exige m    s.
+            // TIER 1: VISITA DE CORTESÍA (1 Kill)
+            // Solo para TOP y MID. Al Support se le exige más.
             else if (role !== 'SUPPORT' && role !== 'UTILITY') {
-                total = safeAdd(total, 1.0, "Roam B    sico", notes);
-                notes.push(`           Visita de Cortes    a`);
+                total = safeAdd(total, 1.0, "Roam Básico", notes);
+                notes.push(`Visita de Cortesía`);
             }
         }
 
@@ -5941,10 +5941,10 @@ if (!isWin && durationMin >= 15) {
             
             if (laneDiff > 2000) {
                 total = safeAdd(total, 2.0, "Stomp de Línea", notes);
-                notes.push(`           REY DE L    NEA (+${laneDiff.toFixed(0)} ventaja)`);
+                notes.push(`REY DE LÍNEA (+${laneDiff.toFixed(0)} ventaja)`);
             } else if (laneDiff > 1000) {
-                total = safeAdd(total, 1.0, "Ventaja S    lida", notes);
-                notes.push(`         Ventaja de Línea (+${laneDiff.toFixed(0)})`);
+                total = safeAdd(total, 1.0, "Ventaja Sólida", notes);
+                notes.push(`Ventaja de Línea (+${laneDiff.toFixed(0)})`);
             }
         }
     }
@@ -5953,13 +5953,13 @@ if (!isWin && durationMin >= 15) {
     //                 SUPERVIVENCIA REAL (Longest Time Living) - PROGRESIVO
     // =====================================================
     if (longestLife >= 1200) { // Empezamos a premiar a partir de 20 minutos vivo
-        // F    rmula: +1.0 pts cada 5 minutos (300s) extra a partir de los 15 min (900s)
+        // Fórmula: +1.0 pts cada 5 minutos (300s) extra a partir de los 15 min (900s)
         let survPts = (longestLife - 900) / 300;
         survPts = Math.min(3.5, parseFloat(survPts.toFixed(2))); // Cap máximo de seguridad
 
-        let label = "              vando a la muerte";
+        let label = "vando a la muerte";
         if (longestLife >= 1800) {
-            label = "          El Intocable";
+            label = "El Intocable";
         }
 
         // Convertimos segundos a minutos para que quede espectacular en la nota
@@ -5975,19 +5975,19 @@ if (!isWin && durationMin >= 15) {
     // =====================================================
     if (isSupport && utilityPerMin > 400) { 
         
-        // F    rmula: Base 400, +0.5 pts por cada 100 de utilidad extra
+        // Fórmula: Base 400, +0.5 pts por cada 100 de utilidad extra
         let utilPts = (utilityPerMin - 400) * 0.005;
         utilPts = Math.min(5.0, parseFloat(utilPts.toFixed(2))); // Cap máximo en +5.0
 
         let label = "";
         if (utilityPerMin >= 1300) {
-            label = "           Cirujano Jefe";
+            label = "Cirujano Jefe";
         } else if (utilityPerMin >= 850) {
-            label = "          M    dico de Campo";
+            label = "Médico de Campo";
         } else if (utilityPerMin >= 600) {
-            label = "          Enfermero";
+            label = "Enfermero";
         } else {
-            label = "         Botiqu    n"; // Para los que superan 400 pero no llegan al Tier 1
+            label = "Botiquín"; // Para los que superan 400 pero no llegan al Tier 1
         }
 
         total = safeAdd(total, utilPts, "Utility", notes);
@@ -5999,13 +5999,13 @@ if (!isWin && durationMin >= 15) {
     // =====================================================
     if (maxCrit >= 1300) {
         
-        // F    rmula: Base 1000, +0.5 pts por cada 100 de da    o cr    tico extra
+        // Fórmula: Base 1000, +0.5 pts por cada 100 de daño crítico extra
         let critPts = (maxCrit - 1000) * 0.005;
         critPts = Math.min(4.5, parseFloat(critPts.toFixed(2))); // Cap de seguridad
 
-        let label = "          Golpe Devastador";
+        let label = "Golpe Devastador";
         if (maxCrit >= 1600) {
-            label = "            One Shot!";
+            label = "One Shot!";
         }
 
         total = safeAdd(total, critPts, "Max Crit", notes);
@@ -6023,17 +6023,17 @@ if (!isWin && durationMin >= 15) {
         .filter(pt => pt.teamId === p.teamId)
         .reduce((acc, pt) => acc + (pt.damageDealtToTurrets || 0), 0);
     
-    // Porcentaje de contribuci    n personal
+    // Porcentaje de contribución personal
     const myTowerShare = teamTotalTowerDmg > 0 ? (myTowerDmg / teamTotalTowerDmg) : 0;
 
     // --- TIER 3: EL FIN DE LOS MUNDOS (God Tier) ---
     // Requisitos S26: 
     // 1. Estructuras: 7+ (antes 8, ajustado por realismo) O 3+ Inhibidores.
-    // 2. Share: > 60% del da    o del equipo (eres la     nica amenaza real).
-    // 3. Daño: > 20k (Inflaci    n S26).
+    // 2. Share: > 60% del daño del equipo (eres la única amenaza real).
+    // 3. Daño: > 20k (Inflación S26).
     if ((structuresDestroyed >= 7 || inhibsDestroyed >= 3) && myTowerShare >= 0.60 && myTowerDmg > 20000) {
         total = safeAdd(total, 3.5, "World Ender", notes);
-        notes.push(`          EL FIN DE LOS MUNDOS (${structuresDestroyed} estructuras, ${(myTowerShare*100).toFixed(0)}% del da    o)`);
+        notes.push(`EL FIN DE LOS MUNDOS (${structuresDestroyed} estructuras, ${(myTowerShare*100).toFixed(0)}% del daño)`);
     }
 
     // --- TIER 2: TRIBUTO A XPEKE (Backdoor/Hard Split) ---
@@ -6043,29 +6043,29 @@ if (!isWin && durationMin >= 15) {
     // 3. Daño: > 14k.
     else if (structuresDestroyed >= 5 && myTowerShare >= 0.40 && myTowerDmg > 14000) {
         total = safeAdd(total, 2.0, "xPeke Tribute", notes);
-        notes.push(`         Rey del Split (${structuresDestroyed} estructuras, ${(myTowerShare*100).toFixed(0)}% del da    o)`);
+        notes.push(`Rey del Split (${structuresDestroyed} estructuras, ${(myTowerShare*100).toFixed(0)}% del daño)`);
     } 
     
-    // --- TIER 1: MAESTRO DEL SPLIT (Presi    n lateral estándar) ---
+    // --- TIER 1: MAESTRO DEL SPLIT (Presión lateral estándar) ---
     // Requisitos S26: 
     // 1. Estructuras: 3+ (Tirar tu línea completa).
-    // 2. Share: > 25% (Hiciste m    s que tu parte justa de 20%).
+    // 2. Share: > 25% (Hiciste más que tu parte justa de 20%).
     // 3. Daño: > 8k.
     else if (structuresDestroyed >= 3 && myTowerShare >= 0.25 && myTowerDmg > 8000) {
         total = safeAdd(total, 1.0, "Splitpusher", notes); 
-        notes.push(`                Demoledor de Torres (${structuresDestroyed} estructuras)`);
+        notes.push(`Demoledor de Torres (${structuresDestroyed} estructuras)`);
     }
 
     // --- TIER ESPECIAL: ASEDIO INVISIBLE (Trabajo Sucio / Ziggs Mode) ---
-    // Has hecho mucho da    o a torres pero no te has llevado los last hits (<3 estructuras).
-    // Progresivo: De 8k a 15k de da    o.
+    // Has hecho mucho daño a torres pero no te has llevado los last hits (<3 estructuras).
+    // Progresivo: De 8k a 15k de daño.
     if (myTowerDmg >= 8000 && structuresDestroyed < 4) {
-        // Base de 0.5 pts, escalando hasta +2.5 pts máximo a los 15k de da    o
+        // Base de 0.5 pts, escalando hasta +2.5 pts máximo a los 15k de daño
         let siegePts = 0.5 + ((myTowerDmg - 8000) / 7000) * 2.0;
         siegePts = Math.min(2.5, parseFloat(siegePts.toFixed(2))); // Cap máximo
 
         total = safeAdd(total, siegePts, "Siege Master", notes);
-        notes.push(`          Demolici    n T    ctica (${(myTowerDmg/1000).toFixed(1)}k da    o a torres sin last hit)`);
+        notes.push(`Demolición Táctica (${(myTowerDmg/1000).toFixed(1)}k daño a torres sin last hit)`);
     }
 
 
@@ -6086,17 +6086,17 @@ if (!isWin && durationMin >= 15) {
         let levelPts = 1.0 + ((levelAdvantage - levelThreshold) * 1.0);
         levelPts = Math.min(4.0, parseFloat(levelPts.toFixed(2))); // Cap máximo de +4.0
 
-        let label = "          Jefe Final";
-        if (levelPts >= 3.0) label = "           EL TIT    N"; // Nueva etiqueta para stomps absurdos
+        let label = "Jefe Final";
+        if (levelPts >= 3.0) label = "EL TITÁN"; // Nueva etiqueta para stomps absurdos
 
         total = safeAdd(total, levelPts, "Boss Level", notes);
         notes.push(`${label} (+${levelAdvantage.toFixed(1)} lvls vs media)`);
     }
 
 
-    // --- v13.6: DPM DIN    MICO (Inteligente con Detecci    n de Etiquetas) ---
+    // --- v13.6: DPM DINÁMICO (Inteligente con Detección de Etiquetas) ---
     if (durationMin >= 25) { 
-        // He a    adido un par de palabras clave extra por si acaso para asegurar que ning    n tanque sea penalizado
+        // He añadido un par de palabras clave extra por si acaso para asegurar que ningún tanque sea penalizado
         const isCertifiedTank = notes.some(n => 
             n.includes("El Muro") || 
             n.includes("Duro de Pelar") || 
@@ -6123,23 +6123,23 @@ if (!isWin && durationMin >= 15) {
         if (checkDPM) {
             let dpmPts = 0;
 
-            // --- CASO 1: TIENES BUEN DA     O (Bonificaci    n Progresiva) ---
+            // --- CASO 1: TIENES BUEN DAÑO (Bonificación Progresiva) ---
             if (dpm >= d_min) {
                  const progress = (dpm - d_min) / (d_max - d_min);
                  // Reducimos los puntos: Base 0.5 + escalado hasta 2.0 (Tope bajado a +2.5 pts)
                  dpmPts = 0.5 + (progress * 2.0); 
                  dpmPts = Math.min(2.5, parseFloat(dpmPts.toFixed(2))); 
                  
-                 let label = "              Buen Daño";
-                 if (dpmPts >= 2.2) label = "             Asedio Nuclear"; 
-                 else if (dpmPts >= 1.6) label = "          M    quina de Daño";
-                 else if (dpmPts >= 1.0) label = "          DPM Carry";
+                 let label = "Buen Daño";
+                 if (dpmPts >= 2.2) label = "Asedio Nuclear"; 
+                 else if (dpmPts >= 1.6) label = "Máquina de Daño";
+                 else if (dpmPts >= 1.0) label = "DPM Carry";
 
                  notes.push(`${label} (${dpm.toFixed(0)}, +${dpmPts})`);
                  total = safeAdd(total, dpmPts, "DPM Dynamic", notes);
             } 
             
-            // --- CASO 2: TIENES MAL DA     O (Penalizaci    n Progresiva) ---
+            // --- CASO 2: TIENES MAL DAÑO (Penalización Progresiva) ---
             else if (dpm < d_penalty) {
                  if (!isCertifiedTank) {
                      // Castigo progresivo suavizado: bajamos el multiplicador a 0.008
@@ -6147,10 +6147,10 @@ if (!isWin && durationMin >= 15) {
                      dpmPts = -(diffUnderPenalty * 0.008); 
                      dpmPts = Math.max(-3.0, parseFloat(dpmPts.toFixed(2))); // Suelo bajado a -3.0
 
-                     let label = "           DPM Bajo";
-                     if (dpmPts <= -2.5) label = "         Curando al Enemigo"; 
-                     else if (dpmPts <= -1.8) label = "          DPS de Mariposa";
-                     else if (dpmPts <= -1.0) label = "          Daño Inexistente";
+                     let label = "DPM Bajo";
+                     if (dpmPts <= -2.5) label = "Curando al Enemigo"; 
+                     else if (dpmPts <= -1.8) label = "DPS de Mariposa";
+                     else if (dpmPts <= -1.0) label = "Daño Inexistente";
                      
                      notes.push(`${label} (${dpm.toFixed(0)} < ${d_penalty}, ${dpmPts})`);
                      total = safeAdd(total, dpmPts, "DPM Dynamic", notes);
@@ -6160,7 +6160,7 @@ if (!isWin && durationMin >= 15) {
     }
 
     // =====================================================
-    //          TEOR    A DEL CAOS (Daño H    brido / Mixto) - PROGRESIVO
+    //          TEORÍA DEL CAOS (Daño Híbrido / Mixto) - PROGRESIVO
     // =====================================================
     const physDmg = Number(p.physicalDamageDealtToChampions || 0);
     const magicDmg = Number(p.magicDamageDealtToChampions || 0);
@@ -6174,17 +6174,17 @@ if (!isWin && durationMin >= 15) {
         const magicShare = magicDmg / totalDmgCalculted;
         const trueShare = trueDmg / totalDmgCalculted;
 
-        // CASO A: EL H    BRIDO PERFECTO
+        // CASO A: EL HÍBRIDO PERFECTO
         // Requiere > 30% en ambos. Escala hasta +2.5 pts si llegas a un perfecto 50/50.
         if (physShare >= 0.30 && magicShare >= 0.30) {
             // El componente menor marca el equilibrio. Ej: 60/40 -> el 40% es el menor.
             const lowestShare = Math.min(physShare, magicShare);
-            // Progresi    n: De 30% (base 1.0) hasta 50% (base 2.5)
+            // Progresión: De 30% (base 1.0) hasta 50% (base 2.5)
             let hybridPts = 0.5 + ((lowestShare - 0.30) / 0.20) * 1.5;
             hybridPts = parseFloat(hybridPts.toFixed(2));
 
             total = safeAdd(total, hybridPts, "Hybrid Damage", notes); 
-            notes.push(`         Teoria del Caos (${(physShare*100).toFixed(0)}% AD / ${(magicShare*100).toFixed(0)}% AP)`);
+            notes.push(`Teoria del Caos (${(physShare*100).toFixed(0)}% AD / ${(magicShare*100).toFixed(0)}% AP)`);
         }
         
         // CASO B: EL EJECUTOR (Daño Verdadero)
@@ -6194,12 +6194,12 @@ if (!isWin && durationMin >= 15) {
             truePts = Math.min(2.5, parseFloat(truePts.toFixed(2))); // Cap máximo
 
             total = safeAdd(total, truePts, "True Damage", notes);
-            notes.push(`       Ejecutor Puro (${(trueShare*100).toFixed(0)}% Daño Verdadero)`);
+            notes.push(`Ejecutor Puro (${(trueShare*100).toFixed(0)}% Daño Verdadero)`);
         }
     }
 
     // =====================================================
-    //           M     DULO FINANCIERO: RITMO DE ORO (GPM) - V6.0 (High Stakes)
+    //           MÓDULO FINANCIERO: RITMO DE ORO (GPM) - V6.0 (High Stakes)
     // =====================================================
     if (durationMin >= 15) {
         
@@ -6221,10 +6221,10 @@ if (!isWin && durationMin >= 15) {
         const isMoneySupport = myRole === 'UTILITY' && moneySupports.includes(p.championName);
 
         if (isMoneySupport) {
-            baseGPM += 50; // Les exigimos m    s GPM porque su kit genera oro
+            baseGPM += 50; // Les exigimos más GPM porque su kit genera oro
         }
 
-        // 3. C    LCULO DE DIFERENCIA
+        // 3. CÁLCULO DE DIFERENCIA
         const gpmDiff = gpm - baseGPM;
         let gpmPts = 0;
         let label = "";
@@ -6236,43 +6236,43 @@ if (!isWin && durationMin >= 15) {
             let multiplier = (myRole === 'BOTTOM' && p.win) ? 0.030 : 0.035;
             
             gpmPts = gpmDiff * multiplier;
-            // Aumentamos el Cap:   Ahora puedes ganar hasta +8.0 puntos si destrozas la econom    a!
+            // Aumentamos el Cap:   Ahora puedes ganar hasta +8.0 puntos si destrozas la economía!
             gpmPts = Math.min(5.0, parseFloat(gpmPts.toFixed(2))); 
 
-            if (gpmPts >= 6.0) label = "          ELON MUSK (Monopolio Absoluto)";
-            else if (gpmPts >= 4.0) label = "          Magnate";
-            else if (gpmPts >= 2.0) label = "          Manos de Diamante";
-            else label = "          Economista";
+            if (gpmPts >= 6.0) label = "ELON MUSK (Monopolio Absoluto)";
+            else if (gpmPts >= 4.0) label = "Magnate";
+            else if (gpmPts >= 2.0) label = "Manos de Diamante";
+            else label = "Economista";
         }
         
         // --- B. MERCADO BAJISTA (Castigos Severos) ---
-        // Reducimos el margen de gracia de 25 a 15. Si tienes mal farmeo, se nota r    pido.
+        // Reducimos el margen de gracia de 25 a 15. Si tienes mal farmeo, se nota rápido.
         else if (gpmDiff < -15) { 
             const isPardonedTank = isRealTank && d >= 6; 
             const isPureSupport = myRole === 'UTILITY' && !isMoneySupport; 
             
             if (isPardonedTank) {
-                notes.push(`                Economía de Guerra (Tanque Pobre perdonado)`);
+                notes.push(`Economía de Guerra (Tanque Pobre perdonado)`);
             } 
             else if (isPureSupport) {
-                // Castigo para supports puros (m    s suave)
+                // Castigo para supports puros (más suave)
                 gpmPts = (gpmDiff + 15) * 0.015; 
                 gpmPts = Math.max(-2.5, parseFloat(gpmPts.toFixed(2))); 
                 
-                if (gpmPts <= -1.5) label = "               Presupuesto Recortado";
+                if (gpmPts <= -1.5) label = "Presupuesto Recortado";
             } 
             else {
                 // Castigo BRUTAL para carries que no generan oro (x0.04)
                 gpmPts = (gpmDiff + 15) * 0.040; 
                 gpmPts = Math.max(-5.0, parseFloat(gpmPts.toFixed(2))); 
                 
-                if (gpmPts <= -4.0) label = "          BANCARROTA TOTAL";
-                else if (gpmPts <= -2.0) label = "           D    ficit Crítico";
-                else label = "               V    ctima de la Inflaci    n";
+                if (gpmPts <= -4.0) label = "BANCARROTA TOTAL";
+                else if (gpmPts <= -2.0) label = "Déficit Crítico";
+                else label = "Víctima de la Inflación";
             }
         }
 
-        // 4. APLICACI     N
+        // 4. APLICACIÓN
         if (gpmPts !== 0 && label !== "") {
             total = safeAdd(total, gpmPts, "GPM Progress", notes);
             notes.push(`${label} (${gpm.toFixed(0)} GPM vs ${baseGPM} esperado, ${gpmPts > 0 ? '+' : ''}${gpmPts} pts)`);
@@ -6281,14 +6281,14 @@ if (!isWin && durationMin >= 15) {
 
 
     // =====================================================
-    //          EL BARRENDERO 2.0: CONTROL DE VISI     N PROGRESIVO
+    //          EL BARRENDERO 2.0: CONTROL DE VISIÓN PROGRESIVO
     // =====================================================
     const wardsPerMin = durationMin > 0 ? wardsDestroyed / durationMin : 0;
 
-    // Definimos el m    nimo esperado seg    n el rol
+    // Definimos el mínimo esperado según el rol
     const minWardsJglSupp = 0.15; // 1 ward roto cada ~6-7 mins
     
-    // --- A. RECOMPENSAS (Escalado Matem    tico) ---
+    // --- A. RECOMPENSAS (Escalado Matemático) ---
     // Empezamos a premiar a partir de 0.25/min (Supports/Jgl) o 0.10/min (Laners)
     const baseWardsToReward = (isSupport || isJungle) ? 0.25 : 0.10;
 
@@ -6297,16 +6297,16 @@ if (!isWin && durationMin >= 15) {
         // Ej Supp: 0.55/min -> (0.55 - 0.25) * 6.0 = +1.8 pts
         let sweepPts = (wardsPerMin - baseWardsToReward) * 6.0;
         
-        // Los Laners tienen un multiplicador un poco mayor porque les cuesta m    s romper (no compran Lente pronto)
+        // Los Laners tienen un multiplicador un poco mayor porque les cuesta más romper (no compran Lente pronto)
         if (!isSupport && !isJungle) sweepPts *= 1.5; 
         
         sweepPts = Math.min(4.0, sweepPts); // Cap
 
         if (sweepPts >= 0.4) { // Filtro visual para no spamear "+0.1"
-            let label = "          Buen Despeje";
-            if (sweepPts >= 2.8) label = "          APAG     N TOTAL";
-            else if (sweepPts >= 1.8) label = "                                      Or    culo Supremo";
-            else if (sweepPts >= 1.0) label = "         Limpieza Profunda";
+            let label = "Buen Despeje";
+            if (sweepPts >= 2.8) label = "APAGÓN TOTAL";
+            else if (sweepPts >= 1.8) label = "Oráculo Supremo";
+            else if (sweepPts >= 1.0) label = "Limpieza Profunda";
 
             sweepPts = parseFloat(sweepPts.toFixed(2));
             total = safeAdd(total, sweepPts, "Vision Clear", notes);
@@ -6321,7 +6321,7 @@ if (!isWin && durationMin >= 15) {
         let blindPen = (wardsPerMin - minWardsJglSupp) * 20.0;
         blindPen = Math.max(-3.0, blindPen); // Tope de castigo
 
-        let label = blindPen <= -2.0 ? "          CIEGO LEGAL" : "           Miope (Poco despeje)";
+        let label = blindPen <= -2.0 ? "CIEGO LEGAL" : "Miope (Poco despeje)";
         
         blindPen = parseFloat(blindPen.toFixed(2));
         total = safeAdd(total, blindPen, "Blind Penalty", notes);
@@ -6335,25 +6335,25 @@ if (!isWin && durationMin >= 15) {
     const saves = Number(p.challenges?.saveAllyFromDeath || 0);
     const savesPerMin = durationMin > 0 ? saves / durationMin : 0;
 
-    // REQUISITO M    NIMO: Al menos 3 salvadas totales para evitar ruido
+    // REQUISITO MÍNIMO: Al menos 3 salvadas totales para evitar ruido
     if (isSupport && saves >= 3) {
         
-        // BASELINE: 0.10 salvadas por minuto (Empiezas a puntuar a partir de aqu    )
+        // BASELINE: 0.10 salvadas por minuto (Empiezas a puntuar a partir de aquí)
         const baseSaves = 0.10;
         
         if (savesPerMin > baseSaves) {
-            // F     RMULA PROGRESIVA: Multiplicador de +4.5 pts por cada 1.0 SPM extra
+            // FÓRMULA PROGRESIVA: Multiplicador de +4.5 pts por cada 1.0 SPM extra
             // Ej: 0.50/min -> (0.50 - 0.10) * 4.5 = +1.8 pts
             // Ej: 1.00/min -> (1.00 - 0.10) * 4.5 = +4.05 pts
             let savePts = (savesPerMin - baseSaves) * 4.5;
             savePts = Math.min(4.5, savePts); // Cap de seguridad
             
             if (savePts >= 0.5) { // Filtro anti-spam visual
-                let label = "          Salvavidas";
-                if (savePts >= 3.5) label = "          EL MES    AS";
-                else if (savePts >= 2.5) label = "       Milagro Viviente";
-                else if (savePts >= 1.5) label = "          Intervenci    n Divina";
-                else if (savePts >= 0.8) label = "                    ngel Guardi    n";
+                let label = "Salvavidas";
+                if (savePts >= 3.5) label = "EL MESÍAS";
+                else if (savePts >= 2.5) label = "Milagro Viviente";
+                else if (savePts >= 1.5) label = "Intervención Divina";
+                else if (savePts >= 0.8) label = "Ángel Guardión";
 
                 savePts = parseFloat(savePts.toFixed(2));
                 total = safeAdd(total, savePts, "Saves", notes);
@@ -6362,18 +6362,18 @@ if (!isWin && durationMin >= 15) {
         }
     }
 
-    // --- 5.5. MITIGACI     N POR AFK (Protecci    n contra 4v5) ---
+    // --- 5.5. MITIGACIÓN POR AFK (Protección contra 4v5) ---
 if (!p.win && durationMin >= 15) { 
     let teammateAFK = false;
     
     // --- NUEVO: Calcular Nivel Medio del Equipo ---
     let teamLevels = [];
     participants.forEach(part => {
-        if (part.teamId === p.teamId && part.puuid !== p.puuid) { // Compa    eros
-            teamLevels.push(part.champLevel || p.champLevel); // A    adir su nivel
+        if (part.teamId === p.teamId && part.puuid !== p.puuid) { // Compañeros
+            teamLevels.push(part.champLevel || p.champLevel); // Añadir su nivel
         }
     });
-    // Si no hay compa    eros (error raro), usar tu nivel
+    // Si no hay compañeros (error raro), usar tu nivel
     const avgTeamLevel = teamLevels.length > 0 ? (teamLevels.reduce((a, b) => a + b, 0) / teamLevels.length) : p.champLevel;
 
 
@@ -6384,7 +6384,7 @@ if (!p.win && durationMin >= 15) {
             const noDamage = (part.totalDamageDealtToChampions || 0) < 3500;
             
             // --- MODIFICADO: Usar Nivel Medio ---
-            // Si el jugador est     3+ niveles por debajo del PROMEDIO del equipo
+            // Si el jugador está 3+ niveles por debajo del PROMEDIO del equipo
             const levelsBehindAvg = (avgTeamLevel - (part.champLevel || 0));
 
             if ((levelsBehindAvg >= 4) || (noDamage && durationMin >= 25) || part.wasAfk || part.leaver) {
@@ -6396,31 +6396,31 @@ if (!p.win && durationMin >= 15) {
     if (teammateAFK) {
         const mitigationBonus = cfg.afk_mitigation_bonus || 3.0; 
         total = safeAdd(total, mitigationBonus, "Mitigación AFK", notes);
-        notes.push(`                Mitigación por AFK`);
+        notes.push(`Mitigación por AFK`);
     }
 }
 
     // =========================================================
-    //                 MITIGACI     N "JG DIFF" (OBJETIVOS) - REWORK V3 (Anti-Auto-Buff)
+    //                 MITIGACIÓN "JG DIFF" (OBJETIVOS) - REWORK V3 (Anti-Auto-Buff)
     // =========================================================
     // Requisitos:
     // 1. NO ser Jungla (No puedes recibir consuelo por tu propia culpa).
     // 2. Perder la partida.
-    // 3. Tu KDA debe ser > 1.5 (Demostrar que t     no fedeaste).
+    // 3. Tu KDA debe ser > 1.5 (Demostrar que tú no fedeaste).
     
     // Calculamos tu KDA actual
     const myKDA = (k + a) / Math.max(1, d);
 
-    // CAMBIO IMPORTANTE: A    adido "&& role !== 'JUNGLE'"
+    // CAMBIO IMPORTANTE: Añadido "&& role !== 'JUNGLE'"
     if (!isWin && role !== 'JUNGLE' && myKDA > 1.5) {
 
-        // Buscamos a TU jungla en la lista de participantes (asumiendo que 'myTeam' est     definido)
+        // Buscamos a TU jungla en la lista de participantes (asumiendo que 'myTeam' está definido)
         // Si no tienes 'myTeam' definido arriba, usa: participants.find(p => p.teamPosition === 'JUNGLE' && p.teamId === p.teamId);
         const myJungle = myTeam.find(m => m.teamPosition === "JUNGLE");
         
         if (myJungle) {
             // Contamos solo OBJETIVOS DE VERDAD (Ignoramos Larvas/HordeKills)
-            // Nota: dragonKills es un stat individual. Si el midlaner hizo el drag    n, aqu     saldr     0 para el jungla.
+            // Nota: dragonKills es un stat individual. Si el midlaner hizo el dragón, aquí saldrá 0 para el jungla.
             const dragons = Number(myJungle.dragonKills || 0);
             const heralds = Number(myJungle.riftHeraldKills || 0);
             const barons  = Number(myJungle.baronKills || 0);
@@ -6431,15 +6431,15 @@ if (!p.win && durationMin >= 15) {
             let jgDiffBonus = 0;
             let jgDiffNote = "";
 
-            // CASO A: NULIDAD ABSOLUTA (0 Objetivos) -> +3.0 Pts (Subido seg    n tu snippet)
+            // CASO A: NULIDAD ABSOLUTA (0 Objetivos) -> +3.0 Pts (Subido según tu snippet)
             if (majorObjectives === 0) {
                 jgDiffBonus = 3.0;
-                jgDiffNote = `                Mitigación (Jgl: 0 Objetivos)`;
+                jgDiffNote = `Mitigación (Jgl: 0 Objetivos)`;
             }
             // CASO B: INSUFICIENTE (Solo 1 Objetivo) -> +2.0 Pts
             else if (majorObjectives === 1) {
                 jgDiffBonus = 2.0;
-                jgDiffNote = `        Mitigación Leve (Jgl: Solo 1 Objetivo)`;
+                jgDiffNote = `Mitigación Leve (Jgl: Solo 1 Objetivo)`;
             }
 
             // Aplicar puntos si corresponde
@@ -6451,9 +6451,9 @@ if (!p.win && durationMin >= 15) {
     }
     
     // =========================================================
-    //          MITIGACI     N: "NI     ERA FRUSTRADA V3" (Support vs ADC Gap)
+    //          MITIGACIÓN: "NIÑERA FRUSTRADA V3" (Support vs ADC Gap)
     // =========================================================
-    // Detecta si tu ADC fede     o fue inútil, mientras t     jugaste decente.
+    // Detecta si tu ADC fedeó fue inútil, mientras tú jugaste decente.
     
     if (isSupport && !isWin && durationMin >= 15) {
 
@@ -6471,17 +6471,17 @@ if (!p.win && durationMin >= 15) {
             // --- RITMOS DE MUERTE ---
             const adcDPM = adcDeaths / durationMin;
             const myDPM = myDeaths / durationMin;
-            const dpmGap = adcDPM - myDPM; // Cu    nto m    s muere     l que t    
+            const dpmGap = adcDPM - myDPM; // Cuánto más muere él que tú
 
             // --- CONDICIONES DEL ADC ---
             // 1. Feeder: Muere mucho (>0.27/min) y KDA bajo.
             const isAdcFeeder = (adcDPM >= 0.27 && adcKDA < 1.3);
-            // 2. Fantasma: No muere tanto, pero no pega NADA (<12% da    o team).
+            // 2. Fantasma: No muere tanto, pero no pega NADA (<12% daño team).
             const isAdcUseless = (adcDmgShare < 0.13 && durationMin > 20);
 
             // --- CONDICIONES TUYAS (Check de Dignidad) ---
-            // T     jugaste safe (<0.18 muertes/min) Y tuviste presencia (KP > 30% o Visi    n > 1.5/min)
-            // Esto evita que un Supp AFK reclame puntos solo porque su ADC muri    .
+            // Tú jugaste safe (<0.18 muertes/min) Y tuviste presencia (KP > 30% o Visión > 1.5/min)
+            // Esto evita que un Supp AFK reclame puntos solo porque su ADC murió.
             const myKP = (p.challenges?.killParticipation || 0);
             const myVision = (p.visionScore || 0) / durationMin;
             const amISolid = (myDPM <= 0.18) && (myKP > 0.30 || myVision > 1.5);
@@ -6489,29 +6489,29 @@ if (!p.win && durationMin >= 15) {
             if ((isAdcFeeder || isAdcUseless) && amISolid) {
                 
                 let mitPoints = 1.0;
-                let mitLabel = "         Ni    era Frustrada";
+                let mitLabel = "Niñera Frustrada";
 
-                // NIVEL 2: PESADILLA (ADC Feeder extremo o da    o nulo absoluto)
+                // NIVEL 2: PESADILLA (ADC Feeder extremo o daño nulo absoluto)
                 if (adcDPM >= 0.30 || (isAdcUseless && adcKDA < 1.1)) {
                     mitPoints = 2.5;
-                    mitLabel = "           ADC Pesadilla (Lastre absoluto)";
+                    mitLabel = "ADC Pesadilla (Lastre absoluto)";
                 }
                 // NIVEL 1: ADC GAP (Gap claro de muertes > 0.15/min)
                 else if (dpmGap >= 0.15) {
                     mitPoints = 1.5;
-                    mitLabel = "         Ni    era Frustrada (ADC Gap)";
+                    mitLabel = "Niñera Frustrada (ADC Gap)";
                 }
 
                 total = safeAdd(total, mitPoints, "ADC Gap Mitigation", notes);
-                notes.push(`${mitLabel} (ADC: ${adcDeaths} muertes, ${(adcDmgShare*100).toFixed(0)}% da    o)`);
+                notes.push(`${mitLabel} (ADC: ${adcDeaths} muertes, ${(adcDmgShare*100).toFixed(0)}% daño)`);
             }
         }
     }
 
     // =========================================================
-    //          MITIGACI     N: "HU     RFANO DE L    NEA" (ADC vs Supp Gap)
+    //          MITIGACIÓN: "HUÉRFANO DE LÍNEA" (ADC vs Supp Gap)
     // =========================================================
-    // Protege al ADC cuando el Support es un lastre (Feeder o In    til).
+    // Protege al ADC cuando el Support es un lastre (Feeder o Inútil).
     
     if (role === 'BOTTOM' && !isWin && durationMin >= 15) {
 
@@ -6540,21 +6540,21 @@ if (!p.win && durationMin >= 15) {
                 
                 if (suppDPM >= 0.30 && suppKDA < 1.0) {
                     orphanPoints = 2.0;
-                    orphanNote = `          Hu    rfano (Support Feeder: ${suppDeaths} muertes)`;
+                    orphanNote = `Huérfano (Support Feeder: ${suppDeaths} muertes)`;
                 }
                 
-                // CASO B: SUPPORT AUTOLLENADO / IN    TIL
-                // Visi    n rid    cula (<1.0/min) Y baja participaci    n (<25% KP)
-                // OJO: Si es Yuumi la visi    n puede ser baja, pero deber    a tener KP alto.
+                // CASO B: SUPPORT AUTOLLENADO / INÚTIL
+                // Visión ridícula (<1.0/min) Y baja participación (<25% KP)
+                // OJO: Si es Yuumi la visión puede ser baja, pero debería tener KP alto.
                 const suppKP = (suppKills + suppAssists) / Math.max(1, teamInfo.totalKills || 1); // Asumiendo teamInfo disponible
                 
                 if (orphanPoints === 0 && suppVis < 1.0 && suppKP < 0.25) {
                     orphanPoints = 1.5;
-                    orphanNote = `                A Ciegas (Support sin visi    n ni presencia)`;
+                    orphanNote = `A Ciegas (Support sin visión ni presencia)`;
                 }
 
-                // CASO C: ATRAPADO 1v2 (El support te abandon     o muri     el doble que t    )
-                // Si el supp muri     el DOBLE que t     y t     moriste poco (<4).
+                // CASO C: ATRAPADO 1v2 (El support te abandonó o murió el doble que tú)
+                // Si el supp murió el DOBLE que tú y tú moriste poco (<4).
                 if (orphanPoints === 0 && suppDeaths >= (d * 2) && d <= 4) {
                     orphanPoints = 1.0;
                     orphanNote = `                1v2 Lane (Sobreviviste al Supp)`;
@@ -6571,43 +6571,43 @@ if (!p.win && durationMin >= 15) {
     
 
       // =========================================================
-    //                 L     GICA DE TANQUES Y CC (REWORK V2.0 - TANQUE DE PAPEL INTELIGENTE)
+    //                 LÓGICA DE TANQUES Y CC (REWORK V2.0 - TANQUE DE PAPEL INTELIGENTE)
     // =========================================================
 
-    // Solo analizamos si el sistema detect     que est     jugando rol de Tanque
+    // Solo analizamos si el sistema detectó que está jugando rol de Tanque
     if (isRealTank && d >= 6) {
 
-        // 1. C    LCULO DE DUREZA
+        // 1. CÁLCULO DE DUREZA
         const mitigated = Number(p.damageSelfMitigated || 0);
         const taken = Number(p.totalDamageTaken || 0);
-        // Cu    nto da    o "comi    " en total (lo que le entr     + lo que par     la armadura/escudos)
+        // Cuánto daño "comi" en total (lo que le entró + lo que paró la armadura/escudos)
         const totalSoaked = mitigated + taken; 
         
-        // Ratio: Cu    nto da    o aguanta de media antes de irse a base (morir)
+        // Ratio: Cuánto daño aguanta de media antes de irse a base (morir)
         const soakPerDeath = totalSoaked / Math.max(1, d);
 
-        // 2. UMBRALES DE DIGNIDAD (Ajustados por econom    a)
-        // Un Toplaner/Jungla tiene m    s oro/items que un Support, debe aguantar m    s.
+        // 2. UMBRALES DE DIGNIDAD (Ajustados por economía)
+        // Un Toplaner/Jungla tiene más oro/items que un Support, debe aguantar más.
         let paperThreshold = 5000; // Top/Jungle debe aguantar 5k por vida
         if (isSupport) paperThreshold = 3000; // Support con 3k es aceptable
 
         // --- CASO A: EL FLAN (Tanque de Papel Real) ---
-        // Mueres mucho, tienes mal KDA y encima aguantas poco da    o por vida.
+        // Mueres mucho, tienes mal KDA y encima aguantas poco daño por vida.
         if (soakPerDeath < paperThreshold && kda < 1.5) {
-             // Castigo escalable: Si aguantas poqu    simo, duele m    s
+             // Castigo escalable: Si aguantas poquísimo, duele más
              let severity = -2.0;
              if (soakPerDeath < (paperThreshold * 0.6)) severity = -3.0; // Muy blando
 
              total = safeAdd(total, severity, "Paper Tank", notes);
-             notes.push(`         Tanque de Papel (Solo ${(soakPerDeath/1000).toFixed(1)}k dmg aguantado/muerte)`);
+             notes.push(`Tanque de Papel (Solo ${(soakPerDeath/1000).toFixed(1)}k dmg aguantado/muerte)`);
         }
 
-        // --- CASO B: EL SACO DE BOXEO IN    TIL (Aguanta pero no hace nada) ---
-        // Si aguantas da    o pero no metes CC y mueres mucho, eres una pi    ata de oro para el rival.
-        // Requisito: Mueres 8+, Aguantes bien, pero tu CC es rid    culo (< 0.5s/min).
+        // --- CASO B: EL SACO DE BOXEO INÚTIL (Aguanta pero no hace nada) ---
+        // Si aguantas daño pero no metes CC y mueres mucho, eres una piñata de oro para el rival.
+        // Requisito: Mueres 8+, Aguantes bien, pero tu CC es ridículo (< 0.5s/min).
         else if (d >= 8 && totalCCPerMin < 0.5 && kda < 1.5) {
              total = safeAdd(total, -1.5, "Useless Sponge", notes);
-             notes.push(`         Ladrillo Inm    vil (Mueres mucho y 0 utilidad/CC)`);
+             notes.push(`Ladrillo Inmóvil (Mueres mucho y 0 utilidad/CC)`);
         }
     }
 
@@ -6619,9 +6619,9 @@ if (!p.win && durationMin >= 15) {
     const deathsPerMin = durationMin > 0 ? d / durationMin : 0;
     
     // --- Definiciones Previas ---
-    // Recalculamos si es splitpusher aqu     para evitar errores de referencia
+    // Recalculamos si es splitpusher aquí para evitar errores de referencia
     const towerDmgLocal = Number(p.damageDealtToTurrets || 0);
-    // Es splitpusher si hizo > 4000 da    o a torres (aprox 1.5 torres)
+    // Es splitpusher si hizo > 4000 daño a torres (aprox 1.5 torres)
     const isSplitpusherLocal = (role === "TOP" || role === "MIDDLE") && towerDmgLocal > 5500;
 
     // --- A. FACTOR DE PIEDAD (Con Filtro Anti-Fake) ---
@@ -6630,28 +6630,28 @@ if (!p.win && durationMin >= 15) {
     // 1. Definimos si el KP es alto
     const hasHighKP = kp >= 0.75;
     
-    // 2. Definimos si el jugador fue realmente     til (Validaci    n)
+    // 2. Definimos si el jugador fue realmente útil (Validación)
     // Para mitigar las muertes, no basta con tocar a la gente (asistencias basura).
-    // Tienes que haber tanqueado, curado, metido CC o hecho da    o de verdad.
+    // Tienes que haber tanqueado, curado, metido CC o hecho daño de verdad.
         
-    // Criterios de "Sacrificio V    lido":
-    // A. Eres Tanque (Has mitigado da    o)
+    // Criterios de "Sacrificio Válido":
+    // A. Eres Tanque (Has mitigado daño)
     // B. Eres Healer/CC (Utility alta)
-    // C. Eres Carry (Has hecho al menos el 15% del da    o del equipo)
+    // C. Eres Carry (Has hecho al menos el 15% del daño del equipo)
     const isValidSacrifice = isRealTank || 
                              (utilityPerMin > 500) || 
                              (totalCCPerMin > 1.5) || 
                              (dmgShare > 0.15);
 
-    // 3. Aplicamos la mitigaci    n SOLO si el sacrificio fue v    lido
+    // 3. Aplicamos la mitigación SOLO si el sacrificio fue válido
     if (hasHighKP && isValidSacrifice) {
         deathMitigation = 0.75; // Reduce la multa un 25%
     } 
 
     // ------------------------------------------------------------
-    // B. CLASIFICACI     N DEL FEDEO (Umbrales M    s Estrictos)
+    // B. CLASIFICACIÓN DEL FEDEO (Umbrales Más Estrictos)
     // ------------------------------------------------------------
-    // M    nimo 5 muertes para empezar a evaluar (antes era mucho ruido en partidas cortas)
+    // Mínimo 5 muertes para empezar a evaluar (antes era mucho ruido en partidas cortas)
     if (d >= 5) {
         let basePenalty = 0;
         let label = "";
@@ -6659,21 +6659,21 @@ if (!p.win && durationMin >= 15) {
         // TIER 3: INTING (> 0.48/min) -> Ej: 10 muertes en 20 min
         if (deathsPerMin >= 0.48) { 
             basePenalty = -6.0;
-            label = `         INTING`;
+            label = `INTING`;
         } 
         // TIER 2: FEEDER (> 0.36/min) -> Ej: 11 muertes en 30 min
         else if (deathsPerMin >= 0.36) {
             basePenalty = -4.0;
-            label = `         Feeder`;
+            label = `Feeder`;
         } 
         // TIER 1: PANTALLA GRIS (> 0.26/min) -> Ej: 8 muertes en 30 min
         else if (deathsPerMin >= 0.25) {
             basePenalty = -3.0; 
-            label = `          Pantalla Gris`;
+            label = `Pantalla Gris`;
         }
 
-        // --- C. AGRAVANTE: EL "WARD M     VIL" ---
-        // Si mueres ritmo Feeder/Inting Y ADEM    S eres inútil (KP < 25% y no eres splitpusher)
+        // --- C. AGRAVANTE: EL "WARD MÓVIL" ---
+        // Si mueres ritmo Feeder/Inting Y ADEMÁS eres inútil (KP < 25% y no eres splitpusher)
         const isUseless = kp < 0.27 && !isSplitpusherLocal;
         
         if (basePenalty <= -4.0 && isUseless) { // Solo aplicamos agravante si ya es Feeder o Inting
@@ -6681,7 +6681,7 @@ if (!p.win && durationMin >= 15) {
             label += " (Agravado: 0 Impacto)";
         }
 
-        // Aplicamos la mitigaci    n o el castigo final
+        // Aplicamos la mitigación o el castigo final
         if (basePenalty < 0) {
             const finalPenalty = basePenalty * deathMitigation;
             punishmentPoints += finalPenalty;
@@ -6703,30 +6703,30 @@ if (!p.win && durationMin >= 15) {
     const deathsPerMinSupport = durationMin > 0 ? d / durationMin : 0;
     const killsPerMinSupport = durationMin > 0 ? k / durationMin : 0;
     
-    // 2. DETECCI     N DE "PICK DE DA     O FALLIDO"
+    // 2. DETECCIÓN DE "PICK DE DAÑO FALLIDO"
     // - Es Support.
-    // - NO es un Tanque Real (no ha mitigado da    o significativo).
+    // - NO es un Tanque Real (no ha mitigado daño significativo).
     // - Su Daño es BAJO (< 15% del equipo).
-    // - EXTRA: Su CC es BAJO (< 1s/min). Si tuviera mucho CC, ser    a un support de utilidad     til.
+    // - EXTRA: Su CC es BAJO (< 1s/min). Si tuviera mucho CC, sería un support de utilidad útil.
     // Si cumples todo esto: Eres un Brand/Lux/Senna que no ha hecho nada.
     const isFailedDamagePick = isSupport && !isRealTank && dmgShare < 0.15 && totalCCPerMin < 1.0;
 
     if (isFailedDamagePick) {
         
-        // --- CASO A: EL "ATENTADO" (Prioridad 1: Feeder In    til) ---
-        // Pick de da    o que muere much    simo (>0.30/min) y no aporta da    o.
+        // --- CASO A: EL "ATENTADO" (Prioridad 1: Feeder Inútil) ---
+        // Pick de daño que muere muchísimo (>0.30/min) y no aporta daño.
         // Ej: Brand 0/10/2 en 30 min.
         if (deathsPerMinSupport >= 0.30) {
             
             deathMitigation = 1.0;   // ANULA cualquier piedad de muerte por sacrificio
             punishmentPoints -= 2.5; // Castigo severo
             
-            punishmentNotes.push(`                 Pick In    til (Mago/Carry fallido: ${d} muertes y sin da    o)`);
+            punishmentNotes.push(`Pick Inútil (Mago/Carry fallido: ${d} muertes y sin daño)`);
         }
         
         // --- CASO B: EL "SUPP KILLER" (Prioridad 2: KS sin Daño) ---
-        // Solo entramos aqu     si NO se cumpli     el caso A (Castigo     nico).
-        // Se lleva las kills (>0.2/min) pero su da    o es irrelevante (<15%).
+        // Solo entramos aquí si NO se cumplió el caso A (Castigo único).
+        // Se lleva las kills (>0.2/min) pero su daño es irrelevante (<15%).
         else if (killsPerMinSupport >= 0.20) {
             
             punishmentPoints -= 2.0; // Castigo directo
@@ -6734,12 +6734,12 @@ if (!p.win && durationMin >= 15) {
             // Etiqueta informativa
             let ksLabel = (k > a) ? "KS Descarado" : "KDA Vacío";
             
-            punishmentNotes.push(`           ${ksLabel} (Robaste ${k} kills sin aportar da    o)`);
+            punishmentNotes.push(`           ${ksLabel} (Robaste ${k} kills sin aportar daño)`);
         }
     }
 
     // ------------------------------------------------------------
-    // E. APLICACI     N FINAL
+    // E. APLICACIÓN FINAL
     // ------------------------------------------------------------
     if (punishmentPoints < 0) {
         // Redondeo limpio
@@ -6758,7 +6758,7 @@ if (!p.win && durationMin >= 15) {
     const pinksPlaced = Number(p.challenges?.controlWardsPlaced || 0);
     const pinks = Math.max(pinksBought, pinksPlaced);
 
-    // 1. C    LCULO DE ORO INTELIGENTE
+    // 1. CÁLCULO DE ORO INTELIGENTE
     let goldSpentOnVision = 0;
     
     if (isSupport) {
@@ -6769,7 +6769,7 @@ if (!p.win && durationMin >= 15) {
         goldSpentOnVision = pinksBought * 75;
     }
 
-    // 2. DEFINIR EXPECTATIVAS (Cu    ntos pinks deber    as comprar seg    n el minuto)
+    // 2. DEFINIR EXPECTATIVAS (Cuántos pinks deberías comprar según el minuto)
     let pinkRate = 15; // Laners (1 cada 15 min)
     if (isSupport) pinkRate = 8; // Supports (1 cada 8 min)
     else if (isJungle) pinkRate = 12; // Junglas (1 cada 12 min)
@@ -6780,43 +6780,43 @@ if (!p.win && durationMin >= 15) {
     if (durationMin > 20) {
 
         // ---          REGLA ABSOLUTA PARA EL ADC (BOTTOM) ---
-        // El ADC NO recibe premios ni castigos por Pinks. Debe guardar su oro para da    o.
+        // El ADC NO recibe premios ni castigos por Pinks. Debe guardar su oro para daño.
         if (role === 'BOTTOM') {
             if (pinksBought >= 4) {
-                // Aviso visual si gasta 300+ de oro en visi    n, pero SIN tocar los puntos
-                notes.push(`          Aviso: Compraste ${pinksBought} Pinks. Deja la visi    n al Support.`);
+                // Aviso visual si gasta 300+ de oro en visión, pero SIN tocar los puntos
+                notes.push(`Aviso: Compraste ${pinksBought} Pinks. Deja la visión al Support.`);
             }
         } 
         
-        // ---               L     GICA PARA EL RESTO DE ROLES (SUPP, JGL, MID, TOP) ---
+        // ---               LÓGICA PARA EL RESTO DE ROLES (SUPP, JGL, MID, TOP) ---
         else {
             const isSoloLaner = (role === 'MIDDLE' || role === 'TOP');
 
-            // A. PENALIZACI     N POR DERROCHE (Solo para Mid y Top)
-            // Si un Midlaner compra 4 pinks, est     gastando 300 de oro (una kill entera).
+            // A. PENALIZACIÓN POR DERROCHE (Solo para Mid y Top)
+            // Si un Midlaner compra 4 pinks, está gastando 300 de oro (una kill entera).
             if (isSoloLaner && pinksBought >= 4) {
                 let wastePenalty = -(pinksBought - 4) * 0.25; 
                 wastePenalty = Math.max(-2.5, parseFloat(wastePenalty.toFixed(2))); // Cap de -2.5
                 
                 total = safeAdd(total, wastePenalty, "Vision Waste", notes);
-                notes.push(`          Derroche de Oro (Compr     ${pinksBought} pinks siendo Laner, ${wastePenalty} pts)`);
+                notes.push(`Derroche de Oro (Compró ${pinksBought} pinks siendo Laner, ${wastePenalty} pts)`);
             }
             
-            // B. BONUS PROGRESIVO: EL MAGNATE DE LA VISI     N
+            // B. BONUS PROGRESIVO: EL MAGNATE DE LA VISIÓN
             // Solo premiamos a los Solo Laners si no han llegado al umbral de derroche
             else if (excessPinks > 0) {
                 let pinkPts = excessPinks * 0.25;
                 pinkPts = Math.min(2.0, parseFloat(pinkPts.toFixed(2))); 
 
-                let label = "          Usando los Pinks";
-                if (excessPinks >= 7) label = "                                      ILLUMINATI";
-                else if (excessPinks >= 4) label = "          Vidente";
+                let label = "Usando los Pinks";
+                if (excessPinks >= 7) label = "ILLUMINATI";
+                else if (excessPinks >= 4) label = "Vidente";
 
                 total = safeAdd(total, pinkPts, "Vision Excess", notes);
                 notes.push(`${label} (+${pinks} Pinks, +${pinkPts} pts)`);
             } 
 
-            // C. BONUS EXTRA: SACRIFICIO ECON     MICO (Solo JGL y SUPP)
+            // C. BONUS EXTRA: SACRIFICIO ECONÓMICO (Solo JGL y SUPP)
             const spenderThreshold = isSupport ? 310 : 525;
             if ((isSupport || isJungle) && goldSpentOnVision > spenderThreshold) { 
                 let invPts = ((goldSpentOnVision - spenderThreshold) / 100) * 0.15;
@@ -6824,10 +6824,10 @@ if (!p.win && durationMin >= 15) {
                 invPts = Math.max(0.25, invPts); 
 
                 total = safeAdd(total, invPts, "Big Spender", notes);
-                notes.push(`          Inversor de Visi    n (-${goldSpentOnVision}g en visi    n, +${invPts} pts)`);
+                notes.push(`Inversor de Visión (-${goldSpentOnVision}g en visión, +${invPts} pts)`);
             }
 
-            // D. PENALIZACIONES: LISTA DE MOROSOS (No compran lo m    nimo)
+            // D. PENALIZACIONES: LISTA DE MOROSOS (No compran lo mínimo)
             if (excessPinks < 0) {
                 if (pinks === 0) {
                     // El castigo base es peor para Supp/Jgl (-4) que para Laners (-2)
@@ -6835,7 +6835,7 @@ if (!p.win && durationMin >= 15) {
                     if (durationMin > 35) penaltyBase -= 1.0; 
 
                     total = safeAdd(total, penaltyBase, "No Vision", notes);
-                    notes.push(`          Taca    o Supremo (0 Pinks en ${durationMin} min)`);
+                    notes.push(`Tacaño Supremo (0 Pinks en ${durationMin} min)`);
                 }
                 else {
                     const deficit = Math.abs(excessPinks);
@@ -6844,7 +6844,7 @@ if (!p.win && durationMin >= 15) {
                     penalty = Math.max(-3.5, parseFloat(penalty.toFixed(2))); 
                     
                     total = safeAdd(total, penalty, "Low Pinks", notes);
-                    notes.push(`           Ahorrador (Faltaron ${deficit} pinks)`);
+                    notes.push(`Ahorrador (Faltaron ${deficit} pinks)`);
                 }
             }
         }
@@ -6859,10 +6859,10 @@ if (!p.win && durationMin >= 15) {
     if (d > 0) { // Solo si has muerto alguna vez
         const spree = Number(p.largestKillingSpree || 0);
         
-        // UMBRAL: Solo analizamos si perdiste una racha de 3 o m    s
+        // UMBRAL: Solo analizamos si perdiste una racha de 3 o más
         if (spree >= 3) {
             
-            // 1. C    LCULO BASE (Severidad del Throw)
+            // 1. CÁLCULO BASE (Severidad del Throw)
             let penalty = 0;
             let label = "";
 
@@ -6880,16 +6880,16 @@ if (!p.win && durationMin >= 15) {
                 label = "Racha Cortada"; 
             }
 
-            // 2.                 FACTORES DE MITIGACI     N (AQU     EST     EL FIX)                
+            // 2.                 FACTORES DE MITIGACIÓN (AQUÍ ESTÁ EL FIX)                
 
-            // A. AMNIST    A TOTAL ("WORTH IT")
-            // Si ganaste la partida Y tu KDA es s    lido (> 3.5), tu muerte vali     la pena.
+            // A. AMNISTÍA TOTAL ("WORTH IT")
+            // Si ganaste la partida Y tu KDA es sólido (> 3.5), tu muerte valió la pena.
             // Ejemplo TuMorenito17: 17/7/8 (KDA 3.57) + Win = 0 Castigo.
             if (p.win && kda >= 3.5) {
                 penalty = 0; 
             }
             
-            // B. VICTORIA T    CTICA
+            // B. VICTORIA TÁCTICA
             // Si ganaste pero tu KDA no es estelar, reducimos el castigo un 60% (antes 30%).
             // Morir para tirar nexo duele menos.
             else if (p.win) {
@@ -6902,14 +6902,14 @@ if (!p.win && durationMin >= 15) {
                 penalty = penalty * 0.5;
             }
 
-            // D. INOCENCIA MATEM    TICA (Fix Chromosome Z)
+            // D. INOCENCIA MATEMÁTICA (Fix Chromosome Z)
             // Si tienes racha alta pero solo moriste 1 vez en toda la partida, se perdona.
             if (d === 1 && spree >= 5) {
                 penalty = 0;
             }
 
-            // 3. APLICACI     N FINAL
-            // Si el castigo qued     en algo rid    culo (menos de -0.2), lo quitamos para no ensuciar.
+            // 3. APLICACIÓN FINAL
+            // Si el castigo quedó en algo ridículo (menos de -0.2), lo quitamos para no ensuciar.
             if (Math.abs(penalty) < 0.2) penalty = 0;
 
             if (penalty < 0) {
@@ -6933,7 +6933,7 @@ if (!p.win && durationMin >= 15) {
     if (invSheet && targetName) { // Usamos targetName (que es summonerName)
        const invData = invSheet.getDataRange().getValues();
        
-       // 1. RECOPILAR: Buscar qu     objetos TIENE el jugador disponibles
+       // 1. RECOPILAR: Buscar qué objetos TIENE el jugador disponibles
        let availableItems = {}; 
        
        for (let i = 1; i < invData.length; i++) {
@@ -6955,12 +6955,12 @@ if (!p.win && durationMin >= 15) {
        // ---          A. OBJETOS DE LA FORJA DE ORNN ---
        if (availableItems['ORNN_ANVIL']) {
            total += 8;
-           notes.push("          Bendici    n de Ornn (+8 Pts)");
+           notes.push("Bendición de Ornn (+8 Pts)");
            itemToConsumeRow = availableItems['ORNN_ANVIL'].row;
        }
        else if (availableItems['ELIXIR_SORCERY']) {
            total += 15;
-           notes.push("         Elixir de Brujer    a (+15 Pts & +200G)");
+           notes.push("Elixir de Brujería (+15 Pts & +200G)");
            itemToConsumeRow = availableItems['ELIXIR_SORCERY'].row;
            
            // Ingresar Oro directamente
@@ -6978,23 +6978,23 @@ if (!p.win && durationMin >= 15) {
        }
        else if (availableItems['INFINITY_PRIME'] && isWin && total > 0) {
            total = total * 2.0;
-           notes.push("              Filo Infinito (Puntos x2.0)");
+           notes.push("Filo Infinito (Puntos x2.0)");
            itemToConsumeRow = availableItems['INFINITY_PRIME'].row;
        }
        else if (availableItems['GAUNTLET_GOD'] && isWin && total > 0) {
            total = total * 3.5;
-           notes.push("         Guantelete Divino (Puntos x3.5)");
+           notes.push("Guantelete Divino (Puntos x3.5)");
            itemToConsumeRow = availableItems['GAUNTLET_GOD'].row;
        }
-       //                 Objetos Defensivos (Zhonya tiene prioridad sobre el     ngel normal)
+       //                 Objetos Defensivos (Zhonya tiene prioridad sobre el ángel normal)
        else if (availableItems['ZHONYA_HOURGLASS'] && total < 0 && !isWin) {
            total = 0; 
-           notes.push("       Estasis Temporal (P    rdida evitada)");
+           notes.push("Estasis Temporal (Pérdida evitada)");
            itemToConsumeRow = availableItems['ZHONYA_HOURGLASS'].row;
        }
        else if (availableItems['ANGEL_GUARD'] && total < 0 && !isWin) {
            total = 0; 
-           notes.push("                      ngel de la Guarda");
+           notes.push("ngel de la Guarda");
            itemToConsumeRow = availableItems['ANGEL_GUARD'].row;
        }
        else if (availableItems['FATE_SIPHON']) {
@@ -7002,7 +7002,7 @@ if (!p.win && durationMin >= 15) {
           const pointsToTransfer = 4 + Math.max(0, Math.floor(currentMatchPoints * 0.10));
           
           // 2. Obtenemos el ranking actual completo
-          const ranking = getFullLeaderboard(); // Esta funci    n debe devolver la lista de nombres ordenada
+          const ranking = getFullLeaderboard(); // Esta función debe devolver la lista de nombres ordenada
           const myIndex = ranking.findIndex(p => p.name === summonerName);
 
           // 3. Identificamos los dos grupos
@@ -7010,7 +7010,7 @@ if (!p.win && durationMin >= 15) {
           const playersBelow = ranking.slice(myIndex + 1); // Todos los que están por debajo
 
           if (playersAbove.length > 0 && playersBelow.length > 0) {
-              // 4. Selecci    n aleatoria mediante el "Dado de Zaun"
+              // 4. Selección aleatoria mediante el "Dado de Zaun"
               const victim = playersAbove[Math.floor(Math.random() * playersAbove.length)].name;
               const beneficiary = playersBelow[Math.floor(Math.random() * playersBelow.length)].name;
 
@@ -7018,16 +7018,16 @@ if (!p.win && durationMin >= 15) {
               applyScorePenalty(victim, -pointsToTransfer);
               applyScoreBonus(beneficiary, pointsToTransfer);
 
-              notes.push(`              Sif    n: Robados ${pointsToTransfer} pts a ${victim} y entregados a ${beneficiary}`);
+              notes.push(`Sifón: Robados ${pointsToTransfer} pts a ${victim} y entregados a ${beneficiary}`);
               
               // Consumimos el objeto
               consumeItem(summonerName, 'FATE_SIPHON');
           } else {
-              notes.push("              El Sif    n fall    : Necesitas tener gente por encima y por debajo de ti.");
+              notes.push("El Sifón falló: Necesitas tener gente por encima y por debajo de ti.");
           }
         }
        
-       // ---                B. APUESTAS Y EVENTOS CL    SICOS ---
+       // ---                B. APUESTAS Y EVENTOS CLÁSICOS ---
        
 
        // 2. Apuesta Primera Sangre
@@ -7035,10 +7035,10 @@ if (!p.win && durationMin >= 15) {
            const rowInfo = availableItems['BET_FIRST_BLOOD'];
            if (p.firstBloodKill) {
                total = safeAdd(total, 3.0, "FB Bet Win", notes);
-               notes.push("         Apuesta Sangre GANADA (+3)");
+               notes.push("Apuesta Sangre GANADA (+3)");
            } else {
                total = safeAdd(total, -1.0, "FB Bet Loss", notes);
-               notes.push("         Apuesta Sangre PERDIDA (-1)");
+               notes.push("Apuesta Sangre PERDIDA (-1)");
            }
            itemToConsumeRow = rowInfo.row;
        }
@@ -7052,31 +7052,31 @@ if (!p.win && durationMin >= 15) {
                if (currentStatus === 'ACTIVE') {
                    itemToConsumeRow = rowInfo.row;
                    itemNewStatus = 'PROGRESS_1'; 
-                   notes.push("          Pacto Racha: 1/2 Victorias.   Falta una!");
+                   notes.push("Pacto Racha: 1/2 Victorias.   Falta una!");
                } 
                else if (currentStatus === 'PROGRESS_1') {
                    total = safeAdd(total, 6.0, "Streak Pact Completed", notes);
-                   notes.push("                   Pacto Racha COMPLETADO (+6)");
+                   notes.push("Pacto Racha COMPLETADO (+6)");
                    itemToConsumeRow = rowInfo.row;
                    itemNewStatus = 'USED'; 
                }
            } else {
                total = safeAdd(total, -3.0, "Streak Pact Failed", notes);
-               notes.push("          Pacto Racha FALLIDO (-3)");
+               notes.push("Pacto Racha FALLIDO (-3)");
                itemToConsumeRow = rowInfo.row;
                itemNewStatus = 'USED'; 
            }
        }
 
-       // ---          C. CONSUMIBLES B    SICOS ---
+       // ---          C. CONSUMIBLES BÁSICOS ---
        else if (availableItems['POTION_ELO'] && isWin && total > 0) {
            total = total * 1.25;
-           notes.push("         Poci    n de Elo");
+           notes.push("Poción de Elo");
            itemToConsumeRow = availableItems['POTION_ELO'].row;
        }
        else if (availableItems['SOBORNO']) {
            total = total + 2;
-           notes.push("          Soborno");
+           notes.push("Soborno");
            itemToConsumeRow = availableItems['SOBORNO'].row;
        }
 
@@ -7087,13 +7087,13 @@ if (!p.win && durationMin >= 15) {
     }
 
     // =====================================================
-    //           BONUS: STOMP (L     GICA EXCLUSIVA - OPCI     N B)
+    //           BONUS: STOMP (LÓGICA EXCLUSIVA - OPCIÓN B)
     // "O multiplicas o sumas, no las dos"
     // =====================================================
     
     if (p.win && durationMin <= 21) {
         
-        // 1.   Mereces la PROYECCI     N? (Alto Rendimiento)
+        // 1.   Mereces la PROYECCIÓN? (Alto Rendimiento)
         // Requisito: KDA >= 4.0 y KP >= 45% (Bajado un poco para ser justo)
         if (kda >= 4.0 && kp >= 0.50) {
             
@@ -7104,20 +7104,20 @@ if (!p.win && durationMin >= 15) {
             total += projectionBonus;
             
             // Corregimos la sintaxis de las comillas invertidas ` `
-            notes.push(`          Proyecci    n de Stomp (+${projectionBonus.toFixed(2)} pts por acabar r    pido)`);
+            notes.push(`Proyección de Stomp (+${projectionBonus.toFixed(2)} pts por acabar rápido)`);
         } 
         
-        // 2. Si NO proyectas (ej: ganaste porque se fueron AFK o te carrilearon), bono fijo peque    o
+        // 2. Si NO proyectas (ej: ganaste porque se fueron AFK o te carrilearon), bono fijo pequeño
         else {
             total = safeAdd(total, 1.5, "FF Bonus", notes);
-            notes.push(`               Terror Psicol    gico (Stomp <21min)`);
+            notes.push(`Terror Psicológico (Stomp <21min)`);
         }
     }
 
 
 
     // =====================================================
-    //           DATA COLLECTOR (Extracci    n de stats para gr    ficos e Inspector)
+    //           DATA COLLECTOR (Extracción de stats para gráficos e Inspector)
     // =====================================================
     const csDiffTarget = opponent ? ((p.totalMinionsKilled || 0) + (p.neutralMinionsKilled || 0)) - ((opponent.totalMinionsKilled || 0) + (opponent.neutralMinionsKilled || 0)) : 0;
     const goldDiffTarget = opponent ? (p.goldEarned || 0) - (opponent.goldEarned || 0) : 0;
@@ -7126,9 +7126,14 @@ if (!p.win && durationMin >= 15) {
 
     const cachedMatch = getGlobalMatchCache()[matchId] || {};
     
-    //          EXTRAEMOS EL CS AL MINUTO 15 DESDE LA CACH     
+    // EXTRAEMOS EL CS AL MINUTO 15 DESDE LA CACHÉ
     const partId = p.participantId;
-    const myCs15 = cachedMatch.customCsAt15 ? (cachedMatch.customCsAt15[partId] || 0) : 0;
+    const myCs15 = cachedMatch.customCsAt15 && Object.prototype.hasOwnProperty.call(cachedMatch.customCsAt15, partId)
+      ? cachedMatch.customCsAt15[partId]
+      : null;
+    const myJungleCs15 = cachedMatch.customJungleCsAt15
+      ? (cachedMatch.customJungleCsAt15[partId] ?? null)
+      : null;
 
     const statsPayload = {
         // 1. GLOBAL & COMBAT
@@ -7150,8 +7155,9 @@ if (!p.win && durationMin >= 15) {
         maxCsLead: Number(p.challenges?.maxCsAdvantageOnLaneOpponent || 0),       
         maxLvlLead: Number(p.challenges?.maxLevelLeadLaneOpponent || 0),          
         
-        plates: Number(p.challenges?.turretPlatesTaken || p.turretPlatesTaken || 0), //          PLACAS A     ADIDAS
-        cs15: myCs15, //          CS AL MINUTO 15 A     ADIDO
+        plates: Number(p.challenges?.turretPlatesTaken || p.turretPlatesTaken || 0), //          PLACAS AÑADIDAS
+        cs15: myCs15, //          CS AL MINUTO 15 AÑADIDO
+        jungleCsAt15: myJungleCs15,
         
         earlyRoams: Number(p.challenges?.killsOnOtherLanesEarlyJungleAsLaner || 0),
 
@@ -7190,7 +7196,7 @@ if (!p.win && durationMin >= 15) {
     return { total, notes, statsPayload };
     
   } catch (e) {
-    return { total: 0, notes: ["Error c    lculo: " + e.message], statsPayload: {} };
+    return { total: 0, notes: ["Error cálculo: " + e.message], statsPayload: {} };
   }
 }
 
@@ -7198,7 +7204,7 @@ if (!p.win && durationMin >= 15) {
 // computePointsDetailed
  
 /* =========================================================================
-             SISTEMA DE RANKING Y SAL     N DE LA FAMA V6.0 (Dashboard Profesional)
+             SISTEMA DE RANKING Y SALÓN DE LA FAMA V6.0 (Dashboard Profesional)
    ========================================================================= */
 function updateScores() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -7207,18 +7213,18 @@ function updateScores() {
   const playersSheet = ss.getSheetByName("PLAYERS");
 
   if (!rankingSheet || !matchesSheet || !playersSheet) {
-    console.log("Error: Falta alguna pesta    a clave.");
+    console.log("Error: Falta alguna pestaña clave.");
     return;
   }
 
-  // 1. Limpiar la hoja por completo para que el script construya el dise    o
+  // 1. Limpiar la hoja por completo para que el script construya el diseño
   rankingSheet.clear();
 
   // 2. Jugadores activos
   const playersData = playersSheet.getDataRange().getValues();
   const activePlayers = new Set();
   for (let i = 1; i < playersData.length; i++) {
-    if (String(playersData[i][4]).toLowerCase() === 's    ') {
+    if (String(playersData[i][4]).toLowerCase() === 's') {
       activePlayers.add(String(playersData[i][0]).toLowerCase().trim());
     }
   }
@@ -7234,12 +7240,12 @@ function updateScores() {
   const idxKills = headers.findIndex(h => h === "k" || h === "kills");
   const idxDeaths = headers.findIndex(h => h === "d" || h === "deaths");
   const idxAssists = headers.findIndex(h => h === "a" || h === "assists");
-  const idxDamage = headers.findIndex(h => h === "damage" || h.includes("da    o"));
-  const idxChamp = headers.findIndex(h => h === "champion" || h.includes("campe    n") || h === "champ");
+  const idxDamage = headers.findIndex(h => h === "damage" || h.includes("daño"));
+  const idxChamp = headers.findIndex(h => h === "champion" || h.includes("campeón") || h === "champ");
 
   if (idxPlayer === -1 || idxPoints === -1) return;
 
-  // 4. Variables para las nuevas m    tricas
+  // 4. Variables para las nuevas métricas
   const stats = {};
   const allMatchesList = []; // Para el Top 3 partidas
   let totalSeasonMatches = matchesData.length - 1;
@@ -7247,11 +7253,11 @@ function updateScores() {
   activePlayers.forEach(p => {
     stats[p] = { 
       name: "", points: 0, wins: 0, games: 0, kills: 0, deaths: 0, assists: 0, damage: 0,
-      matchHistory: [] // Para calcular las rachas cronol    gicas
+      matchHistory: [] // Para calcular las rachas cronológicas
     };
   });
 
-  // Procesar partidas (Asumimos que de la fila 1 hacia abajo es orden cronol    gico)
+  // Procesar partidas (Asumimos que de la fila 1 hacia abajo es orden cronológico)
   for (let i = 1; i < matchesData.length; i++) {
     const row = matchesData[i];
     const rawName = String(row[idxPlayer]).trim();
@@ -7273,10 +7279,10 @@ function updateScores() {
         }
       }
       
-      // A    adir al historial del jugador (para rachas)
+      // Añadir al historial del jugador (para rachas)
       stats[pName].matchHistory.push(isWin);
 
-      // A    adir a la lista global de partidas (para el Top 3)
+      // Añadir a la lista global de partidas (para el Top 3)
       const champ = idxChamp !== -1 ? String(row[idxChamp]) : "Unknown";
       allMatchesList.push({ name: rawName, points: pts, champ: champ });
 
@@ -7313,7 +7319,7 @@ function updateScores() {
   allMatchesList.sort((a, b) => b.points - a.points);
 
   // =========================================================================
-  //          CONSTRUCCI     N VISUAL DEL DASHBOARD (EL "GLOW UP")
+  //          CONSTRUCCIÓN VISUAL DEL DASHBOARD (EL "GLOW UP")
   // =========================================================================
   
   // Configurar anchos de columna para que quede bonito
@@ -7321,7 +7327,7 @@ function updateScores() {
   rankingSheet.setColumnWidth(2, 100); // Puntos
   rankingSheet.setColumnWidth(3, 160); // Tier
   rankingSheet.setColumnWidth(4, 50);  // Espacio
-  rankingSheet.setColumnWidth(5, 230); // Estad    stica
+  rankingSheet.setColumnWidth(5, 230); // Estadística
   rankingSheet.setColumnWidth(6, 100); // Valor
   rankingSheet.setColumnWidth(7, 160); // Jugador
 
@@ -7337,15 +7343,15 @@ function updateScores() {
 
   const leaderboardData = [];
   playersList.forEach((p, index) => {
-    let tier = "Bronce          ";
-    if (index === 0) tier = "Challenger           ";
-    else if (index <= 2) tier = "Grandmaster          ";
-    else if (index <= 5) tier = "Master          ";
-    else if (p.points >= 150) tier = "Diamante          ";
-    else if (p.points >= 80) tier = "Esmeralda              ";
-    else if (p.points >= 40) tier = "Platino                ";
-    else if (p.points >= 10) tier = "Oro          ";
-    else if (p.points >= 0) tier = "Plata         ";
+    let tier = "Bronce";
+    if (index === 0) tier = "Challenger";
+    else if (index <= 2) tier = "Grandmaster";
+    else if (index <= 5) tier = "Master";
+    else if (p.points >= 150) tier = "Diamante";
+    else if (p.points >= 80) tier = "Esmeralda";
+    else if (p.points >= 40) tier = "Platino";
+    else if (p.points >= 10) tier = "Oro";
+    else if (p.points >= 0) tier = "Plata";
 
     leaderboardData.push([p.name, p.points.toFixed(2), tier]);
   });
@@ -7361,7 +7367,7 @@ function updateScores() {
     if (leaderboardData.length >= 2) rankingSheet.getRange(3, 1, 2, 3).setBackground("#f8f9fa"); // Top 2 y 3
   }
 
-  // --- BLOQUE DERECHO: SAL     N DE LA FAMA ---
+  // --- BLOQUE DERECHO: SALÓN DE LA FAMA ---
   let topKills = { name: "-", val: 0 };
   let topDeaths = { name: "-", val: 0 };
   let topDamage = { name: "-", val: 0 };
@@ -7379,7 +7385,7 @@ function updateScores() {
     }
   });
 
-  // Funci    n de ayuda para crear cabeceras de secci    n
+  // Función de ayuda para crear cabeceras de sección
   const createSectionHeader = (row, text) => {
     const range = rankingSheet.getRange(row, 5, 1, 3);
     range.merge().setValue(text)
@@ -7387,30 +7393,30 @@ function updateScores() {
       .setHorizontalAlignment("center").setBorder(true, true, true, true, false, false, "black", SpreadsheetApp.BorderStyle.SOLID_THICK);
   };
 
-  // SECCI     N 1: Superlativos Cl    sicos
+  // SECCIÓN 1: Superlativos Clásicos
   let startRow = 1;
-  createSectionHeader(startRow, "          SAL     N DE LA FAMA (Hist    rico)");
+  createSectionHeader(startRow, "SALÓN DE LA FAMA (Histórico)");
   
   const superData = [
-    ["              Asesino Implacable (Kills)", topKills.val, topKills.name],
-    ["           El Comedor de Suelo (Muertes)", topDeaths.val, topDeaths.name],
-    ["          M    quina de Asedio (Daño)", (topDamage.val / 1000).toFixed(1) + "k", topDamage.name],
-    ["                KDA Perfecto (Media)", topKDA.val.toFixed(2), topKDA.name],
-    ["         Tryhard Sin Vida (Partidas)", topGames.val, topGames.name]
+    ["Asesino Implacable (Kills)", topKills.val, topKills.name],
+    ["El Comedor de Suelo (Muertes)", topDeaths.val, topDeaths.name],
+    ["Máquina de Asedio (Daño)", (topDamage.val / 1000).toFixed(1) + "k", topDamage.name],
+    ["KDA Perfecto (Media)", topKDA.val.toFixed(2), topKDA.name],
+    ["Tryhard Sin Vida (Partidas)", topGames.val, topGames.name]
   ];
   
   let range = rankingSheet.getRange(startRow + 1, 5, superData.length, 3);
   range.setValues(superData).setHorizontalAlignment("center").setBorder(true, true, true, true, false, true, "silver", SpreadsheetApp.BorderStyle.SOLID);
-  rankingSheet.getRange(startRow + 1, 5, superData.length, 1).setHorizontalAlignment("left"); // Alineamos los nombres de m    tricas a la izquierda
+  rankingSheet.getRange(startRow + 1, 5, superData.length, 1).setHorizontalAlignment("left"); // Alineamos los nombres de métricas a la izquierda
 
-  // SECCI     N 2: Rachas y Temporada
+  // SECCIÓN 2: Rachas y Temporada
   startRow = startRow + superData.length + 2;
-  createSectionHeader(startRow, "          RACHAS Y R     CORDS GLOBALES");
+  createSectionHeader(startRow, "RACHAS Y RÉCORDS GLOBALES");
 
   const recordsData = [
-    ["          Mayor Racha de Victorias", longestWinStreak.val + " Victorias", longestWinStreak.name],
-    ["               Peor Racha de Derrotas", longestLossStreak.val + " Derrotas", longestLossStreak.name],
-    ["         Partidas Totales Season 2", totalSeasonMatches + " Jugadas", "Todo el Servidor"]
+    ["Mayor Racha de Victorias", longestWinStreak.val + " Victorias", longestWinStreak.name],
+    ["Peor Racha de Derrotas", longestLossStreak.val + " Derrotas", longestLossStreak.name],
+    ["Partidas Totales Season 2", totalSeasonMatches + " Jugadas", "Todo el Servidor"]
   ];
 
   range = rankingSheet.getRange(startRow + 1, 5, recordsData.length, 3);
@@ -7420,12 +7426,12 @@ function updateScores() {
   rankingSheet.getRange(startRow + 1, 6).setFontColor("#28a745").setFontWeight("bold");
   rankingSheet.getRange(startRow + 2, 6).setFontColor("#dc3545").setFontWeight("bold");
 
-  // SECCI     N 3: Top Mejores Partidas Individuales
+  // SECCIÓN 3: Top Mejores Partidas Individuales
   startRow = startRow + recordsData.length + 2;
-  createSectionHeader(startRow, "       TOP 3: CARRILES HIST     RICOS");
+  createSectionHeader(startRow, "TOP 3: CARRILES HISTÓRICOS");
   
   // Cabecera secundaria del top 3
-  rankingSheet.getRange(startRow + 1, 5, 1, 3).setValues([["Jugador (Campe    n)", "Puntos de Liga", "Posici    n"]])
+  rankingSheet.getRange(startRow + 1, 5, 1, 3).setValues([["Jugador (Campeón)", "Puntos de Liga", "Posición"]])
     .setBackground("#f1f3f4").setFontWeight("bold").setHorizontalAlignment("center");
 
   const topMatchesData = [];
@@ -7500,13 +7506,13 @@ function onEdit(e) {
 }
 
 /* ==========================================================
-             ACTUALIZAR RANKING (VERSI     N S2 - CON FILTRO DE SEASON)
+             ACTUALIZAR RANKING (VERSIÓN S2 - CON FILTRO DE SEASON)
    ========================================================== */
 function updateRanking() {
   const ss = SpreadsheetApp.getActive();
   
   // 1. Definimos las hojas con nombres CLAROS
-  // CORRECCI     N: Usar el nombre 'matchesSheet' aqu    
+  // CORRECCIÓN: Usar el nombre 'matchesSheet' aquí
   const matchesSheet = ss.getSheetByName('MATCHES'); 
   const rankingSheet = ss.getSheetByName('RANKING');
   const configSheet = ss.getSheetByName('CONFIG');
@@ -7526,7 +7532,7 @@ function updateRanking() {
   }
 
   // 3. LEER DATOS
-  // AHORA S     USAMOS LA VARIABLE CORRECTA 'matchesSheet'
+  // AHORA SÍ USAMOS LA VARIABLE CORRECTA 'matchesSheet'
   const mData = matchesSheet.getDataRange().getValues(); 
   const seasonColIdx = mData[0].length - 1; 
 
@@ -7539,7 +7545,7 @@ function updateRanking() {
     const row = mData[i];
     const pName = row[2]; 
     const result = row[5]; 
-    const points = Number(row[12]); // Aseg    rate que Puntos es Columna 12 (M)
+    const points = Number(row[12]); // Asegúrate que Puntos es Columna 12 (M)
     const matchSeason = String(row[seasonColIdx]); 
 
     // FILTRO
@@ -7573,7 +7579,7 @@ function updateRanking() {
   Object.keys(playerPoints).forEach(player => {
       let pts = playerPoints[player];
       let tier = 'IRON'; 
-      // (Tu l    gica de tiers aqu    , simplificada para el ejemplo)
+      // (Tu lógica de tiers aquí, simplificada para el ejemplo)
       if (typeof tierForPoints === 'function') tier = tierForPoints(pts);
       else if (pts > 100) tier = 'GOLD'; // Fallback
       
@@ -7585,7 +7591,7 @@ function updateRanking() {
   // 6. ESCRIBIR
   rankingSheet.clear();
   rankingSheet.getRange('A1:C1').setValues([['Summoner', 'Points', 'Tier']]).setFontWeight('bold');
-  rankingSheet.getRange('F1:H1').setValues([['Estad    sticas (' + currentSeason + ')', 'Valor', 'Jugador']]).setFontWeight('bold');
+  rankingSheet.getRange('F1:H1').setValues([['Estadísticas (' + currentSeason + ')', 'Valor', 'Jugador']]).setFontWeight('bold');
   
   if (rankArray.length > 0) {
     rankingSheet.getRange(2, 1, rankArray.length, 3).setValues(rankArray);
@@ -7706,11 +7712,11 @@ function createHalfHourTrigger() {
       .everyMinutes(30)
       .create();
       
-  logToSheet('Trigger de sincronizaci    n actualizado (cada 30 min).');
+  logToSheet('Trigger de sincronización actualizado (cada 30 min).');
   
-  // 3. Mostrar alerta de     xito (Protegido con try-catch por seguridad)
+  // 3. Mostrar alerta de éxito (Protegido con try-catch por seguridad)
   try {
-    SpreadsheetApp.getUi().alert('        Sistema actualizado: Las partidas se buscar    n cada 30 minutos.');
+    SpreadsheetApp.getUi().alert('Sistema actualizado: Las partidas se buscarán cada 30 minutos.');
   } catch(e) {
     console.log("Trigger creado, pero no se pudo mostrar la alerta visual.");
   }
@@ -7726,11 +7732,11 @@ function createQuarterHourTrigger() {
       .everyMinutes(15)
       .create();
       
-  logToSheet('Trigger de sincronizaci    n actualizado (cada 15 min).');
+  logToSheet('Trigger de sincronización actualizado (cada 15 min).');
   
-  // 3. Mostrar alerta de     xito (Protegido con try-catch por seguridad)
+  // 3. Mostrar alerta de éxito (Protegido con try-catch por seguridad)
   try {
-    SpreadsheetApp.getUi().alert('        Sistema actualizado: Las partidas se buscar    n cada 30 minutos.');
+    SpreadsheetApp.getUi().alert('Sistema actualizado: Las partidas se buscarán cada 30 minutos.');
   } catch(e) {
     console.log("Trigger creado, pero no se pudo mostrar la alerta visual.");
   }
@@ -7746,11 +7752,11 @@ function createQuarterHourTriggerALL() {
       .everyMinutes(15)
       .create();
       
-  logToSheet('Trigger de sincronizaci    n actualizado (cada 15 min).');
+  logToSheet('Trigger de sincronización actualizado (cada 15 min).');
   
-  // 3. Mostrar alerta de     xito (Protegido con try-catch por seguridad)
+  // 3. Mostrar alerta de éxito (Protegido con try-catch por seguridad)
   try {
-    SpreadsheetApp.getUi().alert('        Sistema actualizado: Las partidas se buscar    n cada 30 minutos.');
+    SpreadsheetApp.getUi().alert('Sistema actualizado: Las partidas se buscarán cada 30 minutos.');
   } catch(e) {
     console.log("Trigger creado, pero no se pudo mostrar la alerta visual.");
   }
@@ -7795,12 +7801,12 @@ function applyTiltPenalties() {
          const currentNotes = notesCell.getValue();
           
          if (!currentNotes.includes('Tilt penalty')) {
-            // v10.0: A    adir a MANUAL_POINTS en lugar de MATCHES
+            // v10.0: Añadir a MANUAL_POINTS en lugar de MATCHES
             const manualSheet = ss.getSheetByName('MANUAL_POINTS');
             manualSheet.appendRow([new Date(), p, penalty, `Tilt penalty for ${losses} losses`]);
              
             notesCell.setValue(currentNotes + '; Tilt penalty applied');
-            logToSheet(`Penalizaci    n por Tilt aplicada a ${p} por ${losses} derrotas.`);
+            logToSheet(`Penalización por Tilt aplicada a ${p} por ${losses} derrotas.`);
          }
       }
    }
@@ -7813,91 +7819,94 @@ function applyTiltPenalties() {
 function onOpen() {
   const ui = SpreadsheetApp.getUi();
   
-  // 1. CREAR EL MEN     PRINCIPAL
+  // 1. CREAR EL MENÚ PRINCIPAL
   const menuPrincipal = ui.createMenu('SoloQ Challenge');
 
-  // 2. SUBMEN     HERRAMIENTAS (Web Apps)
-  const toolsMenu = ui.createMenu('          Dashboards y Gr    ficos');
+  // 2. SUBMENÚ HERRAMIENTAS (Web Apps)
+  const toolsMenu = ui.createMenu('Dashboards y Gráficos');
   
-  // -- Lo b    sico --
-  toolsMenu.addItem('         Dashboard Global', 'showGlobalDashboard'); 
-  toolsMenu.addItem('                 Sal    n de la fama', 'showDashboardV12'); 
-  toolsMenu.addItem('          Ranking      pico', 'showEpicRanking');
+  // -- Lo básico --
+  toolsMenu.addItem('Dashboard Global', 'showGlobalDashboard'); 
+  toolsMenu.addItem('Salón de la fama', 'showDashboardV12'); 
+  toolsMenu.addItem('Ranking Épico', 'showEpicRanking');
 
   toolsMenu.addSeparator();
 
-  // -- Anal    ticas Espec    ficas --
-  toolsMenu.addItem('         Centro de Anal    ticas', 'showAnalyticsDashboard');
-  toolsMenu.addItem('          Historial Completo', 'showGlobalHistory'); 
-  toolsMenu.addItem('         Men     Gr    fico', 'showGraphicsMenu'); 
+  // -- Analíticas Específicas --
+  toolsMenu.addItem('Centro de Analíticas', 'showAnalyticsDashboard');
+  toolsMenu.addItem('Historial Completo', 'showGlobalHistory'); 
+  toolsMenu.addItem('Menú Gráfico', 'showGraphicsMenu'); 
   
   toolsMenu.addSeparator();
   
-  // -- Gr    ficos Espec    ficos --
-  toolsMenu.addItem('          Analizador de Sinergias (D    os)', 'showSynergyDashboard');
-  toolsMenu.addItem('         Psicolog    a & Tilt (Cronotipos)', 'showBehaviorDashboard');
+  // -- Gráficos Específicos --
+  toolsMenu.addItem('Analizador de Sinergias (Dios)', 'showSynergyDashboard');
+  toolsMenu.addItem('Psicología & Tilt (Cronotipos)', 'showBehaviorDashboard');
   toolsMenu.addSeparator();
   
-  // -- Herramientas de An    lisis --
-  toolsMenu.addItem('          Inspector de Partidas (Cl    sico)', 'showMatchInspector');
+  // -- Herramientas de Análisis --
+  toolsMenu.addItem('Inspector de Partidas (Clásico)', 'showMatchInspector');
 
-  // 3. SUBMEN     ADMIN (Mantenimiento T    cnico)
-  const adminMenu = ui.createMenu('              Admin y Datos');
-  adminMenu.addItem('           Actualizar Todo (Sync)', 'syncMatches');
-  adminMenu.addItem('                Setup Inicial / Update', 'SetupInicial');
+  // 3. SUBMENÚ ADMIN (Mantenimiento Técnico)
+  const adminMenu = ui.createMenu('Admin y Datos');
+  adminMenu.addItem('Actualizar Todo (Sync)', 'syncMatches');
+  adminMenu.addItem('Setup Inicial / Update', 'SetupInicial');
   adminMenu.addSeparator();
-  adminMenu.addItem('          Sincronizar Jugadores Bolsa', 'refreshMarketPlayers');
-  adminMenu.addItem('          Configurar Vida Boss', 'adminSetBossLife');
-  adminMenu.addItem('          Añadir Inversor (Broker)', 'addPureInvestor');
-  adminMenu.addItem('          Importar JSON ROFL', 'importRoflJsonUI');
+  adminMenu.addItem('Sincronizar Jugadores Bolsa', 'refreshMarketPlayers');
+  adminMenu.addItem('Configurar Vida Boss', 'adminSetBossLife');
+  adminMenu.addItem('Añadir Inversor (Broker)', 'addPureInvestor');
+  adminMenu.addItem('Importar JSON ROFL', 'importRoflJsonUI');
+  adminMenu.addSeparator();
+  adminMenu.addItem('🗞️ Activar Triggers Automáticos (Reset semanal, Chiringuito, etc.)', 'createMaintenanceTriggers');
+  adminMenu.addItem('🗞️ Generar Chiringuito Premier AHORA', 'generateWeeklyGazette');
   adminMenu.addSeparator();
 
-  // 4. SUBMEN     EVENTOS (  AQU     EST     LO NUEVO!)
-  const eventosMenu = ui.createMenu('       GESTI     N DE EVENTOS');
+  // 4. SUBMENÚ EVENTOS (  AQUÍ ESTÁ LO NUEVO!)
+  const eventosMenu = ui.createMenu('GESTIÓN DE EVENTOS');
   
   // -- TORNEO 5vs5 (NUEVO) --
-  eventosMenu.addItem('         INICIAR Torneo (Draft)', 'startTeamBattleEvent');
-  eventosMenu.addItem('           BLOQUEAR Roles (Guerra)', 'lockTeamBattlePhase');
-  eventosMenu.addItem('          RESOLVER Ronda (Domingo)', 'resolveTeamBattleRound');
-  eventosMenu.addItem('          APAGAR Torneo', 'stopTeamBattleEvent');
+  eventosMenu.addItem('INICIAR Torneo (Draft)', 'startTeamBattleEvent');
+  eventosMenu.addItem('BLOQUEAR Roles (Guerra)', 'lockTeamBattlePhase');
+  eventosMenu.addItem('RESOLVER Ronda (Domingo)', 'resolveTeamBattleRound');
+  eventosMenu.addItem('APAGAR Torneo', 'stopTeamBattleEvent');
   eventosMenu.addSeparator();
 
   // -- RIVALES --
-  eventosMenu.addItem('              Generar Rivales (Lunes)', 'generarRivales');
-  eventosMenu.addItem('          Resolver Rivales (Domingo)', 'resolverRivales');
+  eventosMenu.addItem('Generar Rivales (Lunes)', 'generarRivales');
+  eventosMenu.addItem('Resolver Rivales (Domingo)', 'resolverRivales');
   eventosMenu.addSeparator();
 
   // -- FACCIONES --
-  eventosMenu.addItem('              INICIAR Guerra Facciones', 'startFactionWar');
-  eventosMenu.addItem('                Abrir Urna de Votaci    n', 'abrirUrnaVotacion'); 
-  eventosMenu.addItem('         FINALIZAR Guerra Facciones', 'endFactionWar');
+  eventosMenu.addItem('INICIAR Guerra Facciones', 'startFactionWar');
+  eventosMenu.addItem('Abrir Urna de Votación', 'abrirUrnaVotacion'); 
+  eventosMenu.addItem('FINALIZAR Guerra Facciones', 'endFactionWar');
   eventosMenu.addSeparator();
 
   // -- PATATA CALIENTE --
-  eventosMenu.addItem('          Lanzar Patata Caliente', 'startHotPotato');
-  eventosMenu.addItem('         DETENER Patata Caliente', 'stopHotPotato');
+  eventosMenu.addItem('Lanzar Patata Caliente', 'startHotPotato');
+  eventosMenu.addItem('DETENER Patata Caliente', 'stopHotPotato');
   eventosMenu.addSeparator();
 
   // -- LA PURGA --
-  eventosMenu.addItem('         ACTIVAR La Purga', 'startPurgeEvent');
-  eventosMenu.addItem('          DETENER La Purga', 'stopPurgeEvent');
-  eventosMenu.addItem('       Forzar Purga de Hoy (Test)', 'runThePurge');
+  eventosMenu.addItem('ACTIVAR La Purga', 'startPurgeEvent');
+  eventosMenu.addItem('DETENER La Purga', 'stopPurgeEvent');
+  eventosMenu.addItem('Forzar Purga de Hoy (Test)', 'runThePurge');
   eventosMenu.addSeparator();
   
   // -- LA HORDA --
-  eventosMenu.addItem('         INICIAR Horda del Vacío', 'startVoidHorde');
-  eventosMenu.addItem('          FINALIZAR Horda (Check)', 'endVoidHorde');
+  eventosMenu.addItem('INICIAR Horda del Vacío', 'startVoidHorde');
+  eventosMenu.addItem('FINALIZAR Horda (Check)', 'endVoidHorde');
   eventosMenu.addSeparator();
 
-  // -- RAID BOSS (DRAG     N) --
-  eventosMenu.addItem('         Configurar Vida Boss', 'configureBossCustom'); 
-  eventosMenu.addItem('           Eliminar/Quitar Boss', 'removeBoss');         
+  // -- RAID BOSS (DRAGÓN) --
+  eventosMenu.addItem('Configurar Vida Boss', 'configureBossCustom'); 
+  eventosMenu.addItem('Eliminar/Quitar Boss', 'removeBoss');         
   eventosMenu.addSeparator();
   
   // -- MERCADO --
-  eventosMenu.addItem('         Evento Aleatorio (Banca Rota)', 'triggerEventoMercado');
+  eventosMenu.addItem('Evento Aleatorio (Banca Rota)', 'triggerEventoMercado');
 
-  // 5. CONSTRUIR EL MEN    
+  // 5. CONSTRUIR EL MENÚ
   menuPrincipal.addSubMenu(toolsMenu);
   menuPrincipal.addSubMenu(eventosMenu);
   menuPrincipal.addSubMenu(adminMenu);
@@ -7919,7 +7928,7 @@ function createMaintenanceTriggers() {
   const triggers = ScriptApp.getProjectTriggers();
   for (const t of triggers) {
     const handler = t.getHandlerFunction();
-    if (['generateWeeklyReport', 'generateMonthlyReport', 'cleanupOldLogs', 'checkBossWeeklyReset', 'weeklyResetPlayers'].includes(handler)) {
+    if (['generateWeeklyReport', 'generateMonthlyReport', 'cleanupOldLogs', 'checkBossWeeklyReset', 'weeklyResetPlayers', 'generateWeeklyGazette'].includes(handler)) {
       ScriptApp.deleteTrigger(t);
     }
   }
@@ -7928,7 +7937,7 @@ function createMaintenanceTriggers() {
   ScriptApp.newTrigger('generateWeeklyReport')
     .timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(2).create();
 
-  // 2. Reporte Mensual (D    a 1 del mes)
+  // 2. Reporte Mensual (Día 1 del mes)
   ScriptApp.newTrigger('generateMonthlyReport')
     .timeBased().onMonthDay(1).atHour(3).create();
 
@@ -7940,12 +7949,23 @@ function createMaintenanceTriggers() {
   ScriptApp.newTrigger('checkBossWeeklyReset')
     .timeBased().onWeekDay(ScriptApp.WeekDay.SUNDAY).atHour(23).create();
 
-  //          5. RESET DE JUGADORES (LUNES 00:00 AM) -   ESTO FALTABA!
+  // 5. RESET DE JUGADORES (LUNES 00:00 AM) — ¡ESTO FALTABA!
   ScriptApp.newTrigger('weeklyResetPlayers')
     .timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(0).create();
 
-  logToSheet('Todos los triggers de mantenimiento (incluido Reset Semanal) creados.');
-  SpreadsheetApp.getUi().alert('        Triggers Configurados. El Reset Semanal ocurrir     los lunes a las 00:00.');
+  // 6. PERIÓDICO SEMANAL / CHIRINGUITO PREMIER (Lunes 09:00 AM)
+  //    Genera la edición (IA o plantilla), la publica en Discord y queda
+  //    disponible en la web en "El Periódico de la Grieta".
+  //    Se deja a las 09:00 para dar margen a que el reset y el reporte
+  //    de jugador de la semana (00:00 y 02:00) ya se hayan completado.
+  ScriptApp.newTrigger('generateWeeklyGazette')
+    .timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(9).create();
+
+  // 7. Precalentado de la caché del dashboard (cada 10 minutos)
+  _installWarmCacheTrigger_();
+
+  logToSheet('Todos los triggers de mantenimiento (incluido Reset Semanal y Periódico Semanal) creados.');
+  SpreadsheetApp.getUi().alert('Triggers Configurados.\nReset Semanal: Lunes 00:00.\nPeriódico Semanal (Discord + web): Lunes 09:00.');
 }
 
 
@@ -8005,7 +8025,7 @@ function generateWeeklyReport() {
       if (bestPlayer !== 'N/A') {
          const weekLabel = `${now.getFullYear()}-W${getWeekNumber(now)}`;
          weeklySheet.appendRow([now, `Jugador de la Semana (${weekLabel})`, bestPlayer, maxPoints.toFixed(2)]);
-         logToSheet(`Reporte Semanal: ${bestPlayer} gan     ${maxPoints} puntos.`);
+         logToSheet(`Reporte Semanal: ${bestPlayer} ganó ${maxPoints} puntos.`);
       } else {
          logToSheet('Reporte Semanal: No se encontraron partidas esta semana.');
       }
@@ -8069,7 +8089,7 @@ function generateMonthlyReport() {
       if (bestPlayer !== 'N/A') {
          const monthLabel = now.toLocaleString('es-ES', { month: 'long', year: 'numeric' });
          monthlySheet.appendRow([now, `Jugador del Mes (${monthLabel})`, bestPlayer, maxPoints.toFixed(2)]);
-         logToSheet(`Reporte Mensual: ${bestPlayer} gan     ${maxPoints} puntos.`);
+         logToSheet(`Reporte Mensual: ${bestPlayer} ganó ${maxPoints} puntos.`);
       } else {
          logToSheet('Reporte Mensual: No se encontraron partidas este mes.');
       }
@@ -8082,16 +8102,19 @@ function cleanupOldLogs() {
    try {
       const ss = SpreadsheetApp.getActive();
       const logSheet = ss.getSheetByName("LOGS");
-      const data = logSheet.getDataRange().getValues();
+      if (!logSheet || logSheet.getLastRow() < 2) return;
       const twoWeeksAgo = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000);
-       
-      for (let i = data.length - 1; i >= 1; i--) {
-         const timestamp = new Date(data[i][0]);
-         if (timestamp < twoWeeksAgo) {
-            logSheet.deleteRow(i + 1);
-         }
+      // Los logs se añaden cronológicamente: las filas antiguas son un bloque contiguo al principio.
+      // Se borra todo el bloque de una vez (antes: deleteRow fila a fila, muy lento).
+      const stamps = logSheet.getRange(2, 1, logSheet.getLastRow() - 1, 1).getValues();
+      let oldCount = 0;
+      while (oldCount < stamps.length) {
+         const ts = new Date(stamps[oldCount][0]);
+         if (isNaN(ts.getTime()) || ts >= twoWeeksAgo) break;
+         oldCount++;
       }
-      logToSheet('Limpieza de logs antiguos completada.');
+      if (oldCount > 0) logSheet.deleteRows(2, oldCount);
+      logToSheet('Limpieza de logs antiguos completada (' + oldCount + ' filas).');
    } catch (e) {
       logToSheet('Error en cleanupOldLogs: ' + e.message);
    }
@@ -8099,13 +8122,13 @@ function cleanupOldLogs() {
 
 /* ----------------- MULTI-PLAYER ANALYTICS V2 ----------------- */
 
-// Obtiene datos resumidos para comparar m    ltiples jugadores r    pidamente
+// Obtiene datos resumidos para comparar múltiples jugadores rápidamente
 function getComparisonData(playerNames) {
    const ss = SpreadsheetApp.getActive();
    const matchesData = ss.getSheetByName("MATCHES").getDataRange().getValues();
    const scoresData = ss.getSheetByName("SCORES").getDataRange().getValues();
 
-   // 1. Mapa r    pido de Tiers actuales
+   // 1. Mapa rápido de Tiers actuales
    const playerTiers = {};
    for (let i = 1; i < scoresData.length; i++) {
       playerTiers[scoresData[i][0]] = { points: scoresData[i][1], tier: scoresData[i][2] };
@@ -8141,14 +8164,14 @@ function getComparisonData(playerNames) {
          const dur = Number(row[11] || 0);
          const pts = Number(row[12] || 0);
 
-         // Acumuladores b    sicos
+         // Acumuladores básicos
          if ((String(result) || '').includes('Win')) stats.wins++; else stats.losses++;
          stats.kills += Number(row[6] || 0);
          stats.deaths += Number(row[7] || 0);
          stats.assists += Number(row[8] || 0);
-         // Estimaci    n de CS y Vision si no los guardamos expl    citamente en MATCHES,
-         // Si quieres precisi    n 100% en radar, deber    amos guardar CS y Visi    n en MATCHES en el futuro.
-         // Por ahora usaremos KDA y Winrate que s     tenemos seguro.
+         // Estimación de CS y Vision si no los guardamos explícitamente en MATCHES,
+         // Si quieres precisión 100% en radar, deberíamos guardar CS y Visión en MATCHES en el futuro.
+         // Por ahora usaremos KDA y Winrate que sí tenemos seguro.
 
          // Historial de puntos
          runningPoints[summ] += pts;
@@ -8174,7 +8197,7 @@ function getComparisonData(playerNames) {
 
 
 /* =========================================
-   INSPECTOR DE PARTIDAS (AUDITOR    A)
+   INSPECTOR DE PARTIDAS (AUDITORÍA)
    ========================================= */
 
 function showMatchInspector() {
@@ -8182,23 +8205,23 @@ function showMatchInspector() {
       .evaluate()
       .setWidth(1000)
       .setHeight(800)
-      .setTitle('          Inspector de Partidas');
+      .setTitle('Inspector de Partidas');
   SpreadsheetApp.getUi().showModalDialog(html, 'Inspector de Partidas');
 }
 
-/* --- BUSCAR LISTA DE JUGADORES (Correcci    n de error de rango vac    o) --- */
+/* --- BUSCAR LISTA DE JUGADORES (Corrección de error de rango vacío) --- */
 function getInspectorPlayerList() {
   const ss = SpreadsheetApp.getActive();
   const playersSheet = ss.getSheetByName("PLAYERS");
   if (!playersSheet) return ["Error: Hoja PLAYERS no existe"];
   
   const lastRow = playersSheet.getLastRow();
-  if (lastRow < 2) return []; // Si no hay datos, devolver array vac    o
+  if (lastRow < 2) return []; // Si no hay datos, devolver array vacío
 
   // Leer columna A (Nombres)
   const rawList = playersSheet.getRange(2, 1, lastRow - 1, 1).getValues().flat();
   
-  // Filtrar vac    os y eliminar duplicados
+  // Filtrar vacíos y eliminar duplicados
   const cleanList = [...new Set(rawList.filter(name => name && name !== ""))].sort();
   
   return cleanList;
@@ -8213,7 +8236,7 @@ function getInspectorHistory(summonerName) {
   const data = matchesSheet.getDataRange().getValues();
   const history = [];
 
-  // Recorrer de abajo a arriba (m    s reciente primero)
+  // Recorrer de abajo a arriba (más reciente primero)
   for (let i = data.length - 1; i >= 1; i--) {
     const row = data[i];
     // Columna C (    ndice 2) es Summoner
@@ -8229,19 +8252,19 @@ function getInspectorHistory(summonerName) {
           let val = 0;
           let desc = cleanNote;
 
-          // 1. Buscar n    mero expl    cito con signo (ej: +2.43, -0.5)
-          // Regex busca: signo opcional, n    mero, decimal opcional, al final o antes de cierre de par    ntesis
+          // 1. Buscar número explícito con signo (ej: +2.43, -0.5)
+          // Regex busca: signo opcional, número, decimal opcional, al final o antes de cierre de paréntesis
           const matchVal = cleanNote.match(/([+\-]\d+(\.\d+)?)/);
           
           if (matchVal) {
              val = parseFloat(matchVal[0]);
-             // Limpiamos la descripci    n quitando el n    mero y par    ntesis vac    os
+             // Limpiamos la descripción quitando el número y paréntesis vacíos
              desc = cleanNote.replace(matchVal[0], '').replace('pts', '').replace('()', '').replace('  ', ' ').trim();
-             // Quitar par    ntesis finales si quedaron colgados ej: "DPM Carry ("
+             // Quitar paréntesis finales si quedaron colgados ej: "DPM Carry ("
              if (desc.endsWith('(')) desc = desc.slice(0, -1).trim();
              if (desc.endsWith(',')) desc = desc.slice(0, -1).trim();
           } 
-          // 2. Si no hay n    mero, asignar valor por defecto seg    n palabras clave (Fallback)
+          // 2. Si no hay número, asignar valor por defecto según palabras clave (Fallback)
           else {
              if (cleanNote.includes("KDA Alto") || cleanNote.includes("Victoria")) val = 3.0;
              else if (cleanNote.includes("KDA Bueno")) val = 1.5;
@@ -8261,7 +8284,7 @@ function getInspectorHistory(summonerName) {
         duration: Math.round(Number(row[11] || 0)),
         kda: `${row[6]}/${row[7]}/${row[8]}`,
         points: Number(row[12]).toFixed(2),
-        // Columnas O, P, Q (Farm, Visi    n, Oro) - Aseg    rate que existen en tu Excel
+        // Columnas O, P, Q (Farm, Visión, Oro) - Asegúrate que existen en tu Excel
         cs: row[14] || '-',
         vision: row[15] || '-',
         gold: row[16] || '-',
@@ -8275,7 +8298,7 @@ function getInspectorHistory(summonerName) {
 
 /**
  * Convierte el string de notas (ej: "Victoria:15;KDA:5.5") en un array de objetos.
- * Esta es la funci    n que te faltaba.
+ * Esta es la función que te faltaba.
  */
 function processNotesForBreakdown(notesString) {
   if (!notesString) return [];
@@ -8283,7 +8306,7 @@ function processNotesForBreakdown(notesString) {
   return notesString.split(';').map(note => {
     const parts = note.trim().split(':');
     
-    // Aseguramos que haya descripci    n y valor
+    // Aseguramos que haya descripción y valor
     if (parts.length === 2) {
       let desc = parts[0].trim();
       let val = parseFloat(parts[1].trim());
@@ -8292,7 +8315,7 @@ function processNotesForBreakdown(notesString) {
       if (!isNaN(val)) {
         val = parseFloat(val.toFixed(2));
       } else {
-        // Fallback si el valor no es un n    mero (ej: solo texto)
+        // Fallback si el valor no es un número (ej: solo texto)
         val = 0; 
       }
       
@@ -8301,7 +8324,7 @@ function processNotesForBreakdown(notesString) {
         val: val
       };
     }
-    return null; // Ignorar formatos no v    lidos
+    return null; // Ignorar formatos no válidos
   }).filter(n => n !== null);
 }
 
@@ -8363,13 +8386,13 @@ function doGet(e) {
 /*
 function doGet(e) {
 
-  // --- VERIFICACI     N DE RIOT GAMES ---
+  // --- VERIFICACIÓN DE RIOT GAMES ---
   if (e.queryString && e.queryString.indexOf('riot.txt') !== -1) {
     return ContentService.createTextOutput("15623f0e-d2a6-4925-b2bb-6a55c3b35aaa");
   }
   // ----------------------------------
   
-  // 1. Capturar par    metros de la URL
+  // 1. Capturar parámetros de la URL
   var route = e.parameter.p || 'home';
   var season = e.parameter.season || 'CURRENT'; // <--- NUEVO: Captura la season (S1, ALL, CURRENT)
 
@@ -8410,7 +8433,7 @@ function doGet(e) {
   var template = HtmlService.createTemplateFromFile(templateName);
 
   // 3. PASAR DATOS A LA PLANTILLA (  IMPORTANTE!)
-  // Esto permite que el HTML sepa en qu     p    gina y season est    
+  // Esto permite que el HTML sepa en qué página y season está
   template.page = route;
   template.seasonFilter = season; 
 
@@ -8425,7 +8448,7 @@ function getScriptUrl() {
   return ScriptApp.getService().getUrl();
 }
 
-/* --- FUNCIONES QUE LA WEB LLAMAR     (DATA) --- */
+/* --- FUNCIONES QUE LA WEB LLAMARÁN (DATA) --- */
 
 // A. Datos del Ranking para la Web
 function getRankingDataForWeb(seasonFilter) { 
@@ -8439,11 +8462,11 @@ function getHistoryDataForWeb() {
   const lastRow = sheet.getLastRow();
   if (lastRow < 2) return [];
   
-  // Cogemos las últimas 50 para que cargue r    pido
+  // Cogemos las últimas 50 para que cargue rápido
   const startRow = Math.max(2, lastRow - 50);
   const data = sheet.getRange(startRow, 1, lastRow - startRow + 1, 14).getValues();
   
-  // Invertimos (m    s nuevas arriba) y formateamos
+  // Invertimos (más nuevas arriba) y formateamos
   return data.reverse().map(r => ({
     date: r[1], 
     player: r[2], 
@@ -8456,7 +8479,7 @@ function getHistoryDataForWeb() {
 }
 
 // ==========================================
-//           C. DATOS PARA GR    FICOS (CON FILTRO DE SEASON)
+//           C. DATOS PARA GRÁFICOS (CON FILTRO DE SEASON)
 // ==========================================
 function getStatsDataForWeb(seasonFilter) {
   const ss = SpreadsheetApp.getActive();
@@ -8476,7 +8499,7 @@ function getStatsDataForWeb(seasonFilter) {
   const data = matchesSheet.getDataRange().getValues();
   if (data.length <= 1) return null; // No hay datos
 
-  // Asumimos que la columna Season es la     LTIMA (Ajustar si no lo es)
+  // Asumimos que la columna Season es la ÚLTIMA (Ajustar si no lo es)
   const seasonColIdx = data[0].length - 1; 
   
   let filteredRows = [];
@@ -8487,25 +8510,25 @@ function getStatsDataForWeb(seasonFilter) {
       const rowSeason = row[seasonColIdx]; // Leemos la season de la fila
 
       if (target === 'ALL') {
-          // Si es "Hist    rico Global", entran TODAS las partidas
+          // Si es "Histórico Global", entran TODAS las partidas
           filteredRows.push(row);
       } 
       else if (target === 'CURRENT') {
-          // Si es "Actual", solo las que coincidan con la configuraci    n (ej: S2)
+          // Si es "Actual", solo las que coincidan con la configuración (ej: S2)
           if (rowSeason === currentSeason) filteredRows.push(row);
       } 
       else {
-          // Si es espec    fica (ej: "S1"), solo esas
+          // Si es específica (ej: "S1"), solo esas
           if (rowSeason === target) filteredRows.push(row);
       }
   }
 
-  // 4. Calcular Estad    sticas sobre los datos filtrados
+  // 4. Calcular Estadísticas sobre los datos filtrados
   return calculateStatsFromRows(filteredRows);
 }
 
-// --- FUNCI     N AUXILIAR DE C    LCULO ---
-// Esta funci    n toma una lista de partidas y saca los n    meros para las gr    ficas
+// --- FUNCIÓN AUXILIAR DE CÁLCULO ---
+// Esta función toma una lista de partidas y saca los números para las gráficas
 function calculateStatsFromRows(rows) {
     let stats = {
         totalGames: 0,
@@ -8523,14 +8546,14 @@ function calculateStatsFromRows(rows) {
     rows.forEach(row => {
         stats.totalGames++;
         
-        //     ndices basados en tu estructura t    pica:
-        // Ajusta estos n    meros si tus columnas son diferentes
+        //     ndices basados en tu estructura típica:
+        // Ajusta estos números si tus columnas son diferentes
         // [0]ID, [1]Date, [2]Player, [3]Champ, [4]Role, [5]Result, [6]KDA... [11]Duration
         
         const role = String(row[4]).toUpperCase(); // Columna E (Rol)
         const result = row[5]; // Columna F (Win/Loss)
-        // Nota: En SoloQ individual no suele haber "Blue/Red side" guardado expl    citamente 
-        // a menos que lo tengas. Aqu     contaremos Victorias/Derrotas globales.
+        // Nota: En SoloQ individual no suele haber "Blue/Red side" guardado explícitamente 
+        // a menos que lo tengas. Aquí contaremos Victorias/Derrotas globales.
         if ((String(result) || '').includes('Win')) stats.blueWins++; // Usamos blueWins como contador de Victorias totales
         else stats.redWins++; // Usamos redWins como contador de Derrotas totales
 
@@ -8590,7 +8613,7 @@ function showDashboardPro() {
     .setWidth(1400)
     .setHeight(850);
   
-  SpreadsheetApp.getUi().showModalDialog(html, '          Dashboard Profesional');
+  SpreadsheetApp.getUi().showModalDialog(html, 'Dashboard Profesional');
 }
 
 function showInspectorNuevo() {
@@ -8600,7 +8623,7 @@ function showInspectorNuevo() {
     .setWidth(1300)
     .setHeight(820);
 
-  SpreadsheetApp.getUi().showModalDialog(html, '                Inspector de Partidas');
+  SpreadsheetApp.getUi().showModalDialog(html, 'Inspector de Partidas');
 }
 
 function showRadarStats() {
@@ -8610,7 +8633,7 @@ function showRadarStats() {
     .setWidth(1100)
     .setHeight(800);
 
-  SpreadsheetApp.getUi().showModalDialog(html, '         Radar de Jugador');
+  SpreadsheetApp.getUi().showModalDialog(html, 'Radar de Jugador');
 }
 
 function showSynergyGraph() {
@@ -8620,7 +8643,7 @@ function showSynergyGraph() {
     .setWidth(1400)
     .setHeight(900);
 
-  SpreadsheetApp.getUi().showModalDialog(html, '         Grafo de Sinergias 2.0');
+  SpreadsheetApp.getUi().showModalDialog(html, 'Grafo de Sinergias 2.0');
 }
 
 function showHeatmapHoras() {
@@ -8630,7 +8653,7 @@ function showHeatmapHoras() {
     .setWidth(1300)
     .setHeight(900);
 
-  SpreadsheetApp.getUi().showModalDialog(html, '           Heatmap Horario');
+  SpreadsheetApp.getUi().showModalDialog(html, 'Heatmap Horario');
 }
 
 // Función movida a la sección de helpers.
@@ -8659,14 +8682,14 @@ function getPlayerData(summonerName) {
          }
       }
 
-      // 2. Obtener Partidas y Estad    sticas
+      // 2. Obtener Partidas y Estadísticas
       let playerMatches = [];
       const champMap = new Map();
       const champSet = new Set();
        
       const matchesData = matchesSheet.getDataRange().getValues();
        
-      for (let i = matchesData.length - 1; i >= 1; i--) { // De m    s nueva a m    s vieja
+      for (let i = matchesData.length - 1; i >= 1; i--) { // De más nueva a más vieja
          if (matchesData[i][2] === summonerName) {
             const champ = matchesData[i][3];
             const result = matchesData[i][5];
@@ -8685,7 +8708,7 @@ function getPlayerData(summonerName) {
             if (!champMap.has(champ)) {
                champMap.set(champ, { played: 0, wins: 0, losses: 0, kills: 0, deaths: 0, assists: 0 });
             }
-            champSet.add(champ); // Para el recuento     nico
+            champSet.add(champ); // Para el recuento único
              
             const stats = champMap.get(champ);
             stats.played++;
@@ -8704,7 +8727,7 @@ function getPlayerData(summonerName) {
        
       summary.uniqueChamps = champSet.size;
 
-      // 3. Formatear Estad    sticas de Campeones
+      // 3. Formatear Estadísticas de Campeones
       let championStats = [];
       champMap.forEach((stats, champion) => {
          const avgK = (stats.kills / stats.played).toFixed(1);
@@ -8736,14 +8759,14 @@ function getPlayerData(summonerName) {
 
 
 /************************************************************
-  * --- DASHBOARD DE GR    FICOS ---
-  * (v8.0: Funciones actualizadas para m    s estad    sticas)
+  * --- DASHBOARD DE GRÁFICOS ---
+  * (v8.0: Funciones actualizadas para más estadísticas)
   ************************************************************/
 /* =========================================
    NUEVO DASHBOARD V12 (MODERNO)
    ========================================= */
 
-// 1. Funci    n para abrir el dashboard
+// 1. Función para abrir el dashboard
 function showDashboardV12() {
   const html = HtmlService.createTemplateFromFile('Grafico_General')
       .evaluate()
@@ -8753,7 +8776,7 @@ function showDashboardV12() {
   SpreadsheetApp.getUi().showModalDialog(html, 'SoloQ Pro Dashboard');
 }
 
-// 2. Funci    n que lee los datos REALES de la hoja MATCHES
+// 2. Función que lee los datos REALES de la hoja MATCHES
 function getDataForDashboardV12() {
   const ss = SpreadsheetApp.getActive();
   const matchesSheet = ss.getSheetByName('MATCHES');
@@ -8793,7 +8816,7 @@ function getDataForDashboardV12() {
     }
   }
 
-  // Preparar datos finales para los gr    ficos
+  // Preparar datos finales para los gráficos
   const processedData = {
     roles: [],
     playRate: [],
@@ -8831,7 +8854,7 @@ function recalculateAllStreaks() {
   const cfg = readConfigMap();
 
   // Usamos la fecha de inicio de temporada de CONFIG.
-  // Si hoy empez     la season, aseg    rate de que en CONFIG 'season_start_date' sea la fecha de hoy (ej. 2025-11-10)
+  // Si hoy empezó la season, asegúrate de que en CONFIG 'season_start_date' sea la fecha de hoy (ej. 2025-11-10)
   const seasonStart = cfg.seasonStartDateObj || new Date(0);
 
   if (!matchesSheet || !playersSheet) {
@@ -8839,14 +8862,14 @@ function recalculateAllStreaks() {
       return;
   }
 
-  // 1. Leer todas las partidas y ordenarlas por fecha (m    s antigua a m    s nueva)
+  // 1. Leer todas las partidas y ordenarlas por fecha (más antigua a más nueva)
   const mData = matchesSheet.getDataRange().getValues();
   // Headers de mData: MatchID(0), Date(1), Summoner(2), ..., Result(5)
   const sortedMatches = mData.slice(1).sort((a,b) => new Date(a[1]) - new Date(b[1]));
 
   const streakMap = {};
 
-  // 2. Calcular racha recorriendo cronol    gicamente
+  // 2. Calcular racha recorriendo cronológicamente
   sortedMatches.forEach(row => {
       const matchDate = new Date(row[1]);
       // SOLO contamos partidas desde la fecha de inicio de temporada
@@ -8858,10 +8881,10 @@ function recalculateAllStreaks() {
       if (!streakMap[summ]) streakMap[summ] = 0;
 
       if ((String(result) || '').includes('Win')) {
-          // Si ya estaba en racha positiva, suma 1. Si ven    a de derrota, empieza en 1.
+          // Si ya estaba en racha positiva, suma 1. Si venía de derrota, empieza en 1.
           streakMap[summ] = (streakMap[summ] >= 0) ? streakMap[summ] + 1 : 1;
       } else if (result === 'Loss') {
-          // Si ya estaba en racha negativa, resta 1. Si ven    a de victoria, empieza en -1.
+          // Si ya estaba en racha negativa, resta 1. Si venía de victoria, empieza en -1.
           streakMap[summ] = (streakMap[summ] <= 0) ? streakMap[summ] - 1 : -1;
       }
       // Remakes u otros resultados no afectan la racha
@@ -8877,8 +8900,8 @@ function recalculateAllStreaks() {
       playersSheet.getRange(i + 1, 6).setValue(realStreak);
   }
 
-  logToSheet("        Rachas recalculadas correctamente desde el inicio de la temporada.");
-  SpreadsheetApp.getUi().alert("Rachas recalculadas bas    ndose en las partidas de esta temporada.");
+  logToSheet("Rachas recalculadas correctamente desde el inicio de la temporada.");
+  SpreadsheetApp.getUi().alert("Rachas recalculadas basándose en las partidas de esta temporada.");
 }
 
 function getBestPlayersByRoleV12() {
@@ -8970,7 +8993,7 @@ function getBestPlayersByRoleV12() {
            topNote = note;
         }
       }
-      // C    lculo de media real para mostrar (sin el truco matem    tico)
+      // Cálculo de media real para mostrar (sin el truco matemático)
       const realAvg = (rolePlayers[role][bestPlayer].totalPoints / rolePlayers[role][bestPlayer].games).toFixed(1);
 
       bestByRole[role] = {
@@ -8991,7 +9014,7 @@ function showAnalyticsDashboard() {
   const html = HtmlService.createHtmlOutputFromFile('analytics')
       .setWidth(1200)
       .setHeight(800);
-  SpreadsheetApp.getUi().showModalDialog(html, 'Dashboard de Anal    ticas');
+  SpreadsheetApp.getUi().showModalDialog(html, 'Dashboard de Analíticas');
 }
 
 
@@ -9002,30 +9025,58 @@ function showGlobalDashboard() {
     .evaluate()
     .setWidth(1200)
     .setHeight(800);
-  SpreadsheetApp.getUi().showModalDialog(html, 'Dashboard de Estad    sticas Globales');
+  SpreadsheetApp.getUi().showModalDialog(html, 'Dashboard de Estadísticas Globales');
 }
 
 /**
- * RECOGE Y PROCESA TODAS LAS ESTAD    STICAS GLOBALES DEL CHALLENGE
- * Esta es la funci    n principal que alimenta el nuevo dashboard.
+ * RECOGE Y PROCESA TODAS LAS ESTADÍSTICAS GLOBALES DEL CHALLENGE
+ * Esta es la función principal que alimenta el nuevo dashboard.
  * Lee las hojas MATCHES y PLAYERS.
  *
- * @returns {Object} Un objeto gigante con todas las estad    sticas.
+ * @returns {Object} Un objeto gigante con todas las estadísticas.
  */
-function getGlobalChallengeStats() {
+function getGlobalChallengeStats(roundFilter) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const matchesSheet = ss.getSheetByName('MATCHES');
   const playersSheet = ss.getSheetByName('PLAYERS');
+  const tMatchesSheet = ss.getSheetByName('TOURNAMENT_MATCHES');
 
-  const lastMatchRow = matchesSheet.getLastRow();
-  const lastPlayerRow = playersSheet.getLastRow();
+  const lastMatchRow = matchesSheet ? matchesSheet.getLastRow() : 0;
+  // NOTA: PLAYERS es la hoja legacy de seguimiento de SoloQ (solo se usa aquí para el
+  // récord de rachas hot/cold). Ya no se mantiene rellena desde que la liga funciona por
+  // torneos/.rofl, así que NUNCA debe bloquear el resto del Centro de Datos: antes, si
+  // esta hoja estaba vacía, la función devolvía TODO vacío aunque MATCHES tuviera cientos
+  // de partidas (antiguas o recién subidas), dejando el Centro de Datos sin ningún dato.
+  const lastPlayerRow = playersSheet ? playersSheet.getLastRow() : 0;
 
-  if (lastMatchRow < 2 || lastPlayerRow < 2) {
+  if (lastMatchRow < 2) {
     return { globalStats: {}, streaks: {}, chartData: {}, statsByPlayer: {}, roleDistribution: {}, tagStats: [], championStats: [] };
   }
 
-  const matchesData = matchesSheet.getRange(2, 1, lastMatchRow - 1, matchesSheet.getLastColumn()).getValues();
-  const playersData = playersSheet.getRange(2, 1, lastPlayerRow - 1, playersSheet.getLastColumn()).getValues();
+  // --- FILTRO DE PARTIDAS VÁLIDAS: el mismo criterio que getTournamentStatsForWeb (usado en
+  // el resto de la web) — solo filas de MATCHES cuyo matchId esté vinculado a un partido oficial
+  // en TOURNAMENT_MATCHES (columna K/rId), o que sean importaciones directas de .rofl (prefijo ROFL_).
+  // Antes se filtraba por una columna de "season" que ya no se rellena en las partidas actuales,
+  // dejando Centro de Datos sin ninguna fila que pasara el filtro.
+  roundFilter = roundFilter || 'ALL';
+  const validMatchIds = new Set();
+  if (tMatchesSheet && tMatchesSheet.getLastRow() > 1) {
+    const tmData = tMatchesSheet.getDataRange().getValues();
+    for (let i = 1; i < tmData.length; i++) {
+      const rId = String(tmData[i][10] || '').trim();
+      const round = String(tmData[i][1] || '').trim();
+      if (rId && (roundFilter === 'ALL' || round === roundFilter)) {
+        rId.split(',').forEach(function(_id) { const _t = _id.trim(); if (_t) validMatchIds.add(_t); });
+      }
+    }
+  }
+
+  let matchesData = matchesSheet.getRange(2, 1, lastMatchRow - 1, matchesSheet.getLastColumn()).getValues();
+  matchesData = matchesData.filter(function(row) {
+    const matchId = String(row[0] || '').trim();
+    return validMatchIds.has(matchId) || matchId.startsWith('ROFL_');
+  });
+  const playersData = lastPlayerRow >= 2 ? playersSheet.getRange(2, 1, lastPlayerRow - 1, playersSheet.getLastColumn()).getValues() : [];
 
   const H = { 
     SUMMONER: 2, CHAMP: 3, LANE: 4, RESULT: 5, K: 6, D: 7, A: 8, 
@@ -9103,7 +9154,7 @@ function getGlobalChallengeStats() {
 
     // --- PROCESAR CAMPEONES (MODIFICADO PARA PUNTOS) ---
     if (!championGlobalStats[champName]) {
-      //               A     ADIDO totalPoints: 0
+      //               AÑADIDO totalPoints: 0
       championGlobalStats[champName] = { games: 0, wins: 0, k: 0, d: 0, a: 0, totalPoints: 0, players: {} };
     }
     const c = championGlobalStats[champName];
@@ -9207,14 +9258,14 @@ function getGlobalChallengeStats() {
 
 
 /**
- * SETUP DE MISIONES (VERSI     N SILENCIOSA - SIN ERRORES DE UI)
+ * SETUP DE MISIONES (VERSIÓN SILENCIOSA - SIN ERRORES DE UI)
  * Crea las hojas necesarias sin preguntar.
  */
 function SetupMisiones() {
   const ss = SpreadsheetApp.getActive();
-  console.log("       Iniciando Setup de Misiones...");
+  console.log("Iniciando Setup de Misiones...");
 
-  // 1. Crear Hoja de Definici    n de Misiones (MISSIONS)
+  // 1. Crear Hoja de Definición de Misiones (MISSIONS)
   if (!ss.getSheetByName('MISSIONS')) {
     const missionSheet = ss.insertSheet('MISSIONS');
     missionSheet.getRange('A1:H1').setValues([
@@ -9224,15 +9275,15 @@ function SetupMisiones() {
     // --- MISIONES DE EJEMPLO ---
     const exampleMissions = [
       ['FREJORD_3', 'Juega 3 campeones de Freljord', 'CHAMPION_REGION', 'Freljord', 3, 3.0, 'Media', 'Cumulative'],
-      ['LANES_3', 'Juega 3 líneas distintas', 'UNIQUE_LANES', 'ANY', 3, 3.0, 'F    cil', 'Cumulative'],
-      ['KDA_15', 'Consigue un KDA de 15+ en una partida', 'KDA_SINGLE_GAME', 'ANY', 15, 5.0, 'Dif    cil', 'Single'],
+      ['LANES_3', 'Juega 3 líneas distintas', 'UNIQUE_LANES', 'ANY', 3, 3.0, 'Fácil', 'Cumulative'],
+      ['KDA_15', 'Consigue un KDA de 15+ en una partida', 'KDA_SINGLE_GAME', 'ANY', 15, 5.0, 'Difícil', 'Single'],
       ['PERFECT_GAME', 'Gana una partida con 0 muertes', 'PERFECT_GAME', 'ANY', 0, 10.0, 'Extrema', 'Single']
     ];
     missionSheet.getRange(2, 1, exampleMissions.length, exampleMissions[0].length).setValues(exampleMissions);
     missionSheet.setColumnWidths(1, 8, 180);
-    console.log('        Hoja "MISSIONS" creada con ejemplos.');
+    console.log('Hoja "MISSIONS" creada con ejemplos.');
   } else {
-    console.log('              La hoja "MISSIONS" ya exist    a.');
+    console.log('La hoja "MISSIONS" ya existía.');
   }
 
   // 2. Crear Hoja de Estado de Progreso (MISSION_STATE)
@@ -9242,19 +9293,19 @@ function SetupMisiones() {
       ['PlayerName_MissionID', 'PlayerName', 'MissionID', 'Status (InProgress/Completed)', 'CurrentValue']
     ]).setFontWeight('bold');
     stateSheet.setColumnWidths(1, 5, 200);
-    console.log('        Hoja "MISSION_STATE" creada.');
+    console.log('Hoja "MISSION_STATE" creada.');
   } else {
-    console.log('              La hoja "MISSION_STATE" ya exist    a.');
+    console.log('La hoja "MISSION_STATE" ya existía.');
   }
 
-  // 3. Borrar la antigua hoja de Reporte (se volver     a generar sola luego)
+  // 3. Borrar la antigua hoja de Reporte (se volverá a generar sola luego)
   const oldReport = ss.getSheetByName('MISSION_PROGRESS');
   if (oldReport) {
     ss.deleteSheet(oldReport);
-    console.log('                 Antigua hoja "MISSION_PROGRESS" eliminada.');
+    console.log('Antigua hoja "MISSION_PROGRESS" eliminada.');
   }
   
-  console.log("       Setup de Misiones FINALIZADO.");
+  console.log("Setup de Misiones FINALIZADO.");
 }
 
 
@@ -9268,13 +9319,13 @@ function SincronizarProgresoMisiones() {
   const ui = SpreadsheetApp.getUi();
   
   const response = ui.alert(
-    'Confirmar Sincronizaci    n Masiva',
-    'Esto escanear     TODAS las partidas de TODOS los jugadores para reconstruir el estado de las misiones. Sobrescribir     la hoja "MISSION_STATE".   Continuar?',
+    'Confirmar Sincronización Masiva',
+    'Esto escaneará TODAS las partidas de TODOS los jugadores para reconstruir el estado de las misiones. Sobrescribirá la hoja "MISSION_STATE".   Continuar?',
     ui.ButtonSet.YES_NO
   );
   if (response !== ui.Button.YES) return;
 
-  logToSheet('Iniciando Sincronizaci    n Masiva de Misiones...');
+  logToSheet('Iniciando Sincronización Masiva de Misiones...');
   
   const cfg = readConfigMap();
   const seasonStart = cfg.seasonStartDateObj || new Date(0);
@@ -9303,7 +9354,7 @@ function SincronizarProgresoMisiones() {
     // 1. Inicializar memorias
     missions.forEach(m => {
       if (m.Tracking === 'Cumulative') {
-        // A     ADIDO: UNIQUE_CHAMPIONS se inicializa como un Set (Lista sin duplicados)
+        // AÑADIDO: UNIQUE_CHAMPIONS se inicializa como un Set (Lista sin duplicados)
         if (['CHAMPION_REGION', 'UNIQUE_LANES', 'CHAMPION_IN_UNIQUE_LANES', 'UNIQUE_CHAMPIONS'].includes(m.Tipo)) {
            playerProgress[m.MissionID] = new Set();
         } else if (m.Tipo === 'ONE_CHAMP_ALL_LANES') {
@@ -9336,12 +9387,12 @@ function SincronizarProgresoMisiones() {
         // --- TIPO A: Misiones Acumulativas ---
         if (m.Tracking === 'Cumulative') {
           
-          // A1. Misiones de Colecci    n (Sets)
+          // A1. Misiones de Colección (Sets)
           if (['CHAMPION_REGION', 'UNIQUE_LANES', 'CHAMPION_IN_UNIQUE_LANES', 'UNIQUE_CHAMPIONS'].includes(m.Tipo)) {
              let progressSet = playerProgress[m.MissionID];
              if (progressSet.size >= m.ValorRequerido) continue; 
 
-             // L     GICA NUEVA: UNIQUE_CHAMPIONS
+             // LÓGICA NUEVA: UNIQUE_CHAMPIONS
              if (m.Tipo === 'UNIQUE_CHAMPIONS') {
                 progressSet.add(matchChampion);
              }
@@ -9377,7 +9428,7 @@ function SincronizarProgresoMisiones() {
              }
           }
         } 
-        // --- TIPO B: Misiones de Partida     nica ---
+        // --- TIPO B: Misiones de Partida única ---
         else if (m.Tracking === 'Single') {
            if (singleMissionCompleted[m.MissionID] > 0) continue;
 
@@ -9438,26 +9489,26 @@ function SincronizarProgresoMisiones() {
     stateSheet.getRange(2, 1, newStates.length, 5).setValues(newStates);
   }
   
-  logToSheet('  Sincronizaci    n Masiva de Misiones COMPLETADA!');
-  ui.alert('  Sincronizaci    n Masiva de Misiones COMPLETADA!');
+  logToSheet('  Sincronización Masiva de Misiones COMPLETADA!');
+  ui.alert('  Sincronización Masiva de Misiones COMPLETADA!');
 }
 
 
 /* =========================================
-   RANKING      PICO (VISUAL) - ACTUALIZADO CON ELO, GAMES, WR
+   RANKING ÉPICO (VISUAL) - ACTUALIZADO CON ELO, GAMES, WR
    ========================================= */
 
-// Funci    n para abrir la ventana (NO CAMBIA)
+// Función para abrir la ventana (NO CAMBIA)
 function showEpicRanking() {
   const html = HtmlService.createTemplateFromFile('EpicRanking')
       .evaluate()
       .setWidth(1100)
       .setHeight(850)
-      .setTitle('          CLASIFICACI     N GENERAL          ');
+      .setTitle('CLASIFICACIÓN GENERAL');
   SpreadsheetApp.getUi().showModalDialog(html, 'SoloQ Pro Ranking');
 }
 
-/* ----------------- RANKING      PICO (BACKEND CORREGIDO) ----------------- */
+/* ----------------- RANKING ÉPICO (BACKEND CORREGIDO) ----------------- */
 function getEpicRankingData(seasonFilter) { 
   const ss = SpreadsheetApp.getActive();
   const playersSheet = ss.getSheetByName('PLAYERS');
@@ -9467,7 +9518,7 @@ function getEpicRankingData(seasonFilter) {
   
   if (!playersSheet || !matchesSheet) return [];
 
-  // --- 1. CONFIGURACI     N DEL FILTRO ---
+  // --- 1. CONFIGURACIÓN DEL FILTRO ---
   let targetSeason = seasonFilter || 'CURRENT'; 
   let currentConfigSeason = 'S3'; // Valor por defecto ultra-seguro
 
@@ -9561,9 +9612,9 @@ function getEpicRankingData(seasonFilter) {
   let ranking = Object.values(rankingMap).map(p => {
     const wr = p.t > 0 ? ((p.w / p.t) * 100).toFixed(0) : 0;
     
-    if (p.t > 0 && p.t === maxGames && p.t > 3) p.badges.push("        "); 
-    if (Number(wr) >= 60 && p.t >= 5) p.badges.push("         ");
-    if (Number(wr) <= 40 && p.t >= 5) p.badges.push("          "); 
+    if (p.t > 0 && p.t === maxGames && p.t > 3) p.badges.push("🎮"); 
+    if (Number(wr) >= 60 && p.t >= 5) p.badges.push("🔥");
+    if (Number(wr) <= 40 && p.t >= 5) p.badges.push("🥶"); 
     
     return {
       name: p.name,
@@ -9578,7 +9629,7 @@ function getEpicRankingData(seasonFilter) {
   });
 
   ranking.sort((a, b) => Number(b.points) - Number(a.points));
-  if (ranking.length > 0 && ranking[0].totalGames > 0) ranking[0].badges.unshift("          "); 
+  if (ranking.length > 0 && ranking[0].totalGames > 0) ranking[0].badges.unshift("👑"); 
   ranking.forEach((r, i) => r.rank = i + 1);
 
   return ranking;
@@ -9587,7 +9638,7 @@ function getEpicRankingData(seasonFilter) {
 
 /* ----------------- ANUNCIO DE ROLES A DISCORD ----------------- */
 function sendDiscordRolesAnnouncement(winnersData) {
-  //            TU WEBHOOK           
+  // PON TU WEBHOOK AQUÍ
   const WEBHOOK_URL = "https://discord.com/api/webhooks/1499383638654193695/a8vQ-0XJ8C47AG-epHzkpi1ox6Ugdc189RnKJRtHkU1XhxuLHBbgqAu9JlCtGgDqT1ng"; 
 
   if (!WEBHOOK_URL) return;
@@ -9597,14 +9648,18 @@ function sendDiscordRolesAnnouncement(winnersData) {
   const hEst = winnersData.HEXTECH.ESTRATEGA.playerName;
   const hTank = winnersData.HEXTECH.TANQUE.playerName;
 
-  const hexText = `       **GENERAL:** ${hGen}\n         **ESTRATEGA:** ${hEst}\n                **TANQUE:** ${hTank}`;
+  const hexText = `**GENERAL:** ${hGen}
+**ESTRATEGA:** ${hEst}
+**TANQUE:** ${hTank}`;
 
   // Formatear CHEMTECH
   const cGen = winnersData.CHEMTECH.GENERAL.playerName;
   const cEst = winnersData.CHEMTECH.ESTRATEGA.playerName;
   const cTank = winnersData.CHEMTECH.TANQUE.playerName;
 
-  const chemText = `       **GENERAL:** ${cGen}\n         **ESTRATEGA:** ${cEst}\n                **TANQUE:** ${cTank}`;
+  const chemText = `**GENERAL:** ${cGen}
+**ESTRATEGA:** ${cEst}
+**TANQUE:** ${cTank}`;
 
   const payload = {
     username: "SoloQ Referee",
@@ -9612,27 +9667,27 @@ function sendDiscordRolesAnnouncement(winnersData) {
     content: "                 **  HABEMUS IMPERATOR!** Las urnas se han cerrado.",
     embeds: [
       {
-        title: "          RESULTADOS DE LAS ELECCIONES",
+        title: "RESULTADOS DE LAS ELECCIONES",
         description: "Los nuevos oficiales han sido asignados para liderar la guerra esta semana.",
         color: 16766720, // Dorado
         fields: [
           {
-            name: "          HEXTECH (Fuerza Azul)",
+            name: "HEXTECH (Fuerza Azul)",
             value: hexText,
             inline: true
           },
           {
-            name: "         CHEMTECH (Fuerza Verde)",
+            name: "CHEMTECH (Fuerza Verde)",
             value: chemText,
             inline: true
           },
           {
-            name: "           Deberes",
-            value: "        **General:** +50% Puntos (Win/Loss)\n        **Estratega:** Bonus en Misiones Diarias\n        **Tanque:** Escudo anti-derrota (50% mitigaci    n)",
+            name: "Deberes",
+            value: "👑 **General:** +50% Puntos (Win/Loss)\n🧠 **Estratega:** Bonus en Misiones Diarias\n🛡️ **Tanque:** Escudo anti-derrota (50% mitigación)",
             inline: false
           }
         ],
-        footer: { text: "SoloQ Challenge         Sistema de Facciones" },
+        footer: { text: "SoloQ Challenge — Sistema de Facciones" },
         timestamp: new Date().toISOString()
       }
     ]
@@ -9660,12 +9715,12 @@ function sendMatchNotification(player, champ, kda, points, result, notes, priceD
   const isWin = (String(result) || '').includes('Win');
   const pts = Number(points);
   
-  // --- 1. GESTI     N DE COLORES (Escala Ampliada) ---
+  // --- 1. GESTIÓN DE COLORES (Escala Ampliada) ---
   let color = isWin ? 5763719 : 15548997; // Verde o Rojo base
   
   if (!isWin && pts >= 15) color = 16766720;      // Dorado (SVP)
   if (pts >= 40) color = 7419530;                 // Morado
-  if (pts >= 60) color = 3066993;                 // Azul Ne    n (Extremo)
+  if (pts >= 60) color = 3066993;                 // Azul Neón (Extremo)
   if (pts >= 80) color = 16777215;                // Blanco Brillante (Deidad)
   if (pts <= -40) color = 2303786;                // Negro (Desastre)
   if (pts <= -60) color = 0;                      // Negro Absoluto (Apocalipsis)
@@ -9684,15 +9739,15 @@ function sendMatchNotification(player, champ, kda, points, result, notes, priceD
 
   const thumbUrl = `https://ddragon.leagueoflegends.com/cdn/${latestVersion}/img/champion/${champClean}.png`;
 
-  // --- 2. JERARQU    A DE ALERTAS (Escala +80 a -60) ---
+  // --- 2. JERARQUÍA DE ALERTAS (Escala +80 a -60) ---
   let contentMsg = ""; 
 
-  // COMBOS      PICOS
+  // COMBOS ÉPICOS
   if (notes.includes("Penta") && notes.includes("Solo Nashor")) {
-    contentMsg = "@everyone          **  DEPREDADOR APEX!** (Penta + Nashor Solo)";
+    contentMsg = "@everyone **DEPREDADOR APEX!** (Penta + Nashor Solo)";
   }
   else if (notes.includes("Penta") || notes.includes("PENTAKILL")) {
-    contentMsg = "@everyone          **  PENTAKILL DETECTADA!**         ";
+    contentMsg = "@everyone **PENTAKILL DETECTADA!**         ";
   } 
   
   // ESCALA POSITIVA (+80)
@@ -9700,7 +9755,7 @@ function sendMatchNotification(player, champ, kda, points, result, notes, priceD
     contentMsg = "          **    DEIDAD ABSOLUTA!! (+80 PTS)**            Este jugador ha roto el tejido de la realidad!";
   }
   else if (pts >= 70) {
-    contentMsg = "        **  NIVEL C     SMICO! (+70 PTS)**        La Grieta se queda peque    a para este nivel.";
+    contentMsg = "        **  NIVEL CÓSMICO! (+70 PTS)**        La Grieta se queda pequeña para este nivel.";
   }
   else if (pts >= 60) {
     contentMsg = "           **  COLAPSO DEL BOT! (+60 PTS)**             Alguien llame a los desarrolladores!";
@@ -9712,10 +9767,10 @@ function sendMatchNotification(player, champ, kda, points, result, notes, priceD
     contentMsg = "               **  NIVEL SCRIPT! (+40 PTS)**              ";
   }
   else if (pts >= 30) {
-    contentMsg = "         **  ACTUACI     N DE SMURF! (+30 PTS)**";
+    contentMsg = "         **  ACTUACIÓN DE SMURF! (+30 PTS)**";
   }
   else if (pts >= 20) {
-    contentMsg = "          **  La Grieta est     ardiendo!** (+20 PTS)";
+    contentMsg = "          **  La Grieta está ardiendo!** (+20 PTS)";
   }
 
   // ESCALA NEGATIVA (-60)
@@ -9726,16 +9781,16 @@ function sendMatchNotification(player, champ, kda, points, result, notes, priceD
     contentMsg = "          **  CRIMINAL DE GUERRA! (-50 PTS)**          Elo terrorism detected.";
   }
   else if (pts <= -40) {
-    contentMsg = "           **  REPORTADO A LA POLIC    A! (-40 PTS)**           Cadena perpetua.";
+    contentMsg = "           **  REPORTADO A LA POLICÍA! (-40 PTS)**           Cadena perpetua.";
   }
   else if (pts <= -30) {
-    contentMsg = "         **  ALERTA DE TROLL! (-30 PTS)**   Qu     ha sido eso?";
+    contentMsg = "         **  ALERTA DE TROLL! (-30 PTS)**   Qué ha sido eso?";
   }
   else if (pts <= -20) {
     contentMsg = "           **  DESASTRE TOTAL! (-20 PTS)**";
   }
   else if (pts <= -10) {
-    contentMsg = "               **  D    A GRIS! (-10 PTS)**";
+    contentMsg = "               **  DÍA GRIS! (-10 PTS)**";
   }
 
   // EVENTOS ESPECIALES
@@ -9743,14 +9798,14 @@ function sendMatchNotification(player, champ, kda, points, result, notes, priceD
       contentMsg = "                    **  COMEBACK IS REAL!**";
   }
 
-  // --- 3. L     GICA DE MERCADO ---
+  // --- 3. LÓGICA DE MERCADO ---
   let marketText = "";
   if (priceDelta !== undefined && priceDelta !== null) {
       const deltaVal = Number(priceDelta);
-      const trendIcon = deltaVal >= 0 ? "         " : "          ";
+      const trendIcon = deltaVal >= 0 ? "📈" : "📉";
       const sign = deltaVal > 0 ? "+" : ""; 
       const highlight = Math.abs(deltaVal) > 5 ? "**" : ""; 
-      marketText = `\n${trendIcon} Acci    n: ${highlight}${sign}${deltaVal.toFixed(1)} G${highlight}`;
+      marketText = `\n${trendIcon} Acción: ${highlight}${sign}${deltaVal.toFixed(1)} G${highlight}`;
   }
 
   const payload = {
@@ -9763,9 +9818,9 @@ function sendMatchNotification(player, champ, kda, points, result, notes, priceD
       color: color,
       thumbnail: { url: thumbUrl },
       fields: [
-        { name: "              KDA", value: `\`${kda}\``, inline: true },
-        { name: "          Score", value: pts >= 25 ? `**          ${pts > 0 ? '+' : ''}${pts} Pts**${marketText}` : `**${pts > 0 ? '+' : ''}${pts}** Pts${marketText}`, inline: true },
-        { name: "           Notas del     rbitro", value: (notes.length > 1024) ? notes.substring(0, 1021) + "..." : (notes || "Sin incidencias."), inline: false }
+        { name: "KDA", value: `\`${kda}\``, inline: true },
+        { name: "Score", value: pts >= 25 ? `**          ${pts > 0 ? '+' : ''}${pts} Pts**${marketText}` : `**${pts > 0 ? '+' : ''}${pts}** Pts${marketText}`, inline: true },
+        { name: "Notas del árbitro", value: (notes.length > 1024) ? notes.substring(0, 1021) + "..." : (notes || "Sin incidencias."), inline: false }
       ],
       footer: { text: `SoloQ Pro v14         ${new Date().toLocaleTimeString('es-ES', {hour:'2-digit', minute:'2-digit'})}` }
     }]
@@ -9782,7 +9837,7 @@ function sendMatchNotification(player, champ, kda, points, result, notes, priceD
   }
 }
 
-// HELPER: Generar URL de gr    fico para Discord (Usa QuickChart.io)
+// HELPER: Generar URL de gráfico para Discord (Usa QuickChart.io)
 function getDiscordChartUrl(ranking) {
   const labels = ranking.map(p => p.name);
   const data = ranking.map(p => p.points);
@@ -9800,7 +9855,7 @@ function getDiscordChartUrl(ranking) {
       }]
     },
     options: {
-      title: { display: true, text: 'TOP 5 - PUNTUACI     N', fontColor: '#C8AA6E' },
+      title: { display: true, text: 'TOP 5 - PUNTUACIÓN', fontColor: '#C8AA6E' },
       legend: { display: false },
       scales: {
         yAxes: [{ ticks: { fontColor: '#fff' }, gridLines: { color: 'rgba(255,255,255,0.1)' } }],
@@ -9813,14 +9868,14 @@ function getDiscordChartUrl(ranking) {
   return baseUrl + encodeURIComponent(JSON.stringify(chartConfig));
 }
 
-// 2. PREPARAR DATOS PARA GR    FICO DE EVOLUCI     N
+// 2. PREPARAR DATOS PARA GRÁFICO DE EVOLUCIÓN
 function getEvolutionDataForWeb() {
   const ss = SpreadsheetApp.getActive();
   const matchesSheet = ss.getSheetByName('MATCHES');
   const data = matchesSheet.getDataRange().getValues();
   // data: [MatchID, Date, Summoner, ..., Points(12)]
   
-  // Obtener los Top 5 actuales para no saturar el gr    fico
+  // Obtener los Top 5 actuales para no saturar el gráfico
   const topPlayers = getEpicRankingData().slice(0, 5).map(p => p.name);
   
   // Estructura: { "Nombre": [{x: fecha, y: puntosAcumulados}] }
@@ -9830,7 +9885,7 @@ function getEvolutionDataForWeb() {
   const runningScore = {}; // Puntos acumulados temporales
   topPlayers.forEach(p => runningScore[p] = 0);
 
-  // Recorremos las partidas cronol    gicamente (asumiendo que MATCHES est     ordenado o lo ordenamos)
+  // Recorremos las partidas cronológicamente (asumiendo que MATCHES está ordenado o lo ordenamos)
   // Saltamos header (i=1). Ordenamos por fecha (col 1)
   const sortedMatches = data.slice(1).sort((a, b) => new Date(a[1]) - new Date(b[1]));
 
@@ -9866,7 +9921,7 @@ function getPlayerRankFromAPI(puuid, summonerName, apiKey) {
   const resSum = riotFetchJson(urlSummoner);
   
   if (!resSum || !resSum.id) {
-    logToSheet(`       Error buscando SummonerID para ${summonerName}`);
+    logToSheet(`Error buscando SummonerID para ${summonerName}`);
     return null;
   }
   
@@ -9886,7 +9941,7 @@ function getPlayerRankFromAPI(puuid, summonerName, apiKey) {
         lp: soloQ.leaguePoints,
         wins: soloQ.wins,
         losses: soloQ.losses,
-        summonerId: summonerId // Guardamos esto para futuras llamadas r    pidas
+        summonerId: summonerId // Guardamos esto para futuras llamadas rápidas
       };
     }
   }
@@ -9895,18 +9950,18 @@ function getPlayerRankFromAPI(puuid, summonerName, apiKey) {
 }
 
 /**
- * Funci    n para ejecutar manualmente y actualizar los rangos en la hoja PLAYERS
+ * Función para ejecutar manualmente y actualizar los rangos en la hoja PLAYERS
  */
 // =========================================================================
 //           ACTUALIZADOR DE ELOS (RANKED SOLO/DUO)
 // =========================================================================
 function updateAllPlayerRanks() {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("PLAYERS");
-  if (!sheet) return "No se encontr     la hoja PLAYERS";
+  if (!sheet) return "No se encontró la hoja PLAYERS";
 
   const data = sheet.getDataRange().getValues();
-  const apiKey = getRiotApiKey(); // Aseg    rate de que esta funci    n existe o pon tu API key aqu     directamente
-  const region = "euw1"; // Cambia si tus jugadores están en otra regi    n
+  const apiKey = getRiotApiKey(); // Asegúrate de que esta función existe o pon tu API key aquí directamente
+  const region = "euw1"; // Cambia si tus jugadores están en otra región
 
   let updatedCount = 0;
 
@@ -9917,7 +9972,7 @@ function updateAllPlayerRanks() {
     const isActive = data[i][4];     // Columna E (Active Sí/No)
 
     // Solo actualizamos jugadores que tengan PUUID y están activos
-    if (!puuid || isActive !== "S    ") continue;
+    if (!puuid || isActive !== "S") continue;
 
     try {
       // 1. Obtener el Summoner ID a partir del PUUID
@@ -9946,7 +10001,7 @@ function updateAllPlayerRanks() {
       let rankString = "Unranked";
       let lp = 0;
 
-      // 3. Buscar espec    ficamente la cola de Solo/Duo
+      // 3. Buscar específicamente la cola de Solo/Duo
       for (let j = 0; j < leagueData.length; j++) {
         if (leagueData[j].queueType === "RANKED_SOLO_5x5") {
           // Formatear el tier (Ej: "EMERALD" -> "Emerald")
@@ -9956,7 +10011,7 @@ function updateAllPlayerRanks() {
           let division = leagueData[j].rank;
           lp = leagueData[j].leaguePoints;
           
-          // Si es Master, Grandmaster o Challenger, no tienen divisi    n (I, II, III, IV)
+          // Si es Master, Grandmaster o Challenger, no tienen división (I, II, III, IV)
           if (["Master", "Grandmaster", "Challenger"].includes(tier)) {
             rankString = `${tier} (${lp} LP)`;
           } else {
@@ -9973,12 +10028,12 @@ function updateAllPlayerRanks() {
       
       updatedCount++;
 
-      //                 PROTECCI     N DE RATE LIMIT (Riot permite 100 peticiones cada 2 minutos)
+      //                 PROTECCIÓN DE RATE LIMIT (Riot permite 100 peticiones cada 2 minutos)
       // Como hacemos 2 peticiones por jugador, pausamos 1.5 segundos entre jugadores.
       Utilities.sleep(1500); 
 
     } catch (e) {
-      Logger.log(`Fallo cr    tico con ${summonerName}: ${e.message}`);
+      Logger.log(`Fallo crítico con ${summonerName}: ${e.message}`);
     }
   }
   
@@ -9986,15 +10041,15 @@ function updateAllPlayerRanks() {
 }
 
 
-/* ----------------- HELPER: C    LCULO DE ORO REAL (TIMELINE) BLINDADO ----------------- */
+/* ----------------- HELPER: CÁLCULO DE ORO REAL (TIMELINE) BLINDADO ----------------- */
 function fetchRealGoldDeficit(matchId, myTeamId, region, apiKey) {
   const url = `https://${region}.api.riotgames.com/lol/match/v5/matches/${matchId}/timeline`;
   
-  // Usamos tu funci    n segura que ya gestiona errores 429 y 500
+  // Usamos tu función segura que ya gestiona errores 429 y 500
   const data = riotFetchJson(url); 
 
   if (!data || data.__error || !data.info || !data.info.frames) {
-      Logger.log(`             Timeline no disponible o error para ${matchId}`);
+      Logger.log(`Timeline no disponible o error para ${matchId}`);
       return 0; 
   }
 
@@ -10009,13 +10064,13 @@ function fetchRealGoldDeficit(matchId, myTeamId, region, apiKey) {
       const pFrame = frame.participantFrames[i.toString()];
       if (pFrame) { // Check extra por si acaso
           if (i <= 5) gold100 += pFrame.totalGold;
-          else        gold200 += pFrame.totalGold;
+          else gold200 += pFrame.totalGold;
       }
     }
     
     let diff = (myTeamId === 100) ? (gold100 - gold200) : (gold200 - gold100);
     
-    // Si diff es negativo (vamos perdiendo) y es el peor d    ficit visto
+    // Si diff es negativo (vamos perdiendo) y es el peor déficit visto
     if (diff < 0 && Math.abs(diff) > maxDeficit) {
       maxDeficit = Math.abs(diff);
     }
@@ -10077,7 +10132,7 @@ function fetchRiotData(url, key) {
 // --- HELPER PARA CONVERTIR ROMANOS (IV -> 4) ---
 function romanToInt(roman) {
   const map = { I: 1, II: 2, III: 3, IV: 4 };
-  return map[roman] || roman; // Si no est     en la lista, devuelve el original
+  return map[roman] || roman; // Si no está en la lista, devuelve el original
 }
 
 /* ----------------- SYNERGY / DUO ANALYZER ----------------- */
@@ -10087,7 +10142,7 @@ function showSynergyDashboard() {
       .evaluate()
       .setWidth(1000)
       .setHeight(800)
-      .setTitle('          Analizador de Sinergias (D    os)');
+      .setTitle('Analizador de Sinergias (Dios)');
   SpreadsheetApp.getUi().showModalDialog(html, 'Reporte de Bromance');
 }
 
@@ -10126,20 +10181,20 @@ function getSynergyData() {
     });
   }
 
-  // 2. Detectar D    os (Partidas con >1 jugador trackeado)
+  // 2. Detectar Dios (Partidas con >1 jugador trackeado)
   const synergies = {}; // Key: "PlayerA + PlayerB"
 
   for (const id in matchesById) {
     const match = matchesById[id];
     if (match.players.length > 1) {
       // Es una partida con amigos (Duo, Trio, Flex...)
-      // Generar pares     nicos
+      // Generar pares únicos
       for (let i = 0; i < match.players.length; i++) {
         for (let j = i + 1; j < match.players.length; j++) {
           const p1 = match.players[i];
           const p2 = match.players[j];
 
-          // Ordenar nombres alfab    ticamente para consistencia en la key
+          // Ordenar nombres alfabéticamente para consistencia en la key
           const names = [p1.name, p2.name].sort();
           const key = names.join(" & ");
 
@@ -10175,15 +10230,15 @@ function getSynergyData() {
     const p1_avg = (s.p1_totalPoints / s.games).toFixed(1);
     const p2_avg = (s.p2_totalPoints / s.games).toFixed(1);
 
-    // Determinar etiqueta de la relaci    n
-    let tag = "         Normal";
+    // Determinar etiqueta de la relación
+    let tag = "Normal";
     let tagColor = "#7f8c8d"; // Gris
 
     if (s.games < 3) {
-       tag = "           Reci    n Conocidos";
+       tag = "Reción Conocidos";
     } else {
-      if (winRate >= 65) { tag = "          Power Couple"; tagColor = "#2ecc71"; }
-      else if (winRate <= 35) { tag = "             T    xicos Juntos"; tagColor = "#e74c3c"; }
+      if (winRate >= 65) { tag = "Power Couple"; tagColor = "#2ecc71"; }
+      else if (winRate <= 35) { tag = "Tóxicos Juntos"; tagColor = "#e74c3c"; }
       
       // Detectar mochila (diferencia de puntos grande)
       const diff = Math.abs(p1_avg - p2_avg);
@@ -10207,7 +10262,7 @@ function getSynergyData() {
     });
   }
 
-  // Ordenar por n    mero de partidas
+  // Ordenar por número de partidas
   return report.sort((a, b) => b.games - a.games);
 }
 /**
@@ -10225,7 +10280,7 @@ function updateSinglePlayerRank() {
 
   const playerName = response.getResponseText().trim();
   if (!playerName) {
-    ui.alert('No introdujiste ning    n nombre.');
+    ui.alert('No introdujiste ningún nombre.');
     return;
   }
 
@@ -10243,7 +10298,7 @@ function updateSinglePlayerRank() {
   }
 
   if (rowIndex === -1) {
-    ui.alert('Error', `No se encontr     el jugador "${playerName}" en PLAYERS.`, ui.ButtonSet.OK);
+    ui.alert('Error', `No se encontró el jugador "${playerName}" en PLAYERS.`, ui.ButtonSet.OK);
     return;
   }
 
@@ -10262,8 +10317,8 @@ function updateSinglePlayerRank() {
       playersSheet.getRange(rowIndex + 1, 10).setValue(rankData.lp);
       playersSheet.getRange(rowIndex + 1, 11).setValue(rankData.summonerId);
       
-      ui.alert('     xito', `${playerName}: ${rankData.rank} (${rankData.lp} LP)`, ui.ButtonSet.OK);
-      logToSheet(`        Rango actualizado manualmente: ${playerName}          ${rankData.rank}`);
+      ui.alert('Éxito', `${playerName}: ${rankData.rank} (${rankData.lp} LP)`, ui.ButtonSet.OK);
+      logToSheet(`Rango actualizado manualmente: ${playerName}          ${rankData.rank}`);
     } else {
       ui.alert('Info', `${playerName} no tiene clasificatoria este split.`, ui.ButtonSet.OK);
     }
@@ -10275,23 +10330,23 @@ function updateSinglePlayerRank() {
 
 
 /**
- * A     ADIR AL MEN     (Pega esto en tu funci    n onOpen)
+ * AÑADIR AL MENÚ (Pega esto en tu función onOpen)
  */
 function onOpenRankingMenu() {
   const ui = SpreadsheetApp.getUi();
   
   ui.createMenu('SoloQ Challenge')
-    .addSubMenu(ui.createMenu('          Gesti    n de Rangos')
+    .addSubMenu(ui.createMenu('Gestión de Rangos')
       .addItem('Actualizar Rangos de Todos', 'updateAllPlayerRanks')
       .addItem('Actualizar Rango Individual', 'updateSinglePlayerRank')
       .addSeparator()
-      .addItem('          Test: Ver respuesta de API', 'testRankAPIResponse'))
+      .addItem('Test: Ver respuesta de API', 'testRankAPIResponse'))
     .addToUi();
 }
 
 
 /**
- * DIAGN     STICO: Ver qu     devuelve Riot para un jugador espec    fico
+ * DIAGNÓSTICO: Ver qué devuelve Riot para un jugador específico
  */
 function testRankAPIResponse() {
   const ui = SpreadsheetApp.getUi();
@@ -10337,15 +10392,15 @@ function testRankAPIResponse() {
 
 // MEJOR ENFOQUE: Modificar processMatch o syncMatches para actualizar el rango.
 // Como Riot requiere el SummonerID (que es diferente al PUUID) para mirar las ligas,
-// vamos a añadir una funci    n espec    fica que actualice rangos.
+// vamos a añadir una función específica que actualice rangos.
 /**
- *   NUEVO! REPORTE DE MISIONES DIN    MICO (v6 - Soporta Hitos Acumulativos)
+ *   NUEVO! REPORTE DE MISIONES DINÁMICO (v6 - Soporta Hitos Acumulativos)
  * Lee de "MISSIONS" y "MISSION_STATE" para generar un reporte.
  */
 function showMissionProgressReport() {
   const ss = SpreadsheetApp.getActive();
   const ui = SpreadsheetApp.getUi();
-  ui.alert("Generando reporte de misiones din    micas...", "Esto puede tardar un momento.", ui.ButtonSet.OK);
+  ui.alert("Generando reporte de misiones dinámicas...", "Esto puede tardar un momento.", ui.ButtonSet.OK);
 
   // 1. Cargar datos
   const missions = getMissions(true); // Forzar recarga de misiones
@@ -10365,7 +10420,7 @@ function showMissionProgressReport() {
     reportSheet = ss.insertSheet("MISSION_PROGRESS");
   }
 
-  // 3. Crear Headers din    micos
+  // 3. Crear Headers dinámicos
   const headers = ['Jugador'];
   missions.forEach(m => {
     headers.push(`${m.Descripcion}\n(${m.Dificultad} / ${m.RecompensaPts}pts)`);
@@ -10373,7 +10428,7 @@ function showMissionProgressReport() {
   headers.push('Misiones Completadas');
   
   reportSheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold').setBackground("#eeeeee");
-  reportSheet.setRowHeight(1, 60); // M    s altura para headers
+  reportSheet.setRowHeight(1, 60); // Más altura para headers
   reportSheet.setColumnWidth(1, 150); // Columna de Jugador
   if (headers.length > 1) {
       reportSheet.setColumnWidths(2, headers.length - 1, 200);
@@ -10393,25 +10448,25 @@ function showMissionProgressReport() {
       
       if (state.Status === 'Completed') {
         if (m.Tracking === 'Single') {
-          row.push(`        Completado (x${state.CurrentValue || 1})`);
+          row.push(`Completado (x${state.CurrentValue || 1})`);
         } else {
           //   NUEVO! Mostrar el valor final de las misiones acumulativas
           let finalValue = '';
           if (m.Tipo === 'GAMES_AS_ROLE' || m.Tipo === 'GAMES_AS_CHAMPION' || m.Tipo === 'CUMULATIVE_STAT' || m.Tipo === 'CUMULATIVE_CHALLENGE') {
             finalValue = ` (${state.CurrentValue})`;
           }
-          row.push(`        Completado${finalValue}`);
+          row.push(`Completado${finalValue}`);
         }
         missionsCompleted++;
       } else {
         // Mostrar progreso
         if (m.Tracking === 'Cumulative') {
           let currentCount = 0;
-          // --- L     GICA ACTUALIZADA ---
+          // --- LÓGICA ACTUALIZADA ---
           if (m.Tipo === 'GAMES_AS_ROLE' || m.Tipo === 'GAMES_AS_CHAMPION' || m.Tipo === 'CUMULATIVE_STAT' || m.Tipo === 'CUMULATIVE_CHALLENGE') {
             currentCount = parseInt(state.CurrentValue) || 0;
           } 
-          // --- FIN L     GICA ACTUALIZADA ---
+          // --- FIN LÓGICA ACTUALIZADA ---
           else if (m.Tipo === 'CHAMPION_REGION' || m.Tipo === 'UNIQUE_LANES' || m.Tipo === 'CHAMPION_IN_UNIQUE_LANES' || m.Tipo === 'ONE_CHAMP_ALL_LANES') {
             if (m.Tipo === 'ONE_CHAMP_ALL_LANES') {
                 try {
@@ -10427,7 +10482,7 @@ function showMissionProgressReport() {
           }
           row.push(`${currentCount} / ${m.ValorRequerido}`);
         } else {
-          row.push('       Pendiente');
+          row.push('Pendiente');
         }
       }
     } // Fin bucle de misiones
@@ -10443,10 +10498,10 @@ function showMissionProgressReport() {
   }
   
   reportSheet.activate();
-  ui.alert("     xito", "Se ha generado el reporte 'MISSION_PROGRESS'.", ui.ButtonSet.OK);
+  ui.alert("Éxito", "Se ha generado el reporte 'MISSION_PROGRESS'.", ui.ButtonSet.OK);
 }
 /* =========================================
-            AN    LISIS DE COMPORTAMIENTO (V12.0)
+            ANÁLISIS DE COMPORTAMIENTO (V12.0)
    Cronotipo +     ndice Coinflip
    ========================================= */
 
@@ -10455,8 +10510,8 @@ function showBehaviorDashboard() {
       .evaluate()
       .setWidth(1150)
       .setHeight(850)
-      .setTitle('         Psicolog    a de la Grieta: Cronotipos & Coinflips');
-  SpreadsheetApp.getUi().showModalDialog(html, 'An    lisis de Comportamiento');
+      .setTitle('Psicología de la Grieta: Cronotipos & Coinflips');
+  SpreadsheetApp.getUi().showModalDialog(html, 'Análisis de Comportamiento');
 }
 
 function getBehaviorData() {
@@ -10483,10 +10538,10 @@ function getBehaviorData() {
       playersData[summ] = {
         pointsHistory: [],
         timeSlots: {
-          '          Ma    ana (06-12)': { games: 0, wins: 0 },
-          '              Tarde (12-20)': { games: 0, wins: 0 },
-          '          Noche (20-02)': { games: 0, wins: 0 },
-          '         Zombie (02-06)': { games: 0, wins: 0 }
+          'Mañana (06-12)': { games: 0, wins: 0 },
+          'Tarde (12-20)': { games: 0, wins: 0 },
+          'Noche (20-02)': { games: 0, wins: 0 },
+          'Zombie (02-06)': { games: 0, wins: 0 }
         }
       };
     }
@@ -10500,12 +10555,12 @@ function getBehaviorData() {
     const hour = date.getHours();
     let slot = '';
     
-    if (hour >= 6 && hour < 12) slot = '          Ma    ana (06-12)';
-    else if (hour >= 12 && hour < 20) slot = '              Tarde (12-20)';
-    else if (hour >= 20 || hour < 2) slot = '          Noche (20-02)'; // Nota: hour < 2 cubre 00:00 y 01:00
+    if (hour >= 6 && hour < 12) slot = 'Mañana (06-12)';
+    else if (hour >= 12 && hour < 20) slot = 'Tarde (12-20)';
+    else if (hour >= 20 || hour < 2) slot = 'Noche (20-02)'; // Nota: hour < 2 cubre 00:00 y 01:00
     // Fix para javascript getHours() que va de 0 a 23:
-    if (hour >= 0 && hour < 2) slot = '          Noche (20-02)'; 
-    if (hour >= 2 && hour < 6) slot = '         Zombie (02-06)';
+    if (hour >= 0 && hour < 2) slot = 'Noche (20-02)'; 
+    if (hour >= 2 && hour < 6) slot = 'Zombie (02-06)';
 
     if (playersData[summ].timeSlots[slot]) {
       playersData[summ].timeSlots[slot].games++;
@@ -10513,27 +10568,27 @@ function getBehaviorData() {
     }
   }
 
-  // 2. Calcular Estad    sticas Finales
+  // 2. Calcular Estadísticas Finales
   const coinflipRanking = [];
   const chronoRanking = [];
 
   for (const summ in playersData) {
     const d = playersData[summ];
     
-    // --- C    LCULO COINFLIP (Desviaci    n Est    ndar) ---
+    // --- CÁLCULO COINFLIP (Desviación Estándar) ---
     const n = d.pointsHistory.length;
-    if (n >= 5) { // M    nimo de partidas para ser estad    sticamente relevante
+    if (n >= 5) { // Mínimo de partidas para ser estadísticamente relevante
       const mean = d.pointsHistory.reduce((a,b) => a+b, 0) / n;
       const variance = d.pointsHistory.reduce((a,b) => a + Math.pow(b - mean, 2), 0) / n;
       const stdDev = Math.sqrt(variance);
 
-      let tag = "         Est    ndar";
+      let tag = "Estándar";
       let color = "#95a5a6";
       
-      if (stdDev < 1.8) { tag = "          La Roca"; color = "#27ae60"; } // Muy estable
-      else if (stdDev > 5.0) { tag = "         Psiqui    trico"; color = "#8e44ad"; } // Extremo
-      else if (stdDev > 3.5) { tag = "         Lud    pata"; color = "#e74c3c"; } // Coinflip
-      else if (stdDev > 2.5) { tag = "         Arriesgado"; color = "#f39c12"; }
+      if (stdDev < 1.8) { tag = "La Roca"; color = "#27ae60"; } // Muy estable
+      else if (stdDev > 5.0) { tag = "Psiquiátrico"; color = "#8e44ad"; } // Extremo
+      else if (stdDev > 3.5) { tag = "Ludópata"; color = "#e74c3c"; } // Coinflip
+      else if (stdDev > 2.5) { tag = "Arriesgado"; color = "#f39c12"; }
 
       coinflipRanking.push({
         name: summ,
@@ -10545,7 +10600,7 @@ function getBehaviorData() {
       });
     }
 
-    // --- C    LCULO CRONOTIPO (Mejor y Peor Hora) ---
+    // --- CÁLCULO CRONOTIPO (Mejor y Peor Hora) ---
     let bestSlot = { name: 'N/A', wr: -1, games: 0 };
     let worstSlot = { name: 'N/A', wr: 101, games: 0 };
     let totalGamesChrono = 0;
@@ -10553,7 +10608,7 @@ function getBehaviorData() {
     for (const slotName in d.timeSlots) {
       const s = d.timeSlots[slotName];
       totalGamesChrono += s.games;
-      if (s.games >= 3) { // M    nimo 3 partidas en ese horario para considerarlo
+      if (s.games >= 3) { // Mínimo 3 partidas en ese horario para considerarlo
         const wr = (s.wins / s.games) * 100;
         
         if (wr > bestSlot.wr) { bestSlot = { name: slotName, wr: wr, games: s.games }; }
@@ -10564,7 +10619,7 @@ function getBehaviorData() {
     if (totalGamesChrono >= 5 && bestSlot.wr !== -1) {
       chronoRanking.push({
         name: summ,
-        primeTime: bestSlot.name.split(' ')[1], // Solo el nombre (Ma    ana/Tarde...)
+        primeTime: bestSlot.name.split(' ')[1], // Solo el nombre (Mañana/Tarde...)
         primeWR: bestSlot.wr.toFixed(0),
         kryptonite: worstSlot.name.split(' ')[1],
         kryptoniteWR: worstSlot.wr.toFixed(0),
@@ -10573,7 +10628,7 @@ function getBehaviorData() {
     }
   }
 
-  // Ordenar: Coinflip por volatilidad (desc), Cronotipo alfab    tico
+  // Ordenar: Coinflip por volatilidad (desc), Cronotipo alfabético
   coinflipRanking.sort((a, b) => b.volatility - a.volatility);
   chronoRanking.sort((a, b) => a.name.localeCompare(b.name));
 
@@ -10607,7 +10662,7 @@ function getPlayerAnalytics(summonerName) {
         gpm: 0, cs: 0, dpm: 0, vspm: 0, turrets: 0,
         champs: new Set(),
         history: [], // Para calcular la racha
-        pointEvents: [] // Para el gr    fico de líneas
+        pointEvents: [] // Para el gráfico de líneas
     });
 
     const dataMap = {
@@ -10627,7 +10682,7 @@ function getPlayerAnalytics(summonerName) {
         const result = matchesData[i][5];
         let role = (matchesData[i][4] || 'UNKNOWN').toUpperCase();
         
-        // Normalizaci    n de roles
+        // Normalización de roles
         if (role === "UTILITY") role = "SUPPORT";
         if (role === "BOT") role = "BOTTOM";
         if (role === "MID") role = "MIDDLE";
@@ -10680,7 +10735,7 @@ function getPlayerAnalytics(summonerName) {
         }
     }
 
-    // --- C    LCULOS FINALES ---
+    // --- CÁLCULOS FINALES ---
     const finalPayload = {};
     const usedRoles = []; // Para pintar el rosco
     const roleColors = { 'TOP':'#10b981', 'JUNGLE':'#ef4444', 'MIDDLE':'#8b5cf6', 'BOTTOM':'#f59e0b', 'SUPPORT':'#3b82f6' };
@@ -10705,7 +10760,7 @@ function getPlayerAnalytics(summonerName) {
             if (lastRes === 'Loss') streak = -streak;
         }
 
-        // Gr    fico de Puntos
+        // Gráfico de Puntos
         let runPts = 0;
         const chartPoints = [];
         if (s.pointEvents.length > 0) {
@@ -10772,7 +10827,7 @@ function getPlayerAnalytics(summonerName) {
 }
 
 /* =========================================
-             M     DULO DE BOLSA (FALTABA ESTO)
+             MÓDULO DE BOLSA (FALTABA ESTO)
    ========================================= */
 
 function SetupMarket() {
@@ -10787,7 +10842,7 @@ function SetupMarket() {
     const pSheet = ss.getSheetByName('PLAYERS');
     if(pSheet) {
       const players = pSheet.getRange(2, 1, pSheet.getLastRow()-1, 1).getValues().flat().filter(String);
-      const initData = players.map(p => [p, 100, 1000, '            ', 0]);
+      const initData = players.map(p => [p, 100, 1000, '➖', 0]);
       if(initData.length > 0) sheet.getRange(2, 1, initData.length, 5).setValues(initData);
     }
   }
@@ -10804,12 +10859,12 @@ function SetupMarket() {
     sheet.getRange('A1:F1').setValues([['Date', 'Type', 'Investor', 'Target', 'Amount', 'Price_At_Moment']]).setFontWeight('bold');
   }
 
-  ui.alert('        Setup de Bolsa completado. Se han creado las hojas necesarias.');
+  ui.alert('Setup de Bolsa completado. Se han creado las hojas necesarias.');
 }
 
 
 /* =========================================
-             EJECUCI     N DE COMERCIO CON IMPACTO DE MERCADO
+             EJECUCIÓN DE COMERCIO CON IMPACTO DE MERCADO
    ========================================= */
 
 function executeTrade(action, investor, target, amount) {
@@ -10819,41 +10874,41 @@ function executeTrade(action, investor, target, amount) {
   try {
       lock.waitLock(30000); 
   } catch (e) {
-      return { success: false, msg: "El mercado est     muy ocupado. Intenta en 1 minuto." };
+      return { success: false, msg: "El mercado está muy ocupado. Intenta en 1 minuto." };
   }
   try {
-    // ---               CONFIGURACI     N DE L    MITES ---
-    const MAX_TOTAL_SUPPLY = 35;   // L    mite Global
-    const MAX_PER_PERSON = 15;     // L    mite Personal
+    // ---               CONFIGURACIÓN DE LÍMITES ---
+    const MAX_TOTAL_SUPPLY = 35;   // Límite Global
+    const MAX_PER_PERSON = 15;     // Límite Personal
     
-    // ---          LIMPIEZA DE NOMBRES (CR    TICO) ---
+    // ---          LIMPIEZA DE NOMBRES (CRÍTICO) ---
     // Esto evita el error de "Jugador no encontrado" por culpa de espacios
     const cleanInvestor = String(investor).trim().toLowerCase();
     const cleanTarget = String(target).trim().toLowerCase();
 
-    // 1. Validaciones b    sicas (Partida en Vivo)
-    // Usamos el nombre original 'target' para buscar PUUID porque esa funci    n ya limpia dentro
+    // 1. Validaciones básicas (Partida en Vivo)
+    // Usamos el nombre original 'target' para buscar PUUID porque esa función ya limpia dentro
     const targetPuuid = getPuuidFromSheet(target); 
     if (targetPuuid) {
         const liveCheck = getLiveStatus(targetPuuid); 
         if (liveCheck.isLive) {
-            return { success: false, msg: `         MERCADO CERRADO: ${target} est     en partida.` };
+            return { success: false, msg: `MERCADO CERRADO: ${target} está en partida.` };
         }
     }
-    if (cleanInvestor === cleanTarget) return { success: false, msg: "         No puedes comerciar contigo mismo." };
+    if (cleanInvestor === cleanTarget) return { success: false, msg: "No puedes comerciar contigo mismo." };
 
     const ss = SpreadsheetApp.getActive();
     const marketSheet = ss.getSheetByName('MARKET_STATUS');
     const portSheet = ss.getSheetByName('PORTFOLIO');
     const txSheet = ss.getSheetByName('TRANSACTIONS');
 
-    // Configuración Econ    mica
+    // Configuración Económica
     const IMPACT_FACTOR_BASE = 0.006; 
     const MAX_MOVE_PER_TRADE = 0.1;  
     const MIN_PRICE = 15;             
     let TRADE_FEE = 0.05;             
 
-    // Buscar filas de mercado (USANDO COMPARACI     N LIMPIA)
+    // Buscar filas de mercado (USANDO COMPARACIÓN LIMPIA)
     const marketData = marketSheet.getDataRange().getValues();
     let investorRow = -1, targetRow = -1;
     
@@ -10871,17 +10926,17 @@ function executeTrade(action, investor, target, amount) {
     // LEEMOS EL ESTADO ACTUAL
     const currentTrend = String(marketSheet.getRange(targetRow, 4).getValue()); 
 
-    // C    lculo de Comisiones (Fees)
+    // Cálculo de Comisiones (Fees)
     if (currentPrice < 25) TRADE_FEE = 0.30;
     else if (currentPrice < 50) TRADE_FEE = 0.20;
 
     // Suelo de precio
-    if (currentPrice < MIN_PRICE && currentTrend !== '          ') {
+    if (currentPrice < MIN_PRICE && currentTrend !== '💀') {
         currentPrice = MIN_PRICE;
         marketSheet.getRange(targetRow, 2).setValue(MIN_PRICE);
     }
 
-    // ---           AN    LISIS DE PORTAFOLIO (CORREGIDO CON TRIM) ---
+    // ---           ANÁLISIS DE PORTAFOLIO (CORREGIDO CON TRIM) ---
     const pData = portSheet.getDataRange().getValues();
     let portRow = -1;
     let mySharesOwned = 0;
@@ -10892,12 +10947,12 @@ function executeTrade(action, investor, target, amount) {
         const pTarget = String(pData[i][1]).trim().toLowerCase();
         const pInvestor = String(pData[i][0]).trim().toLowerCase();
 
-        // 1. Calcular Circulaci    n Total (Sumar todas las acciones de este Target)
+        // 1. Calcular Circulación Total (Sumar todas las acciones de este Target)
         if (pTarget === cleanTarget) {
             totalSharesInCirculation += Number(pData[i][2]);
         }
 
-        // 2. Buscar TU fila espec    fica (Inversor + Target)
+        // 2. Buscar TU fila específica (Inversor + Target)
         if(pInvestor === cleanInvestor && pTarget === cleanTarget) {
             portRow = i + 1; 
             mySharesOwned = Number(pData[i][2]);
@@ -10915,20 +10970,20 @@ function executeTrade(action, investor, target, amount) {
     if (action === 'BUY') {
       
       // 1. BLOQUEO POR BANCARROTA (NUEVO)
-      if (currentTrend === '          ') {
-          return { success: false, msg: `         MERCADO CERRADO: ${target} est     en bancarrota (<30G). Solo se permiten ventas.` };
+      if (currentTrend === '💀') {
+          return { success: false, msg: `MERCADO CERRADO: ${target} está en bancarrota (<30G). Solo se permiten ventas.` };
       }
 
       // 2. CHEQUEO DE STOCK GLOBAL
       const remainingSupply = MAX_TOTAL_SUPPLY - totalSharesInCirculation;
       if (amount > remainingSupply) {
-          if (remainingSupply <= 0) return { success: false, msg: `         SOLD OUT! No quedan acciones de ${target}.` };
-          return { success: false, msg: `         Stock insuficiente. Solo quedan ${remainingSupply} disponibles.` };
+          if (remainingSupply <= 0) return { success: false, msg: `SOLD OUT! No quedan acciones de ${target}.` };
+          return { success: false, msg: `Stock insuficiente. Solo quedan ${remainingSupply} disponibles.` };
       }
 
-      // 3. CHEQUEO DE L    MITE PERSONAL
+      // 3. CHEQUEO DE LÍMITE PERSONAL
       if ((mySharesOwned + amount) > MAX_PER_PERSON) {
-           return { success: false, msg: `         L    mite personal. M    ximo ${MAX_PER_PERSON} acciones por jugador.` };
+           return { success: false, msg: `Límite personal. Máximo ${MAX_PER_PERSON} acciones por jugador.` };
       }
 
       const baseCost = currentPrice * amount;
@@ -10958,9 +11013,9 @@ function executeTrade(action, investor, target, amount) {
       
       let percentChange = ((newPrice - currentPrice) / currentPrice) * 100;
 
-      // --- CAMBIO AQU    : Condici    n por cantidad (>= 10 acciones) ---
+      // --- CAMBIO AQUÍ: Condición por cantidad (>= 10 acciones) ---
       if (amount >= 10) {
-        registerNews("WHALE", `            Ballena! Compra fuerte mueve a ${target} (+${percentChange.toFixed(1)}%)`);
+        registerNews("WHALE", `Ballena! Compra fuerte mueve a ${target} (+${percentChange.toFixed(1)}%)`);
       }
       // -------------------------------------------------------------
 
@@ -10994,15 +11049,15 @@ function executeTrade(action, investor, target, amount) {
       // Impacto Bajada
       let newPrice = currentPrice * (1 - actualImpact);
       
-      // Respetar m    nimos (si est     en bancarrota puede bajar hasta 1, si no, m    nimo 10)
-      if (currentTrend !== '          ' && newPrice < MIN_PRICE) newPrice = MIN_PRICE;
-      if (currentTrend === '          ' && newPrice < 1) newPrice = 1;
+      // Respetar mínimos (si está en bancarrota puede bajar hasta 1, si no, mínimo 10)
+      if (currentTrend !== '💀' && newPrice < MIN_PRICE) newPrice = MIN_PRICE;
+      if (currentTrend === '💀' && newPrice < 1) newPrice = 1;
       
       marketSheet.getRange(targetRow, 2).setValue(newPrice);
 
       let percentDrop = ((currentPrice - newPrice) / currentPrice) * 100;
       if (percentDrop > 2.9) {
-        registerNews("DUMP", `           Venta fuerte de ${target} (-${percentDrop.toFixed(1)}%)`);
+        registerNews("DUMP", `Venta fuerte de ${target} (-${percentDrop.toFixed(1)}%)`);
       }
 
       if(txSheet) txSheet.appendRow([new Date(), 'SELL', investor, target, amount, totalGain]);
@@ -11011,13 +11066,13 @@ function executeTrade(action, investor, target, amount) {
     }
 
   } catch(e) {
-    return { success: false, msg: "Error cr    tico: " + e.message };
+    return { success: false, msg: "Error crítico: " + e.message };
   } finally {
     lock.releaseLock();
   }
 }
 
-/* --- NUEVA FUNCI     N PARA HISTORIAL --- */
+/* --- NUEVA FUNCIÓN PARA HISTORIAL --- */
 function getUserHistory(username) {
   const ss = SpreadsheetApp.getActive();
   const sheet = ss.getSheetByName('TRANSACTIONS');
@@ -11035,17 +11090,17 @@ function getUserHistory(username) {
     total: (r[4] * r[5]).toFixed(0)
   }));
   
-  // Devolver las m    s recientes primero
+  // Devolver las más recientes primero
   return history.reverse();
 }
 
 // ==========================================
-// 1. LEER DATOS DEL MERCADO (VERSI     N PRO v3.0)
+// 1. LEER DATOS DEL MERCADO (VERSIÓN PRO v3.0)
 // ==========================================
 function getMarketData() {
   const ss = SpreadsheetApp.getActive();
   
-  // Referencias a las hojas (Aseg    rate de que los nombres coincidan exactamente)
+  // Referencias a las hojas (Asegúrate de que los nombres coincidan exactamente)
   const marketSheet = ss.getSheetByName('MARKET_STATUS');
   const newsSheet = ss.getSheetByName('MARKET_NEWS');
   const portSheet = ss.getSheetByName('PORTFOLIO'); 
@@ -11053,13 +11108,13 @@ function getMarketData() {
   const playersSheet = ss.getSheetByName('PLAYERS');
   const transSheet = ss.getSheetByName('TRANSACTIONS'); //            Necesaria para dividendos
   
-  // Si no existe la hoja principal, devolvemos estructura vac    a para evitar crash
+  // Si no existe la hoja principal, devolvemos estructura vacía para evitar crash
   if (!marketSheet) return { stocks: [], wallets: {}, news: [], forbes: [], shame: [], topStocks: [], flopStocks: [] };
 
   const MAX_SUPPLY = 30; 
 
-  // --- HELPER: CONVERTIR A N    MERO SEGURO ---
-  // Convierte cualquier basura (#NUM!, texto, vacio) en un n    mero o 0.
+  // --- HELPER: CONVERTIR A NÚMERO SEGURO ---
+  // Convierte cualquier basura (#NUM!, texto, vacio) en un número o 0.
   const safeNum = (val, def = 0) => {
       if (val === "#NUM!" || val === "#DIV/0!" || val === "#VALUE!") return def;
       const n = Number(val);
@@ -11067,7 +11122,7 @@ function getMarketData() {
   };
 
   // ----------------------------------------------------
-  // 1. CALCULAR ACCIONES EN CIRCULACI     N (Supply)
+  // 1. CALCULAR ACCIONES EN CIRCULACIÓN (Supply)
   // ----------------------------------------------------
   const circulationMap = {};
   if (portSheet && portSheet.getLastRow() > 1) {
@@ -11112,7 +11167,7 @@ function getMarketData() {
             const name = String(r[0]).trim();
             const price = safeNum(r[1], 10);        // Col B: Precio
             const walletBalance = safeNum(r[2], 1000); // Col C: Saldo
-            const trend = r[3] || '            ';             // Col D: Emoji
+            const trend = r[3] || '➖';             // Col D: Emoji
             const change = safeNum(r[4], 0);        // Col E: Cambio última Partida
 
             // Inicializamos la cartera del usuario
@@ -11122,11 +11177,11 @@ function getMarketData() {
                 stockValue: 0, 
                 activeSponsors: [],
                 totalDividends: 0, //            Acumulado de dividendos
-                dailyPL: 0         //            Ganancia/P    rdida diaria te    rica
+                dailyPL: 0         //            Ganancia/Pérdida diaria teórica
             };
 
-            // FILTRO: Si NO es Broker, es una acci    n comprable
-            if (trend !== '         ') {
+            // FILTRO: Si NO es Broker, es una acción comprable
+            if (trend !== '🤖') {
                 
                 // Blindaje del Historial JSON (Col F)
                 let history = [];
@@ -11138,7 +11193,7 @@ function getMarketData() {
                     history = [price, price, price, price]; 
                 }
 
-                // C    lculo de Stock Disponible
+                // Cálculo de Stock Disponible
                 const used = circulationMap[name] || 0;
                 let available = MAX_SUPPLY - used;
                 if (available < 0) available = 0;
@@ -11192,9 +11247,9 @@ function getMarketData() {
            if(s) {
                currentVal = amount * s.price;
                
-               //            C    LCULO DE TENDENCIA (Daily P/L)
+               //            CÁLCULO DE TENDENCIA (Daily P/L)
                // (Cantidad * Cambio de precio hoy)
-               // Ejemplo: Tienes 10 acciones, subi     5g -> Ganaste 50g hoy.
+               // Ejemplo: Tienes 10 acciones, subió 5g -> Ganaste 50g hoy.
                wallets[investor].dailyPL += (amount * s.lastChange); 
 
            } else if (target === 'Broker') { 
@@ -11208,7 +11263,7 @@ function getMarketData() {
   }
 
   // ----------------------------------------------------
-  // 5. CARGAR DIVIDENDOS HIST     RICOS           
+  // 5. CARGAR DIVIDENDOS HISTÓRICOS
   // ----------------------------------------------------
   if (transSheet && transSheet.getLastRow() > 1) {
       // Asumimos: Col B=Usuario, Col C=Tipo, Col D=Monto
@@ -11219,7 +11274,7 @@ function getMarketData() {
           const type = String(row[2]).toUpperCase(); 
           const amount = safeNum(row[3], 0);
 
-          // Si es un dividendo o pago del sistema, lo sumamos al hist    rico
+          // Si es un dividendo o pago del sistema, lo sumamos al histórico
           if (wallets[user] && (type === 'DIVIDEND' || type === 'PAYOUT' || type.includes('PASSIVE'))) {
               wallets[user].totalDividends += amount;
           }
@@ -11292,7 +11347,7 @@ function getMarketData() {
   let sortedStocks = [...stocks].sort((a, b) => b.price - a.price);
   const topStocks = sortedStocks.slice(0, 5);
   
-  // Flop: Los m    s baratos (filtrando los que valen 0/quebrados)
+  // Flop: Los más baratos (filtrando los que valen 0/quebrados)
   let cheapStocks = sortedStocks.filter(s => s.price > 1).sort((a,b) => a.price - b.price);
   const flopStocks = cheapStocks.slice(0, 5);
 
@@ -11309,7 +11364,7 @@ function getMarketData() {
 
 /* =========================================
              ALGORITMO DE PRECIOS V2.1 (STABLE MARKET)
-   Ajustado para reducir volatilidad y evitar econom    a rota.
+   Ajustado para reducir volatilidad y evitar economía rota.
    ========================================= */
 function updateStockPrice(summonerName, pointsEarned) {
   const ss = SpreadsheetApp.getActive();
@@ -11338,40 +11393,40 @@ function updateStockPrice(summonerName, pointsEarned) {
     const pName = data[rowIndex-1][0]; 
 
     //          BLOQUEO DE SEGURIDAD: Si es un Broker (         ), no tocamos nada.
-    if (currentTrend === '         ') return 0;
+    if (currentTrend === '🤖') return 0;
 
     // ============================================================
-    //          C    LCULO FINANCIERO (AJUSTADO: BAJA VOLATILIDAD)
+    //          CÁLCULO FINANCIERO (AJUSTADO: BAJA VOLATILIDAD)
     // ============================================================
     
     // A. Expectativa del Mercado (Yield)
     // Subimos la exigencia un poco (del 4% al 5%). 
-    // Cuanto m    s cara es la acci    n, m    s cuesta mantenerla.
+    // Cuanto más cara es la acción, más cuesta mantenerla.
     const marketExpectation = currentPrice * 0.04; 
     
     // B. Diferencial de Rendimiento
     const performanceDiff = pointsEarned - marketExpectation;
 
-    // C. C    lculo Base de Cambio (EL CAMBIO PRINCIPAL EST     AQU    )
+    // C. Cálculo Base de Cambio (EL CAMBIO PRINCIPAL ESTÁ AQUÍ)
     // AHORA: performanceDiff * 0.8 (Movimiento lento y estable)
     let priceChange = performanceDiff * 0.8; 
 
     // --- AJUSTE 1: PENNY STOCKS (Acciones baratas) ---
-    // Antes se multiplicaba x1.5. Lo bajamos a x1.2 para que no sea tan f    cil explotarlas.
+    // Antes se multiplicaba x1.5. Lo bajamos a x1.2 para que no sea tan fácil explotarlas.
     if (currentPrice < 50) {
         priceChange = priceChange * 1.2; 
     }
 
     // --- AJUSTE 2: MOMENTUM (INERCIA) ---
-    // Mantenemos el hype/p    nico pero reducido (x1.1 en vez de x1.2)
-    if (priceChange > 0 && (currentTrend === '         ' || currentTrend === '         ')) {
+    // Mantenemos el hype/pánico pero reducido (x1.1 en vez de x1.2)
+    if (priceChange > 0 && (currentTrend === '🚀' || currentTrend === '📈')) {
         priceChange = priceChange * 1.1; 
-    } else if (priceChange < 0 && (currentTrend === '          ' || currentTrend === '         ')) {
+    } else if (priceChange < 0 && (currentTrend === '💥' || currentTrend === '📉')) {
         priceChange = priceChange * 1.1; 
     }
 
     // --- AJUSTE 3: CIRCUIT BREAKERS (TOPES DE SEGURIDAD) ---
-    // AHORA: 15% (M    ximo movimiento permitido por partida)
+    // AHORA: 15% (Máximo movimiento permitido por partida)
     const maxSwing = currentPrice * 0.15; 
     if (priceChange > maxSwing) priceChange = maxSwing;
     if (priceChange < -maxSwing) priceChange = -maxSwing;
@@ -11379,21 +11434,21 @@ function updateStockPrice(summonerName, pointsEarned) {
     // D. Precio Final
     let newPrice = currentPrice + priceChange;
     
-    // Suelo t    cnico de 1 Gold (Nunca puede valer 0 o negativo)
+    // Suelo técnico de 1 Gold (Nunca puede valer 0 o negativo)
     if (newPrice < 1) newPrice = 1; 
 
 
     // ============================================================
-    //            L     GICA DE ESTADOS (BANCARROTA / CONGELACI     N)
+    //            LÓGICA DE ESTADOS (BANCARROTA / CONGELACIÓN)
     // ============================================================
-    let trend = '            ';
-    const IS_FROZEN = (currentTrend === '          '); 
+    let trend = '➖';
+    const IS_FROZEN = (currentTrend === '💀'); 
 
     // CASO A: NUEVA BANCARROTA (Cae a 15 o menos y NO estaba congelado)
     if (!IS_FROZEN && newPrice <= 20) {
-        trend = '          '; 
+        trend = '💀'; 
         
-        // EXPROPIACI     N (Wipe de inversores)
+        // EXPROPIACIÓN (Wipe de inversores)
         if (portSheet) {
             const pData = portSheet.getDataRange().getValues();
             for (let i = pData.length - 1; i >= 1; i--) { // Loop inverso para borrar
@@ -11406,29 +11461,29 @@ function updateStockPrice(summonerName, pointsEarned) {
                 }
             }
         }
-        registerNews('CRASH', `             QUIEBRA! ${pName} cae a ${newPrice.toFixed(1)}G. Acciones eliminadas. Mercado CERRADO hasta recuperar 30G.`);
+        registerNews('CRASH', `QUIEBRA! ${pName} cae a ${newPrice.toFixed(1)}G. Acciones eliminadas. Mercado CERRADO hasta recuperar 30G.`);
     }
     
-    // CASO B: INTENTO DE RECUPERACI     N (Est     congelado)
+    // CASO B: INTENTO DE RECUPERACIÓN (Está congelado)
     else if (IS_FROZEN) {
         if (newPrice > 40) {
-            trend = '        '; // Renacer
-            registerNews('HYPE', `             RESURRECCI     N! ${pName} supera los 30G. Se reabre la compra.`);
+            trend = '🐣'; // Renacer
+            registerNews('HYPE', `RESURRECCIÓN! ${pName} supera los 30G. Se reabre la compra.`);
         } else {
-            trend = '          '; // Sigue congelado
+            trend = '💀'; // Sigue congelado
             if (pointsEarned > 10) registerNews('INFO', `               ${pName} lucha por salir de la quiebra (${newPrice.toFixed(1)}G / 30G).`);
         }
     }
     
-    // CASO C: MERCADO NORMAL (Asignaci    n de Iconos seg    n % de cambio)
+    // CASO C: MERCADO NORMAL (Asignación de Iconos según % de cambio)
     else {
         const percentChange = (priceChange / currentPrice) * 100;
 
-        if (percentChange >= 25) trend = '         ';        // Subida fuerte (ajustado al nuevo l    mite)
-        else if (percentChange >= 10) trend = '         ';    // Subida normal
-        else if (percentChange <= -25) trend = '          ';  // Ca    da fuerte
-        else if (percentChange <= -10) trend = '         ';   // Ca    da normal
-        else trend = '            ';                            // Estabilidad
+        if (percentChange >= 25) trend = '🚀';        // Subida fuerte (ajustado al nuevo límite)
+        else if (percentChange >= 10) trend = '📈';    // Subida normal
+        else if (percentChange <= -25) trend = '💥';  // Caída fuerte
+        else if (percentChange <= -10) trend = '📉';   // Caída normal
+        else trend = '➖';                            // Estabilidad
 
         // Noticias de alto impacto
         if (percentChange >= 14) registerNews('HYPE', `  ${pName} vuela alto! +${priceChange.toFixed(1)}G (${percentChange.toFixed(0)}%)`);
@@ -11440,13 +11495,13 @@ function updateStockPrice(summonerName, pointsEarned) {
     //           GUARDADO DE DATOS
     // ============================================================
     
-    // Historial JSON (Para gr    ficas)
+    // Historial JSON (Para gráficas)
     let history = [];
     let historyJSON = marketSheet.getRange(rowIndex, 6).getValue();
     try { history = JSON.parse(historyJSON); } catch(e) { history = []; }
     
     history.push(Number(newPrice.toFixed(1)));
-    if (history.length > 30) history.shift(); // Guardamos     ltimos 30 puntos
+    if (history.length > 30) history.shift(); // Guardamos últimos 30 puntos
 
     // Escribir en hoja
     marketSheet.getRange(rowIndex, 2).setValue(Number(newPrice.toFixed(2))); // Precio
@@ -11456,7 +11511,7 @@ function updateStockPrice(summonerName, pointsEarned) {
 
     return priceChange;
   } else {
-      logToSheet(`ERROR: No se encontr     a ${summonerName} en el mercado.`);
+      logToSheet(`ERROR: No se encontró a ${summonerName} en el mercado.`);
       return 0;
   }
 }
@@ -11479,13 +11534,13 @@ function generateAsciiTable(rankingData) {
   return table;
 }
 
-// Helper para obtener precio r    pido (VERSI     N CORREGIDA)
+// Helper para obtener precio rápido (VERSIÓN CORREGIDA)
 function getStockPriceSimple(summonerName) {
   const ss = SpreadsheetApp.getActive();
   const sheet = ss.getSheetByName('MARKET_STATUS');
   if (!sheet) return 100;
   
-  // Normalizamos para evitar errores de may    sculas o espacios
+  // Normalizamos para evitar errores de mayúsculas o espacios
   const searchName = String(summonerName).trim().toLowerCase();
 
   // Leemos los datos
@@ -11504,7 +11559,7 @@ function getStockPriceSimple(summonerName) {
 }
 
 /* ==========================================================
-             SISTEMA DE DIVIDENDOS V3.0 (YIELD DIN    MICO + JUNTA DIRECTIVA)
+             SISTEMA DE DIVIDENDOS V3.0 (YIELD DINÁMICO + JUNTA DIRECTIVA)
    ========================================================== */
 function distributeDividends(player, pointsScored, label) {
   const ss = SpreadsheetApp.getActive();
@@ -11518,7 +11573,7 @@ function distributeDividends(player, pointsScored, label) {
   const investorMap = {}; 
   let playerRowIdx = -1;  
 
-  // Mapear filas para escritura r    pida
+  // Mapear filas para escritura rápida
   for(let i=1; i<marketData.length; i++) {
     investorMap[marketData[i][0]] = i + 1; 
     if (marketData[i][0] === player) playerRowIdx = i + 1;
@@ -11526,14 +11581,14 @@ function distributeDividends(player, pointsScored, label) {
 
   if (playerRowIdx === -1) return;
 
-  // --- 1. C    LCULO DEL YIELD (RENTABILIDAD) ---
-  // F    rmula: 15% de los Puntos de la partida convertidos a Oro.
-  // Ej: 60 Pts -> 9.0 G por acci    n.
+  // --- 1. CÁLCULO DEL YIELD (RENTABILIDAD) ---
+  // Fórmula: 15% de los Puntos de la partida convertidos a Oro.
+  // Ej: 60 Pts -> 9.0 G por acción.
   let dividendPerShare = pointsScored * 0.25;
   
-  // L    mites de seguridad econ    mica
-  if (dividendPerShare > 15) dividendPerShare = 15; // Cap máximo por acci    n
-  if (dividendPerShare < 1) dividendPerShare = 1;   // M    nimo 1G
+  // Límites de seguridad económica
+  if (dividendPerShare > 15) dividendPerShare = 15; // Cap máximo por acción
+  if (dividendPerShare < 1) dividendPerShare = 1;   // Mínimo 1G
 
   const portData = portSheet.getDataRange().getValues();
   let totalPayout = 0; 
@@ -11546,8 +11601,8 @@ function distributeDividends(player, pointsScored, label) {
 
     if (target === player && shares > 0) {
       
-      //            BONUS JUNTA DIRECTIVA (INNOVACI     N)
-      // Si tienes 10+ acciones, eres "Socio Mayoritario" y cobras un 10% m    s.
+      //            BONUS JUNTA DIRECTIVA (INNOVACIÓN)
+      // Si tienes 10+ acciones, eres "Socio Mayoritario" y cobras un 10% más.
       let bonusMult = 1.0;
       let isWhale = false;
       
@@ -11556,7 +11611,7 @@ function distributeDividends(player, pointsScored, label) {
           isWhale = true;
       }
 
-      // C    lculo final para este inversor
+      // Cálculo final para este inversor
       const payout = Math.floor(shares * dividendPerShare * bonusMult);
       const rowIdx = investorMap[investor];
       
@@ -11577,8 +11632,8 @@ function distributeDividends(player, pointsScored, label) {
   }
 
   // --- 3. EFECTO EX-DIVIDEND (AJUSTE DE MERCADO) ---
-  // Si se ha repartido dinero real, la acci    n corrige su precio.
-  // Baja la mitad de lo pagado por acci    n (Soft Correction).
+  // Si se ha repartido dinero real, la acción corrige su precio.
+  // Baja la mitad de lo pagado por acción (Soft Correction).
   if (totalPayout > 0) {
     const currentPrice = Number(marketSheet.getRange(playerRowIdx, 2).getValue());
     let drop = dividendPerShare * 1.0;
@@ -11586,9 +11641,9 @@ function distributeDividends(player, pointsScored, label) {
     
     marketSheet.getRange(playerRowIdx, 2).setValue(newPrice);
     
-    // Noticia p    blica
+    // Noticia pública
     if (typeof registerNews === 'function') {
-        registerNews('DIVIDEND', `          ${player} reparte ${dividendPerShare.toFixed(2)} G/acci    n. Motivo: ${label}.`);
+        registerNews('DIVIDEND', `          ${player} reparte ${dividendPerShare.toFixed(2)} G/acción. Motivo: ${label}.`);
     }
   }
 }
@@ -11610,32 +11665,32 @@ function registerNews(type, message) {
 function SetupShop() {
   const ss = SpreadsheetApp.getActive();
   
-  // Hoja de Inventario (Qui    n tiene qu    )
+  // Hoja de Inventario (Quién tiene qué)
   if (!ss.getSheetByName('INVENTORY')) {
     const sheet = ss.insertSheet('INVENTORY');
     sheet.getRange('A1:D1').setValues([['Player', 'ItemID', 'Status', 'DateBought']]).setFontWeight('bold');
   }
   
-  // Hoja de Cat    logo (Qu     se vende) - Lo creamos y rellenamos autom    ticamente
+  // Hoja de Catálogo (Qué se vende) - Lo creamos y rellenamos automáticamente
   let shopSheet = ss.getSheetByName('SHOP_ITEMS');
   if (!shopSheet) {
     shopSheet = ss.insertSheet('SHOP_ITEMS');
     shopSheet.getRange('A1:E1').setValues([['ItemID', 'Name', 'Description', 'Price', 'Icon']]).setFontWeight('bold');
     
     const items = [
-      ['POTION_ELO', 'Poci    n de Elo', 'Multiplica x1.25 los puntos de tu pr    xima victoria.', 1200, '        '],
-      ['ANGEL_GUARD', '    ngel de la Guarda', 'Te protege de puntos negativos (convierte -X en 0).', 2000, '               '],
-      ['SOBORNO', 'El Soborno', 'A    ade +2 puntos base a tu pr    xima partida.', 600, '         '],
-      ['FIRST_DRAGON', '    ltimo Drag    n', 'Apuesta al Primer Drag    n: +4 si es tuyo, -4 si es del rival.', 900, '         '],
-      ['PACT_STREAK', 'Pacto de Win Streak', 'Apuesta de Racha: 2 Wins seguidas = +6 pts. Perder = -3 pts.', 650, '         '],
-      ['BET_FIRST_BLOOD', 'Apuesta de Sangre', 'Si T     haces la Primera Sangre: +3 pts. Si no: -1 pt.', 550, '        ']
+      ['POTION_ELO', 'Poción de Elo', 'Multiplica x1.25 los puntos de tu próxima victoria.', 1200, '🧪'],
+      ['ANGEL_GUARD', 'Ángel de la Guarda', 'Te protege de puntos negativos (convierte -X en 0).', 2000, '👼'],
+      ['SOBORNO', 'El Soborno', 'Añade +2 puntos base a tu próxima partida.', 600, '💰'],
+      ['FIRST_DRAGON', 'Último Dragón', 'Apuesta al Primer Dragón: +4 si es tuyo, -4 si es del rival.', 900, '🐉'],
+      ['PACT_STREAK', 'Pacto de Win Streak', 'Apuesta de Racha: 2 Wins seguidas = +6 pts. Perder = -3 pts.', 650, '🔥'],
+      ['BET_FIRST_BLOOD', 'Apuesta de Sangre', 'Si Tú haces la Primera Sangre: +3 pts. Si no: -1 pt.', 550, '🩸']
     ];
     shopSheet.getRange(2, 1, items.length, 5).setValues(items);
   }
-  Logger.log("        Sistema de Tienda configurado.");
+  Logger.log("Sistema de Tienda configurado.");
 }
 // -------------------------------------------------------
-// NUEVA FUNCI     N: DATOS PARA LA PESTA     A DE MISIONES (MEDALLERO)
+// NUEVA FUNCIÓN: DATOS PARA LA PESTAÑA DE MISIONES (MEDALLERO)
 // -------------------------------------------------------
 function getMissionsForWeb(player) {
   // 1. Cargamos las definiciones y el estado guardado
@@ -11652,21 +11707,21 @@ function getMissionsForWeb(player) {
 
     // -----------------------------------------------------
     //          BLOQUE ESPECIAL: CHAMPION OCEAN
-    // Si la misi    n es la de los campeones, ignoramos el cache y calculamos en vivo
+    // Si la misión es la de los campeones, ignoramos el cache y calculamos en vivo
     // -----------------------------------------------------
     if (String(m.MissionID).toUpperCase().includes('OCEAN')) {
-      // Llamamos a tu funci    n auxiliar que lee la hoja KNOWN_CHAMPS
+      // Llamamos a tu función auxiliar que lee la hoja KNOWN_CHAMPS
       const oceanData = getChampOceanStatus(player);
       
       // Sobrescribimos los valores
       progress = oceanData.percent;
       isCompleted = progress >= 100;
       
-      // Actualizamos la descripci    n para que muestre la cuenta real (Ej: "Llevas: 33")
+      // Actualizamos la descripción para que muestre la cuenta real (Ej: "Llevas: 33")
       customDesc = `${m.Objetivo} (Llevas: ${oceanData.count})`;
     } 
     // -----------------------------------------------------
-    //               BLOQUE EST    NDAR (Para el resto de misiones)
+    //               BLOQUE ESTÁNDAR (Para el resto de misiones)
     // -----------------------------------------------------
     else {
       if (m.Tracking === 'Cumulative' && m.ValorRequerido > 0) {
@@ -11685,7 +11740,7 @@ function getMissionsForWeb(player) {
     }
 
     // -----------------------------------------------------
-    //           L     GICA VISUAL (IM    GENES Y T    TULOS)
+    //           LÓGICA VISUAL (IMÁGENES Y TÍTULOS)
     // -----------------------------------------------------
     let medalImage = "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-clash/global/default/assets/images/rewards/medals/theme-1-tier-1.png"; 
     let titleReward = "Recluta";
@@ -11693,7 +11748,7 @@ function getMissionsForWeb(player) {
     if (m.Dificultad === 'Media') {
         medalImage = "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-clash/global/default/assets/images/rewards/medals/theme-1-tier-2.png";
         titleReward = "Veterano";
-    } else if (m.Dificultad === 'Dif    cil') {
+    } else if (m.Dificultad === 'Difícil') {
         medalImage = "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-clash/global/default/assets/images/rewards/medals/theme-1-tier-3.png";
         titleReward = "Elite";
     } else if (m.Dificultad === 'Extrema' || Number(m.RecompensaPts) >= 5) {
@@ -11704,8 +11759,8 @@ function getMissionsForWeb(player) {
     // Retorno de datos limpios para el HTML
     return {
       id: m.MissionID,
-      name: m.Descripcion, // Nombre de la misi    n
-      desc: customDesc,    // Objetivo o descripci    n din    mica
+      name: m.Descripcion, // Nombre de la misión
+      desc: customDesc,    // Objetivo o descripción dinámica
       completed: isCompleted,
       img: medalImage,
       reward: `${m.RecompensaPts} pts`,
@@ -11753,12 +11808,12 @@ function buyShopItem(player, itemID, extraData) {
     const currentBalance = Number(mData[playerRow-1][2]); 
     const currentStatus = mData[playerRow-1][6]; 
 
-    //                 GESTI     N DE MUERTOS
+    //                 GESTIÓN DE MUERTOS
     let ghostTax = 0; 
     if (currentStatus === 'ELIMINATED') {
         if (itemID === 'TOXIC_INJECTOR') ghostTax = 100;
         else if (itemID === 'VOTE_BALLOT' || itemID === 'TEAM_ROLE_VOTE') ghostTax = 0;
-        else return { success: false, msg: "           Est    s ELIMINADO. Solo puedes comprar Venganza o Votar." };
+        else return { success: false, msg: "Estás ELIMINADO. Solo puedes comprar Venganza o Votar." };
     }
     
     // --- B. BUSCAR PRECIO ---
@@ -11783,19 +11838,19 @@ function buyShopItem(player, itemID, extraData) {
     }
 
     // ==========================================
-    //                 3. L     GICA DE VOTACI     N (FACCI     N)
+    //                 3. LÓGICA DE VOTACIÓN (FACCIÓN)
     // ==========================================
     if (itemID === 'VOTE_BALLOT') {
 
       if (props.getProperty('EVENT_WAR_ACTIVE') !== 'TRUE') {
-             return { success: false, msg: "         La Guerra de Facciones no est     activa." };
+             return { success: false, msg: "La Guerra de Facciones no está activa." };
         }
-        if (!extraData || !extraData.includes('|')) return { success: false, msg: "Faltan datos de votaci    n." };
+        if (!extraData || !extraData.includes('|')) return { success: false, msg: "Faltan datos de votación." };
         const parts = extraData.split('|');
         const roleVoted = parts[0]; 
         const candidateInput = parts[1].trim().toLowerCase();
 
-        if (candidateInput === playerClean) return { success: false, msg: "         No puedes votarte a ti mismo." };
+        if (candidateInput === playerClean) return { success: false, msg: "No puedes votarte a ti mismo." };
 
         const roleColumns = { 'GENERAL': 5, 'ESTRATEGA': 6, 'TANQUE': 7 };
         const targetCol = roleColumns[roleVoted];
@@ -11811,9 +11866,9 @@ function buyShopItem(player, itemID, extraData) {
             if (rowName === candidateInput) { candidateRow = i + 1; candidateTeam = fData[i][1]; }
         }
 
-        if (!voterTeam || !candidateTeam) return { success: false, msg: "Error de facci    n." };
+        if (!voterTeam || !candidateTeam) return { success: false, msg: "Error de facción." };
         if (voterTeam !== candidateTeam) return { success: false, msg: "Solo puedes votar a tu equipo." };
-        if (voteHistory.includes(roleVoted + ",")) return { success: false, msg: `         Ya has votado para ${roleVoted}.` };
+        if (voteHistory.includes(roleVoted + ",")) return { success: false, msg: `Ya has votado para ${roleVoted}.` };
 
         // Registrar
         let currentVotes = Number(factionSheet.getRange(candidateRow, targetCol).getValue() || 0);
@@ -11824,7 +11879,7 @@ function buyShopItem(player, itemID, extraData) {
         marketSheet.getRange(playerRow, 3).setValue(currentBalance - finalPrice);
         if(txSheet) txSheet.appendRow([new Date(), 'VOTE', player, `${roleVoted} -> ${parts[1]}`, 1, -finalPrice]);
 
-        return { success: true, msg: `                Voto registrado para ${parts[1]}.` };
+        return { success: true, msg: `Voto registrado para ${parts[1]}.` };
     }
 
     // ==========================================
@@ -11833,16 +11888,16 @@ function buyShopItem(player, itemID, extraData) {
     if (itemID === 'TEAM_ROLE_VOTE') {
 
         if (props.getProperty('EVENT_TEAM_BATTLE_ACTIVE') !== 'TRUE') {
-             return { success: false, msg: "         El Torneo no est     activo actualmente." };
+             return { success: false, msg: "El Torneo no está activo actualmente." };
         }
         
         let roleVote = String(extraData).toUpperCase().trim();
         
-        // 1. A     ADIMOS 'FILL' Y 'SUB' A LA LISTA DE PERMITIDOS
+        // 1. AÑADIMOS 'FILL' Y 'SUB' A LA LISTA DE PERMITIDOS
         const validRoles = ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'SUPPORT', 'FILL', 'SUB'];
         
-        if (!validRoles.includes(roleVote)) return { success: false, msg: "Rol inv    lido ("+roleVote+")." };
-        if (!battleSheet) return { success: false, msg: "El torneo no est     activo." };
+        if (!validRoles.includes(roleVote)) return { success: false, msg: "Rol inválido ("+roleVote+")." };
+        if (!battleSheet) return { success: false, msg: "El torneo no está activo." };
         
         const bData = battleSheet.getDataRange().getValues();
         let myRow = -1;
@@ -11857,35 +11912,35 @@ function buyShopItem(player, itemID, extraData) {
             }
         }
 
-        if (myRow === -1) return { success: false, msg: "No est    s inscrito en el torneo." };
+        if (myRow === -1) return { success: false, msg: "No estás inscrito en el torneo." };
 
-        // --- L     GICA INTELIGENTE DE FILL ---
+        // --- LÓGICA INTELIGENTE DE FILL ---
         if (roleVote === 'FILL') {
             const standardRoles = ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'SUPPORT'];
             
-            // Miramos qu     roles ya están ocupados en TU equipo
+            // Miramos qué roles ya están ocupados en TU equipo
             const takenRoles = bData
-                .filter(r => r[0] === myTeamID && r[2] && r[2] !== "") // Mismo equipo y rol no vac    o
+                .filter(r => r[0] === myTeamID && r[2] && r[2] !== "") // Mismo equipo y rol no vacío
                 .map(r => String(r[2]).toUpperCase());
 
-            // Buscamos el primero que est     libre
+            // Buscamos el primero que está libre
             const freeRole = standardRoles.find(r => !takenRoles.includes(r));
 
             if (freeRole) {
                 roleVote = freeRole; //   Asignado!
             } else {
-                // Si todo est     lleno (5 titulares), te manda de Suplente
+                // Si todo está lleno (5 titulares), te manda de Suplente
                 roleVote = 'SUB';
             }
         }
 
-        // --- VERIFICACI     N FINAL ---
-        // Verificar si el rol est     ocupado (Excepto SUB, que admite infinitos)
+        // --- VERIFICACIÓN FINAL ---
+        // Verificar si el rol está ocupado (Excepto SUB, que admite infinitos)
         if (roleVote !== 'SUB') {
             const teamRows = bData.filter(r => r[0] === myTeamID);
             const roleTaken = teamRows.some(r => String(r[2]).toUpperCase() === roleVote);
             
-            if (roleTaken) return { success: false, msg: `       ${roleVote} ya est     ocupado. Elige otro o ve de Suplente.` };
+            if (roleTaken) return { success: false, msg: `       ${roleVote} ya está ocupado. Elige otro o ve de Suplente.` };
         }
 
         // Asignar en la hoja
@@ -11896,7 +11951,7 @@ function buyShopItem(player, itemID, extraData) {
         marketSheet.getRange(playerRow, 3).setValue(currentBalance - finalPrice);
         if(txSheet) txSheet.appendRow([new Date(), 'ROLE_ASSIGN', player, roleVote, 1, -finalPrice]);
 
-        return { success: true, msg: `        Contrato firmado: Jugar    s como ${roleVote}.` };
+        return { success: true, msg: `Contrato firmado: Jugarás como ${roleVote}.` };
     }
 
     // --- E. RESTO DE OBJETOS ---
@@ -11908,7 +11963,7 @@ function buyShopItem(player, itemID, extraData) {
        let rewardMsg = "", visualWinner = "";
        let newBalance = Number(marketSheet.getRange(playerRow, 3).getValue());
        
-       // Funci    n segura para dar materiales a la mochila de La Forja
+       // Función segura para dar materiales a la mochila de La Forja
        const giveMaterial = (pName, mId) => {
            const mSheet = ss.getSheetByName('FORGE_MATERIALS');
            if (!mSheet) return;
@@ -11935,7 +11990,7 @@ function buyShopItem(player, itemID, extraData) {
            'ZAUN_PACT', 'LAST_GASP'
        ];
 
-       //           45% - OBJETOS CL    SICOS (Pociones, Sobornos...)
+       //           45% - OBJETOS CLÁSICOS (Pociones, Sobornos...)
        if (rng < 45) { 
            const drop = class_items[Math.floor(Math.random() * class_items.length)];
            invSheet.appendRow([player, drop, 'ACTIVE', new Date()]);
@@ -11949,17 +12004,17 @@ function buyShopItem(player, itemID, extraData) {
            rewardMsg = `  Oro! Encuentras ${gold} G.`; 
            visualWinner = `          ${gold} G`;
        }
-       //           13% - TIER 1 (Com    n)
+       //           13% - TIER 1 (Común)
        else if (rng < 73) { 
            const drop = t1[Math.floor(Math.random() * t1.length)];
            giveMaterial(player, drop);
-           rewardMsg = `Material Com    n: ${drop}`; visualWinner = `          ${drop}`;
+           rewardMsg = `Material Común: ${drop}`; visualWinner = `          ${drop}`;
        }
-       //           10% - TIER 2 (Poco Com    n)
+       //           10% - TIER 2 (Poco Común)
        else if (rng < 83) { 
            const drop = t2[Math.floor(Math.random() * t2.length)];
            giveMaterial(player, drop);
-           rewardMsg = `Material Poco Com    n: ${drop}`; visualWinner = `          ${drop}`;
+           rewardMsg = `Material Poco Común: ${drop}`; visualWinner = `          ${drop}`;
        }
        //           7% - TIER 3 (Raro)
        else if (rng < 90) { 
@@ -11971,31 +12026,31 @@ function buyShopItem(player, itemID, extraData) {
        else if (rng < 94) { 
            const drop = t4[Math.floor(Math.random() * t4.length)];
            giveMaterial(player, drop);
-           rewardMsg = `       PICO! Artefacto: ${drop}`; visualWinner = `              ${drop}`;
+           rewardMsg = `PICO! Artefacto: ${drop}`; visualWinner = `🎁 ${drop}`;
        }
        //           4% - PLANOS DE CRAFTEO
        else if (rng < 98) { 
-           // Damos el plano como     tem de inventario
+           // Damos el plano como ítem de inventario
            const drop = blueprints[Math.floor(Math.random() * blueprints.length)];
            // Prefijo 'BP_' para saber que es el Plano y no el objeto final
            invSheet.appendRow([player, 'BP_' + drop, 'ACTIVE', new Date()]);
-           rewardMsg = `            PLANO ENCONTRADO: ${drop}!`; 
-           visualWinner = `          PLANO FORJA`;
+           rewardMsg = `PLANO ENCONTRADO: ${drop}!`; 
+           visualWinner = `PLANO FORJA`;
            if (typeof registerNews === 'function') registerNews('GACHA', `          ${player} ha encontrado un Plano de Forja antiguo.`);
        }
        //          1% - TIER 5 (Legendario - WORLD RUNE)
        else if (rng < 99) { 
            giveMaterial(player, 'WORLD_RUNE');
-           rewardMsg = `         **  RELIQUIA LEGENDARIA: WORLD RUNE!**`; visualWinner = `         WORLD RUNE`;
-           if (typeof registerNews === 'function') registerNews('GACHA', `           El mundo tiembla! ${player} acaba de encontrar una Runa Global en un cofre.`);
+           rewardMsg = `         **  RELIQUIA LEGENDARIA: WORLD RUNE!**`; visualWinner = `WORLD RUNE`;
+           if (typeof registerNews === 'function') registerNews('GACHA', `El mundo tiembla! ${player} acaba de encontrar una Runa Global en un cofre.`);
        }
        //          1% - JACKPOT (ONE PIECE)
        else { 
            newBalance += 5000;
            invSheet.appendRow([player, 'ONE_PIECE', 'ACTIVE', new Date()]);
            rewardMsg = `         **  EL ONE PIECE EXISTE!** 5000 G.`; 
-           visualWinner = `                            ONE PIECE`;
-           if (typeof registerNews === 'function') registerNews('GACHA', `           ATRACO AL CASINO! ${player} ha encontrado el ONE PIECE.`);
+           visualWinner = `ONE PIECE`;
+           if (typeof registerNews === 'function') registerNews('GACHA', `ATRACO AL CASINO! ${player} ha encontrado el ONE PIECE.`);
        }
 
        marketSheet.getRange(playerRow, 3).setValue(newBalance);
@@ -12009,13 +12064,13 @@ function buyShopItem(player, itemID, extraData) {
     // Entregar Inyector
     if (itemID === 'TOXIC_INJECTOR') {
        if(sabSheet) sabSheet.appendRow([player, targetName, 'ACTIVE', new Date()]);
-       return { success: true, msg: `           Inyector aplicado a ${targetName}.` };
+       return { success: true, msg: `Inyector aplicado a ${targetName}.` };
     }
 
     if (itemID === 'ADRENALINE_SHOT') {
-        // Verificar si el jugador ya us     uno en esta fase (buscamos en el historial de consumo)
+        // Verificar si el jugador ya usó uno en esta fase (buscamos en el historial de consumo)
         const consumed = invSheet.getValues().some(r => r[0] === player && r[1] === 'ADRENALINE_SHOT' && r[2] === 'USED');
-        if (consumed) return { success: false, msg: "Tu cuerpo no aguanta m    s adrenalina esta fase." };
+        if (consumed) return { success: false, msg: "Tu cuerpo no aguanta más adrenalina esta fase." };
     }
     
     // Entregar Item Inventario
@@ -12040,7 +12095,7 @@ function SetupCosmetics() {
   }
 }
 
-// Helper r    pido para buscar PUUID sin llamar a la API de Riot (ahorra recursos)
+// Helper rápido para buscar PUUID sin llamar a la API de Riot (ahorra recursos)
 function getPuuidFromSheet(summonerName) {
   const ss = SpreadsheetApp.getActive();
   const sheet = ss.getSheetByName('PLAYERS');
@@ -12058,7 +12113,7 @@ function getPuuidFromSheet(summonerName) {
 
 /**
  * Sincroniza la hoja PLAYERS con MARKET_STATUS.
- * A    ade a los jugadores nuevos con precio base 100 y cartera 1000.
+ * Añade a los jugadores nuevos con precio base 100 y cartera 1000.
  */
 function refreshMarketPlayers() {
   const ss = SpreadsheetApp.getActive();
@@ -12076,9 +12131,9 @@ function refreshMarketPlayers() {
   // Empezamos en 1 para saltar el encabezado
   for (let i = 1; i < pData.length; i++) {
     const name = pData[i][0];
-    const active = String(pData[i][4] || "S    ").toLowerCase(); // Columna E es "Active"
+    const active = String(pData[i][4] || "S").toLowerCase(); // Columna E es "Active"
     
-    // Si tiene nombre y no est     desactivado
+    // Si tiene nombre y no está desactivado
     if (name && active !== 'no' && active !== 'false') {
       activePlayers.push(name);
     }
@@ -12097,16 +12152,16 @@ function refreshMarketPlayers() {
     if (!existingStocks.includes(player)) {
       // Estructura: [Name, Price, Wallet, Trend, Change, HistoryJSON]
       // Precio inicial: 100 | Cartera inicial: 1000
-      newRows.push([player, 100, 1000, '            ', 0, '[100]']);
+      newRows.push([player, 100, 1000, '➖', 0, '[100]']);
     }
   });
 
   // 4. Escribir en la hoja
   if (newRows.length > 0) {
     mSheet.getRange(mSheet.getLastRow() + 1, 1, newRows.length, 6).setValues(newRows);
-    SpreadsheetApp.getUi().alert(`        Se han a    adido ${newRows.length} nuevos jugadores al mercado.`);
+    SpreadsheetApp.getUi().alert(`Se han añadido ${newRows.length} nuevos jugadores al mercado.`);
   } else {
-    SpreadsheetApp.getUi().alert('El mercado ya est     actualizado. No faltan jugadores.');
+    SpreadsheetApp.getUi().alert('El mercado ya está actualizado. No faltan jugadores.');
   }
 }
 function addMegaphoneToShop() {
@@ -12114,8 +12169,8 @@ function addMegaphoneToShop() {
   const sheet = ss.getSheetByName('SHOP_ITEMS');
   if(sheet) {
     // ID, Nombre, Descripción, Precio, Icono
-    sheet.appendRow(['MEGAPHONE', 'Meg    fono de la Verdad', 'Publica un mensaje personalizado en la barra de noticias para todos.', 500, '         ']);
-    Logger.log("Meg    fono a    adido.");
+    sheet.appendRow(['MEGAPHONE', 'Megáfono de la Verdad', 'Publica un mensaje personalizado en la barra de noticias para todos.', 500, '📢']);
+    Logger.log("Megáfono añadido.");
   }
 }
 function addChestToShop() {
@@ -12123,8 +12178,8 @@ function addChestToShop() {
   const sheet = ss.getSheetByName('SHOP_ITEMS');
   if(sheet) {
     // ID, Nombre, Descripción, Precio, Icono
-    sheet.appendRow(['CHEST_HEXTECH', 'Cofre Hextech', '  Te sientes con suerte? Contiene oro, objetos o basura.', 500, '        ']);
-    Logger.log("Cofre a    adido a la tienda.");
+    sheet.appendRow(['CHEST_HEXTECH', 'Cofre Hextech', '¿Te sientes con suerte? Contiene oro, objetos o basura.', 500, '🎁']);
+    Logger.log("Cofre añadido a la tienda.");
   }
 }
 function SetupSponsorships() {
@@ -12146,7 +12201,7 @@ function sponsorPlayer(investor, target, amount) {
     if (targetPuuid) {
         const liveCheck = getLiveStatus(targetPuuid);
         if (liveCheck.isLive) {
-            return { success: false, msg: `         TARDES: ${target} ya est     jugando (${liveCheck.time}). Debiste invertir antes.` };
+            return { success: false, msg: `TARDES: ${target} ya está jugando (${liveCheck.time}). Debiste invertir antes.` };
         }
     }
     const ss = SpreadsheetApp.getActive();
@@ -12155,7 +12210,7 @@ function sponsorPlayer(investor, target, amount) {
     const txSheet = ss.getSheetByName('TRANSACTIONS'); //         Necesario
     
     if (investor === target) return { success: false, msg: "No puedes apadrinarte a ti mismo." };
-    if (amount < 100) return { success: false, msg: "El patrocinio m    nimo son 50 G." };
+    if (amount < 100) return { success: false, msg: "El patrocinio mínimo son 50 G." };
 
     const mData = marketSheet.getDataRange().getValues();
     let invRow = -1;
@@ -12177,9 +12232,9 @@ function sponsorPlayer(investor, target, amount) {
         txSheet.appendRow([new Date(), 'SPONSOR_PAY', investor, target, amount, -1]);
     }
     
-    registerNews('DEAL', `         ${investor} ha apadrinado a ${target} por ${amount} G.   Presi    n m    xima!`);
+    registerNews('DEAL', `         ${investor} ha apadrinado a ${target} por ${amount} G.   Presión máxima!`);
 
-    return { success: true, msg: `Has apadrinado a ${target}. Si gana su pr    xima partida, recibir    s ${amount * 2} G.` };
+    return { success: true, msg: `Has apadrinado a ${target}. Si gana su próxima partida, recibirás ${amount * 2} G.` };
 
   } catch (e) {
     return { success: false, msg: e.message };
@@ -12189,14 +12244,14 @@ function sponsorPlayer(investor, target, amount) {
 }
 
 
-// Funci    n auxiliar para ver si un jugador est     en partida
+// Función auxiliar para ver si un jugador está en partida
 function getLiveStatus(puuid) {
   const cfg = readConfigMap();
   const region = cfg.riot_region || 'europe';
   const apiKey = getApiKey();
   
-  // Nota: La API de espectador usa la regi    n de plataforma (ej: euw1) no la de ruta (europe)
-  // Haremos un apa    o r    pido asumiendo EUW1, si eres de LAN/LAS c    mbialo a 'la1' o 'la2'.
+  // Nota: La API de espectador usa la región de plataforma (ej: euw1) no la de ruta (europe)
+  // Haremos un apaño rápido asumiendo EUW1, si eres de LAN/LAS cámbialo a 'la1' o 'la2'.
   const platform = 'euw1'; 
   const url = `https://${platform}.api.riotgames.com/lol/spectator/v5/active-games/by-summoner/${puuid}`;
   
@@ -12204,10 +12259,10 @@ function getLiveStatus(puuid) {
     const opts = { method: 'get', headers: {'X-Riot-Token': apiKey}, muteHttpExceptions: true };
     const res = UrlFetchApp.fetch(url, opts);
     
-    // Si devuelve 200, est     jugando. Si devuelve 404, no est     jugando.
+    // Si devuelve 200, está jugando. Si devuelve 404, no está jugando.
     if (res.getResponseCode() === 200) {
        const data = JSON.parse(res.getContentText());
-       // Devolvemos info b    sica: Modo de juego y tiempo
+       // Devolvemos info básica: Modo de juego y tiempo
        const minutes = Math.floor(data.gameLength / 60);
        return { isLive: true, mode: data.gameMode, time: minutes + "'" };
     }
@@ -12238,11 +12293,11 @@ function getRealTimeLiveStatuses() {
   const liveResults = {};
 
   // 3. Escanear uno a uno (Solo los que tienen PUUID)
-  // Nota: Esto tardar     unos segundos, es normal.
+  // Nota: Esto tardará unos segundos, es normal.
   for (const player of marketNames) {
     const puuid = puuidMap[player];
     if (puuid) {
-       const status = getLiveStatus(puuid); // Tu funci    n auxiliar existente
+       const status = getLiveStatus(puuid); // Tu función auxiliar existente
        if (status.isLive) {
          liveResults[player] = { isLive: true, time: status.time, mode: status.mode };
        }
@@ -12301,7 +12356,7 @@ function updateRivalryProgress(player, pointsEarned) {
            rivalsSheet.getRange(i + 1, 4).setValue(score1); // Actualizar Puntos (Col D)
            rivalsSheet.getRange(i + 1, 7).setValue(games1); // Actualizar Games (Col G)
            updated = true;
-           console.log(`              Rivalry P1 (${player}): Game ${games1}/4. Puntos: ${pointsEarned}. Total: ${score1}`);
+           console.log(`Rivalry P1 (${player}): Game ${games1}/4. Puntos: ${pointsEarned}. Total: ${score1}`);
         }
       } 
       // CASO: Eres el Jugador 2
@@ -12313,7 +12368,7 @@ function updateRivalryProgress(player, pointsEarned) {
            rivalsSheet.getRange(i + 1, 5).setValue(score2); // Actualizar Puntos (Col E)
            rivalsSheet.getRange(i + 1, 8).setValue(games2); // Actualizar Games (Col H)
            updated = true;
-           console.log(`              Rivalry P2 (${player}): Game ${games2}/4. Puntos: ${pointsEarned}. Total: ${score2}`);
+           console.log(`Rivalry P2 (${player}): Game ${games2}/4. Puntos: ${pointsEarned}. Total: ${score2}`);
         }
       }
       
@@ -12345,7 +12400,7 @@ function generarRivales() {
   const alreadyGenerated = existing.slice(1).some(r => r[0] === weekID);
   
   if (alreadyGenerated) {
-    SpreadsheetApp.getUi().alert(`             Ya existen rivales para ${weekID}.`);
+    SpreadsheetApp.getUi().alert(`Ya existen rivales para ${weekID}.`);
     return;
   }
 
@@ -12355,7 +12410,7 @@ function generarRivales() {
   if (data.length % 2 !== 0) {
       let totalPts = data.reduce((acc, curr) => acc + Number(curr[1]), 0);
       let avgPts = totalPts / data.length;
-      data.push(["          Training Bot", avgPts.toFixed(2)]); 
+      data.push(["Training Bot", avgPts.toFixed(2)]); 
   }
   
   // Generar pares
@@ -12364,7 +12419,7 @@ function generarRivales() {
     const p2 = data[i+1][0];
 
     if (p1 && p2) {
-      // CORRECCI     N AQU    : Iniciamos los marcadores en 0 y 0.
+      // CORRECCIÓN AQUÍ: Iniciamos los marcadores en 0 y 0.
       // Estructura: [WeekID, P1, P2, ScoreP1, ScoreP2, Status, GamesP1, GamesP2]
       newRivals.push([weekID, p1, p2, 0, 0, 'ACTIVE', 0, 0]);
     }
@@ -12374,21 +12429,21 @@ function generarRivales() {
   if (newRivals.length > 0) {
     rivalsSheet.getRange(rivalsSheet.getLastRow() + 1, 1, newRivals.length, 8).setValues(newRivals);
     
-    // Aviso en noticias (si tienes la funci    n registerNews)
+    // Aviso en noticias (si tienes la función registerNews)
     if (typeof registerNews === 'function') {
-        registerNews('RIVALRY', `                DUELOS ACTIVOS! Ten    is 4 partidas para superar a vuestro rival. Marcadores a 0.   Suerte!`);
+        registerNews('RIVALRY', `DUELOS ACTIVOS! Tenéis 4 partidas para superar a vuestro rival. Marcadores a 0.   Suerte!`);
     }
     
-    SpreadsheetApp.getUi().alert(`        Generados ${newRivals.length} duelos (4 partidas max).`);
+    SpreadsheetApp.getUi().alert(`Generados ${newRivals.length} duelos (4 partidas max).`);
   }
 }
 
 /**
  * 2. RESOLVER RIVALES (Llamar al final de la semana, antes de generar los nuevos)
- * Compara qui    n ha ganado m    s puntos ESTA semana y aplica el robo de "Hype".
+ * Compara quión ha ganado más puntos ESTA semana y aplica el robo de "Hype".
  */
 /* ----------------- RESOLVER RIVALES (ACUMULADOR) ----------------- */
-function resolverRivales(manual = true) { // A    adido par    metro manual
+function resolverRivales(manual = true) { // Añadido parámetro manual
   const ss = SpreadsheetApp.getActive();
   const rivalsSheet = ss.getSheetByName('RIVALS');
   const marketSheet = ss.getSheetByName('MARKET_STATUS');
@@ -12396,7 +12451,7 @@ function resolverRivales(manual = true) { // A    adido par    metro manual
 
   if (!rivalsSheet || !marketSheet) return;
 
-  // 1. Mapear el mercado para encontrar filas r    pido
+  // 1. Mapear el mercado para encontrar filas rápido
   const marketMap = {};
   const mData = marketSheet.getDataRange().getValues();
   for (let i = 1; i < mData.length; i++) marketMap[mData[i][0]] = i + 1;
@@ -12407,7 +12462,7 @@ function resolverRivales(manual = true) { // A    adido par    metro manual
   for (let i = 1; i < rivalsData.length; i++) {
     const row = rivalsData[i];
     
-    // Solo procesar si est     ACTIVO
+    // Solo procesar si está ACTIVO
     if (row[5] === 'ACTIVE') {
       const p1 = row[1];
       const p2 = row[2];
@@ -12434,14 +12489,14 @@ function resolverRivales(manual = true) { // A    adido par    metro manual
           
           // Bajar al Perdedor
           marketSheet.getRange(lRow, 2).setValue(newLPrice);
-          marketSheet.getRange(lRow, 4).setValue('          ');
+          marketSheet.getRange(lRow, 4).setValue('📉');
           
           // Subir al Ganador
           if (marketMap[winner]) {
               const wRow = marketMap[winner];
               const wPrice = Number(marketSheet.getRange(wRow, 2).getValue());
               marketSheet.getRange(wRow, 2).setValue(wPrice + stealAmount);
-              marketSheet.getRange(wRow, 4).setValue('         ');
+              marketSheet.getRange(wRow, 4).setValue('📈');
           }
         }
 
@@ -12458,7 +12513,7 @@ function resolverRivales(manual = true) { // A    adido par    metro manual
       } else {
         // Empate
         if (typeof registerNews === 'function') {
-            registerNews('RIVAL_DRAW', `         Empate t    cnico entre ${p1} y ${p2}. Marcador igualado.`);
+            registerNews('RIVAL_DRAW', `Empate técnico entre ${p1} y ${p2}. Marcador igualado.`);
         }
       }
       
@@ -12468,14 +12523,14 @@ function resolverRivales(manual = true) { // A    adido par    metro manual
     }
   }
   
-  // --- FINALIZACI     N ---
+  // --- FINALIZACIÓN ---
   if (resolvedCount > 0) {
       if (typeof updateScores === 'function') updateScores(); // Actualizar tabla general
       
       if (manual !== false) {
-         SpreadsheetApp.getUi().alert(`        Se han resuelto ${resolvedCount} duelos.`);
+         SpreadsheetApp.getUi().alert(`Se han resuelto ${resolvedCount} duelos.`);
       } else {
-         console.log(`Auto-resoluci    n: ${resolvedCount} duelos procesados.`);
+         console.log(`Auto-resolución: ${resolvedCount} duelos procesados.`);
       }
   } else {
       if (manual === true) { 
@@ -12486,10 +12541,10 @@ function resolverRivales(manual = true) { // A    adido par    metro manual
 
 
 /* ==========================================================
-             RAID BOSS (BARON NASHOR) - L     GICA BACKEND
+             RAID BOSS (BARON NASHOR) - LÓGICA BACKEND
    ========================================================== */
 
-// Esta funci    n la llama la web para pintar la barra roja
+// Esta función la llama la web para pintar la barra roja
 function getBossData() {
     const props = PropertiesService.getScriptProperties();
     // Si no existe vida, la creamos (10,000 HP)
@@ -12508,14 +12563,14 @@ function getBossData() {
     };
 }
 
-/* --- GESTI     N MANUAL DEL RAID BOSS --- */
+/* --- GESTIÓN MANUAL DEL RAID BOSS --- */
 
 // 1. Configurar vida personalizada
 function configureBossCustom() {
   const ui = SpreadsheetApp.getUi();
   const response = ui.prompt(
     'Configurar Raid Boss', 
-    'Introduce la VIDA M    XIMA para el Drag    n (ej: 5000):', 
+    'Introduce la VIDA MÁXIMA para el Dragón (ej: 5000):', 
     ui.ButtonSet.OK_CANCEL
   );
 
@@ -12524,7 +12579,7 @@ function configureBossCustom() {
     const hp = parseInt(hpStr);
 
     if (isNaN(hp) || hp <= 0) {
-      ui.alert("Por favor, introduce un n    mero v    lido.");
+      ui.alert("Por favor, introduce un número válido.");
       return;
     }
 
@@ -12535,45 +12590,45 @@ function configureBossCustom() {
       'BOSS_STATUS': 'ALIVE'
     });
 
-    ui.alert(`        Raid Boss configurado.\nVida: ${hp} / ${hp}\nEstado: VIVO`);
+    ui.alert(`Raid Boss configurado.\nVida: ${hp} / ${hp}\nEstado: VIVO`);
   }
 }
 
 // 2. Eliminar al Boss (Ocultar barra)
 function removeBoss() {
   const ui = SpreadsheetApp.getUi();
-  const response = ui.alert('Eliminar Boss', '  Seguro que quieres quitar al Boss? La barra desaparecer     de la web.', ui.ButtonSet.YES_NO);
+  const response = ui.alert('Eliminar Boss', '  Seguro que quieres quitar al Boss? La barra desaparecerá de la web.', ui.ButtonSet.YES_NO);
   
   if (response == ui.Button.YES) {
     const props = PropertiesService.getScriptProperties();
     props.setProperty('BOSS_STATUS', 'DEAD'); // Al ponerlo DEAD, la web deja de mostrarlo o pone 0
     props.setProperty('BOSS_HP', '0');
-    ui.alert('           Boss eliminado. El evento ha terminado.');
+    ui.alert('Boss eliminado. El evento ha terminado.');
   }
 }
 
-// Esta funci    n resta vida al Boss
+// Esta función resta vida al Boss
 function damageRaidBoss(points) {
     const props = PropertiesService.getScriptProperties();
     
-    // 1. Ver si est     vivo
+    // 1. Ver si está vivo
     if (props.getProperty('BOSS_STATUS') === 'DEAD') {
-        Logger.log("       BOSS DEAD: No se aplica da    o porque ya est     muerto.");
+        Logger.log("BOSS DEAD: No se aplica daño porque ya está muerto.");
         return;
     }
 
     let currentHP = Number(props.getProperty('BOSS_HP'));
     if (isNaN(currentHP)) currentHP = 3000;
 
-    // 2. Calcular da    o (Tu f    rmula original)
-    // Math.max(0, ...) hace que si los puntos son negativos, el da    o sea 0.
+    // 2. Calcular daño (Tu fórmula original)
+    // Math.max(0, ...) hace que si los puntos son negativos, el daño sea 0.
     const dmg = Math.max(0, Math.ceil(points)); 
     
-    // ---          AQU     EST     EL CHIVATO ---
-    Logger.log(`          INTENTO DE DA     O: Puntos Partida: ${points} => Daño Calculado: ${dmg}`);
+    // ---          AQUÍ ESTÁ EL CHIVATO ---
+    Logger.log(`INTENTO DE DAÑO: Puntos Partida: ${points} => Daño Calculado: ${dmg}`);
 
     if (dmg <= 0) {
-        Logger.log("             DA     O NULO: El jugador no gan     suficientes puntos positivos para herir al Boss.");
+        Logger.log("DAÑO NULO: El jugador no ganó suficientes puntos positivos para herir al Boss.");
         return; 
     }
     
@@ -12583,15 +12638,15 @@ function damageRaidBoss(points) {
         newHP = 0;
         props.setProperty('BOSS_STATUS', 'DEAD');
         props.setProperty('BOSS_HP', '0');
-        Logger.log("             BOSS ELIMINADO!");
+        Logger.log("BOSS ELIMINADO!");
         
         if(typeof registerNews === 'function') {
-            registerNews('EVENT', '            EL RAID BOSS HA CA    DO! Baron Nashor ha sido derrotado.');
+            registerNews('EVENT', 'EL RAID BOSS HA CAÍDO! Baron Nashor ha sido derrotado.');
         }
         distributeBossRewards();
     } else {
         props.setProperty('BOSS_HP', String(newHP));
-        Logger.log(`        DA     O APLICADO: ${dmg}. Vida baja de ${currentHP} a ${newHP}`);
+        Logger.log(`DAÑO APLICADO: ${dmg}. Vida baja de ${currentHP} a ${newHP}`);
     }
 }
 
@@ -12608,7 +12663,7 @@ function distributeBossRewards() {
         const currentPrice = Number(data[i][1]); // Columna B: Precio
         const currentWallet = Number(data[i][2]); // Columna C: Cartera
         
-        // 1. Subida del 15% en el precio de la acci    n
+        // 1. Subida del 15% en el precio de la acción
         const newPrice = currentPrice * 1.15;
         
         // 2. Ingreso de 500 G
@@ -12619,12 +12674,12 @@ function distributeBossRewards() {
         marketSheet.getRange(i+1, 3).setValue(newWallet);
         
         // Actualizamos tendencia visual a cohete
-        marketSheet.getRange(i+1, 4).setValue('         ');
+        marketSheet.getRange(i+1, 4).setValue('🚀');
     }
     
-    // Noticia extra de euforia burs    til
+    // Noticia extra de euforia bursátil
     if(typeof registerNews === 'function') {
-        registerNews('BULL', '            EUFORIA! La derrota del Baron dispara el mercado un 15% y reparte dividendos.');
+        registerNews('BULL', 'EUFORIA! La derrota del Baron dispara el mercado un 15% y reparte dividendos.');
     }
 }
 
@@ -12642,21 +12697,21 @@ function checkBossWeeklyReset() {
         for (let i=1; i<data.length; i++) {
             const currentPrice = Number(data[i][1]); // Columna B: Precio
             
-            // 1. Bajada del 20% en el precio de la acci    n (CRASH)
+            // 1. Bajada del 20% en el precio de la acción (CRASH)
             let newPrice = currentPrice * 0.80;
-            if (newPrice < 1) newPrice = 1; // Suelo m    nimo
+            if (newPrice < 1) newPrice = 1; // Suelo mínimo
             
             marketSheet.getRange(i+1, 2).setValue(newPrice);
-            marketSheet.getRange(i+1, 4).setValue('          '); // Tendencia a la baja
+            marketSheet.getRange(i+1, 4).setValue('📉'); // Tendencia a la baja
         }
         
         if(typeof registerNews === 'function') {
-            registerNews('CRASH', '          La comunidad ha fallado. Baron Nashor arrasa la econom    a: El mercado cae un 20%.');
+            registerNews('CRASH', 'La comunidad ha fallado. Baron Nashor arrasa la economía: El mercado cae un 20%.');
         }
     }
     
     // RESETEAR EL BOSS PARA LA SEMANA QUE VIENE
-    // Puedes subirle la vida si quieres hacerlo m    s dif    cil cada semana
+    // Puedes subirle la vida si quieres hacerlo más difícil cada semana
     props.setProperties({
       'BOSS_HP': '12000',    // Ej: 12k HP para la siguiente
       'BOSS_MAX_HP': '12000',
@@ -12664,15 +12719,15 @@ function checkBossWeeklyReset() {
     });
 }
 
-// Funci    n para resetear al Boss manualmente si quieres
+// Función para resetear al Boss manualmente si quieres
 function adminSetBossLife() {
   const props = PropertiesService.getScriptProperties();
   props.setProperties({ 'BOSS_HP': '3000', 'BOSS_MAX_HP': '3000', 'BOSS_STATUS': 'ALIVE' });
-  SpreadsheetApp.getUi().alert("        Boss reseteado a 3000 HP.");
+  SpreadsheetApp.getUi().alert("Boss reseteado a 3000 HP.");
 }
 
 /* =========================================
-             GESTI     N DE INVERSORES PUROS (BROKERS)
+             GESTIÓN DE INVERSORES PUROS (BROKERS)
    ========================================= */
 
 function addPureInvestor() {
@@ -12685,23 +12740,23 @@ function addPureInvestor() {
   if (response.getSelectedButton() !== ui.Button.OK) return;
   
   const name = response.getResponseText().trim();
-  if (!name) { ui.alert("El nombre no puede estar vac    o."); return; }
+  if (!name) { ui.alert("El nombre no puede estar vacío."); return; }
 
   // 2. Verificar si ya existe
   const data = marketSheet.getDataRange().getValues();
   for (let i = 1; i < data.length; i++) {
     if (String(data[i][0]).toLowerCase() === name.toLowerCase()) {
-      ui.alert("       Ese nombre ya existe en el mercado.");
+      ui.alert("Ese nombre ya existe en el mercado.");
       return;
     }
   }
 
-  // 3. A    adir al Mercado
+  // 3. Añadir al Mercado
   // Formato: [Summoner, StockPrice, Wallet, Trend, LastChange, History]
-  // IMPORTANTE: Ponemos '         ' en la columna Trend (Col 4) para identificarlo como NO JUGADOR
-  marketSheet.appendRow([name, 1, 1000, '         ', 0, '[]']);
+  // IMPORTANTE: Ponemos '🤖' en la columna Trend (Col 4) para identificarlo como NO JUGADOR
+  marketSheet.appendRow([name, 1, 1000, '🤖', 0, '[]']);
 
-  ui.alert(`          Bienvenido a Wall Street!  \n${name} a    adido como Inversor Puro.\nNo tendr     acci    n propia ni saldr     en rankings, pero podr     operar.`);
+  ui.alert(`Bienvenido a Wall Street!  \n${name} añadido como Inversor Puro.\nNo tendrá acción propia ni saldrá en rankings, pero podrá operar.`);
 }
 
 
@@ -12718,13 +12773,13 @@ function triggerEventoMercado() {
 
   // Lista de Eventos Posibles
   const events = [
-    { id: 'CRASH', name: '          CRASH DEL SERVIDOR', desc: 'EUW ha ca    do. P    nico general.', effect: -0.10 }, // -10%
-    { id: 'BULL', name: '          DOMINGO DE SOLOQ', desc: 'Optimismo en el mercado. Todos suben.', effect: 0.08 }, // +8%
-    { id: 'PATCH', name: '              PARCHE DE BALANCE', desc: 'Volatilidad extrema. Precios aleatorios.', effect: 'RANDOM' },
-    { id: 'TAX', name: '          IMPUESTO REVOLUCIONARIO', desc: 'Hacienda ha llegado. Todos pierden valor fijo.', effect: -5 } // -5G flat
+    { id: 'CRASH', name: 'CRASH DEL SERVIDOR', desc: 'EUW ha caído. Pánico general.', effect: -0.10 }, // -10%
+    { id: 'BULL', name: 'DOMINGO DE SOLOQ', desc: 'Optimismo en el mercado. Todos suben.', effect: 0.08 }, // +8%
+    { id: 'PATCH', name: 'PARCHE DE BALANCE', desc: 'Volatilidad extrema. Precios aleatorios.', effect: 'RANDOM' },
+    { id: 'TAX', name: 'IMPUESTO REVOLUCIONARIO', desc: 'Hacienda ha llegado. Todos pierden valor fijo.', effect: -5 } // -5G flat
   ];
 
-  // Selecci    n aleatoria (o puedes hacer un men     para elegir)
+  // Selección aleatoria (o puedes hacer un menú para elegir)
   const event = events[Math.floor(Math.random() * events.length)];
 
   // Aplicar efectos
@@ -12756,29 +12811,29 @@ function triggerEventoMercado() {
     marketSheet.getRange(i + 2, 2).setValue(newPrice);
     
     // Actualizar tendencia visual
-    const trend = newPrice > currentPrice ? '         ' : '          ';
+    const trend = newPrice > currentPrice ? '📈' : '📉';
     marketSheet.getRange(i + 2, 4).setValue(trend);
   }
 
   // Notificar
-  registerNews('EVENT', `         EVENTO GLOBAL: ${event.name}. ${event.desc}`);
+  registerNews('EVENT', `EVENTO GLOBAL: ${event.name}. ${event.desc}`);
   ui.alert(`       ${event.name} activado`, `El mercado ha reaccionado: ${event.desc}`, ui.ButtonSet.OK);
 }
 
 
 /* ==========================================================
-            SISTEMA DE ANIMACI     N DE RULETA
+            SISTEMA DE ANIMACIÓN DE RULETA
    ========================================================== */
 
 /**
- * Lanza la animaci    n de la ruleta.
+ * Lanza la animación de la ruleta.
  * @param {string} winnerItemName - El nombre exacto del objeto que HA GANADO el jugador.
- * @param {Array<string>} possibleLootArray - Una lista de strings con cosas que PODR    AN haber tocado (para rellenar la ruleta).
+ * @param {Array<string>} possibleLootArray - Una lista de strings con cosas que PODRÍAN haber tocado (para rellenar la ruleta).
  */
 function showRouletteAnimation(winnerItemName, possibleLootArray) {
   // Verificar datos
   if (!winnerItemName || !possibleLootArray || possibleLootArray.length === 0) {
-    SpreadsheetApp.getUi().alert("Error en la animaci    n: Faltan datos del premio.");
+    SpreadsheetApp.getUi().alert("Error en la animación: Faltan datos del premio.");
     return;
   }
 
@@ -12795,27 +12850,27 @@ function showRouletteAnimation(winnerItemName, possibleLootArray) {
       .setHeight(350); // Alto de la ventana modal
 
   // Inyectar los datos en el HTML usando un script en el lado del cliente
-  // Esto llama a la funci    n 'initRoulette' dentro del HTML una vez cargado.
+  // Esto llama a la función 'initRoulette' dentro del HTML una vez cargado.
   const htmlWithData = html.getContent() + `
     <script>
-      // Llamamos a la funci    n de inicializaci    n del HTML pasando los datos del servidor
+      // Llamamos a la función de inicialización del HTML pasando los datos del servidor
       // Usamos comillas simples y escapamos por seguridad
       initRoulette('${lootString.replace(/'/g, "\\'")}', '${winnerItemName.replace(/'/g, "\\'")}');
     </script>
   `;
   
-  // Mostrar el di    logo modal
+  // Mostrar el diálogo modal
   SpreadsheetApp.getUi().showModalDialog(HtmlService.createHtmlOutput(htmlWithData).setWidth(450).setHeight(350), 'Abriendo Cofre...');
 }
 
 
-// ---          FUNCI     N DE PRUEBA (BORRAR LUEGO) ---
-// Ejecuta esta funci    n para ver c    mo queda la animaci    n sin gastar dinero real.
+// ---          FUNCIÓN DE PRUEBA (BORRAR LUEGO) ---
+// Ejecuta esta función para ver cómo queda la animación sin gastar dinero real.
 function TEST_Roulette() {
   const posibleLoot = [
-      "Aspecto Com    n", "Aspecto Raro", "Gesto", 
+      "Aspecto Común", "Aspecto Raro", "Gesto", 
       "Icono", "Esencia Naranja", "Fragmento de Llave", 
-      "Aspecto      pico", "Aspecto Legendario (  Premio!)", 
+      "Aspecto Épico", "Aspecto Legendario (  Premio!)", 
       "Hype (+100G)", "Bolsa de Sorpresas"
   ];
   
@@ -12870,7 +12925,7 @@ function getGlobalHistoryData() {
     const sheet = ss.getSheetByName('MATCHES');
     if (!sheet || sheet.getLastRow() < 2) return [];
 
-    // OPTIMIZACI     N: Leemos solo las últimas 100 partidas para velocidad
+    // OPTIMIZACIÓN: Leemos solo las últimas 100 partidas para velocidad
     const lastRow = sheet.getLastRow();
     const startRow = Math.max(2, lastRow - 99); 
     const numRows = lastRow - startRow + 1;
@@ -12878,9 +12933,9 @@ function getGlobalHistoryData() {
     // Leemos el rango (Asumiendo 14 columnas A-N)
     const data = sheet.getRange(startRow, 1, numRows, 14).getValues();
     
-    // Procesamos en orden INVERSO (del m    s nuevo al m    s viejo)
+    // Procesamos en orden INVERSO (del más nuevo al más viejo)
     const history = data.reverse().map(row => {
-      // Protecci    n de Fechas (Esto suele romper el script si no se hace as    )
+      // Protección de Fechas (Esto suele romper el script si no se hace así)
       let dateStr = "---";
       try {
         if (row[1]) {
@@ -12894,13 +12949,13 @@ function getGlobalHistoryData() {
         }
       } catch(e) { dateStr = "Error Fecha"; }
 
-      // Protecci    n de notas (Tags)
+      // Protección de notas (Tags)
       let rawNotes = String(row[13] || "");
-      // Limpiamos notas t    cnicas internas que ensucian el historial visual
+      // Limpiamos notas técnicas internas que ensucian el historial visual
       let cleanNotes = rawNotes
         .replace(/;? ?Mitigado por sacrificio/g, "")
-        .replace(/;? ?Bounty Regalado!/g, "          Bounty")
-        .replace(/;? ?Partida desastrosa/g, "             Disaster");
+        .replace(/;? ?Bounty Regalado!/g, "Bounty")
+        .replace(/;? ?Partida desastrosa/g, "Disaster");
 
       return {
         id: String(row[0]),
@@ -12948,7 +13003,7 @@ function startPurgeEvent() {
   
   const lastRow = marketSheet.getLastRow();
   if (lastRow > 1) {
-      // Resetear valores: Todos VIVOS, 0 D    as, Sin Objetivo
+      // Resetear valores: Todos VIVOS, 0 Días, Sin Objetivo
       const resetArray = new Array(lastRow - 1).fill(['ALIVE', 0, '']);
       marketSheet.getRange(2, 7, lastRow - 1, 3).setValues(resetArray);
       
@@ -12970,12 +13025,12 @@ function startPurgeEvent() {
   ScriptApp.newTrigger('runThePurge')
       .timeBased()
       .everyDays(1)
-      .atHour(23)       // <--- AQU    : Hora (0 a 23)
-      .nearMinute(50)   // <--- AQU    : Minuto aproximado
+      .atHour(23)       // <--- AQUÍ: Hora (0 a 23)
+      .nearMinute(50)   // <--- AQUÍ: Minuto aproximado
       .create();
       
-  registerNews('EVENT', '             LA PURGA EXPONENCIAL: La presi    n es global. Cada d    a la atm    sfera se vuelve m    s t    xica para todos.');
-  SpreadsheetApp.getUi().alert('        Purga Iniciada. Variable global configurada.');
+  registerNews('EVENT', 'LA PURGA EXPONENCIAL: La presión es global. Cada día la atmósfera se vuelve más tóxica para todos.');
+  SpreadsheetApp.getUi().alert('Purga Iniciada. Variable global configurada.');
 }
 
 function executeDailyPurge() {
@@ -12998,25 +13053,25 @@ function executeDailyPurge() {
       continue; // SE SALVA
     }
 
-    // PENALIZACI     N POR INACTIVIDAD
+    // PENALIZACIÓN POR INACTIVIDAD
     if (p.gamesPlayed < 2) {
-       // Aqu     llamar    as a una funci    n para restar puntos, ej:
+       // Aquí llamarías a una función para restar puntos, ej:
        // applyInactivityPenalty(p.name, -15);
-       registerNews('PURGE', `           **${p.name}** muere por inactividad. Penalizaci    n de -15 pts aplicada.`);
+       registerNews('PURGE', `           **${p.name}** muere por inactividad. Penalización de -15 pts aplicada.`);
     }
 
-    // MENSAJE DE     LTIMA VOLUNTAD
+    // MENSAJE DE ÚLTIMA VOLUNTAD
     const lastWill = p.lastWill || "No tuvo tiempo de decir nada...";
     registerNews('PURGE', `         **${p.name}** ha sido purgado. Su última voluntad: "_${lastWill}_"`);
     
-    // Funci    n que ya tienes para eliminarlo
+    // Función que ya tienes para eliminarlo
     eliminatePlayer(p.name);
   }
 
   // 2. RACHAS Y SUMINISTROS
   survivors.forEach((p, index) => {
-    if (index >= 3) { // Est     a salvo
-      // L    gica para incrementar racha en MARKET_STATUS y dar cofre cada 2 noches
+    if (index >= 3) { // Está a salvo
+      // Lógica para incrementar racha en MARKET_STATUS y dar cofre cada 2 noches
       // if (racha % 2 === 0) giveForgeLoot(p.name);
     }
   });
@@ -13059,13 +13114,13 @@ function assignDailyBounties(sheet) {
     let hunterCount = Math.floor(survivors.length / 3);
     if (hunterCount < 1 && survivors.length >= 2) hunterCount = 1;
 
-    console.log(`         Generando ${hunterCount} contratos de caza para ${survivors.length} supervivientes.`);
+    console.log(`Generando ${hunterCount} contratos de caza para ${survivors.length} supervivientes.`);
 
     // 5. Asignar SOLO a los elegidos
     for(let i=0; i<hunterCount; i++) {
         const hunter = shuffled[i];
         
-        // Elegir v    ctima (un poco alejado en la lista para variedad)
+        // Elegir víctima (un poco alejado en la lista para variedad)
         let targetIndex = (i + hunterCount) % shuffled.length;
         const target = shuffled[targetIndex];
         
@@ -13078,7 +13133,7 @@ function getPurgeRankingData() {
   const props = PropertiesService.getScriptProperties();
   if (props.getProperty('EVENT_PURGE_ACTIVE') !== 'TRUE') return { active: false };
 
-  // --- CONFIGURACI     N AGRESIVA ---
+  // --- CONFIGURACIÓN AGRESIVA ---
   const BASE_PENALTY = 4.0; 
   const EXP_MULTIPLIER = 2.0;
   const MIN_GAMES_TOTAL = 2;    
@@ -13095,17 +13150,17 @@ function getPurgeRankingData() {
 
   // --- INFO DEL CLIMA ---
   const weatherID = props.getProperty('PURGE_WEATHER') || 'NEUTRAL';
-  let weatherInfo = { icon: '         ', name: 'Calma Tensa', desc: 'Sin bonificaciones especiales hoy.' };
+  let weatherInfo = { icon: '😐', name: 'Calma Tensa', desc: 'Sin bonificaciones especiales hoy.' };
 
   switch (weatherID) {
-      case 'BLIND':  weatherInfo = { icon: '               ', name: 'NOCHE CIEGA', desc: 'La Visi    n cuenta DOBLE en la media.   Comprad Pinks!' }; break;
-      case 'BLOOD':  weatherInfo = { icon: '        ', name: 'LUNA DE SANGRE', desc: 'Las Kills otorgan puntuaci    n extra (+0.1 pts/kill).' }; break;
-      case 'SIEGE':  weatherInfo = { icon: '        ', name: 'ASEDIO', desc: 'Derribar Torres otorga gran bonificaci    n (+2.0 pts).' }; break;
-      case 'ASSIST': weatherInfo = { icon: '        ', name: 'SINERGIA', desc: 'Media de Asistencias > 12 otorga +3.0 Pts.' }; break;
-      case 'HUNT':   weatherInfo = { icon: '         ', name: 'CAZA MAYOR', desc: 'Pentakills, Solo Nashor o Inmortal dan +5.0 Pts.' }; break;
-      case 'JUDGE':  weatherInfo = { icon: '             ', name: 'JUICIO FINAL', desc: 'PELIGRO: Cada Derrota resta -2.0 Pts extra.' }; break;
-      case 'MINES':  weatherInfo = { icon: '         ', name: 'CAMPO DE MINAS', desc: 'PELIGRO: Cada Muerte resta -0.5 Pts a la media.' }; break;
-      case 'CALM':   weatherInfo = { icon: '              ', name: 'OJO DE TORMENTA', desc: 'D    a de suerte. La penalización nocturna ser     la mitad.' }; break;
+      case 'BLIND':  weatherInfo = { icon: '🌑', name: 'NOCHE CIEGA', desc: 'La Visión cuenta DOBLE en la media.   Comprad Pinks!' }; break;
+      case 'BLOOD':  weatherInfo = { icon: '🩸', name: 'LUNA DE SANGRE', desc: 'Las Kills otorgan puntuación extra (+0.1 pts/kill).' }; break;
+      case 'SIEGE':  weatherInfo = { icon: '⚔️', name: 'ASEDIO', desc: 'Derribar Torres otorga gran bonificación (+2.0 pts).' }; break;
+      case 'ASSIST': weatherInfo = { icon: '🤝', name: 'SINERGIA', desc: 'Media de Asistencias > 12 otorga +3.0 Pts.' }; break;
+      case 'HUNT':   weatherInfo = { icon: '🏹', name: 'CAZA MAYOR', desc: 'Pentakills, Solo Nashor o Inmortal dan +5.0 Pts.' }; break;
+      case 'JUDGE':  weatherInfo = { icon: '⚖️', name: 'JUICIO FINAL', desc: 'PELIGRO: Cada Derrota resta -2.0 Pts extra.' }; break;
+      case 'MINES':  weatherInfo = { icon: '💣', name: 'CAMPO DE MINAS', desc: 'PELIGRO: Cada Muerte resta -0.5 Pts a la media.' }; break;
+      case 'CALM':   weatherInfo = { icon: '🌀', name: 'OJO DE TORMENTA', desc: 'Día de suerte. La penalización nocturna será la mitad.' }; break;
   }
 
   const ss = SpreadsheetApp.getActive();
@@ -13255,7 +13310,7 @@ function getPurgeRankingData() {
       survivors: survivors, 
       graveyard: graveyard,
       uiInfo: {
-          dayText: `D    A ${daysRunning}`,
+          dayText: `DÍA ${daysRunning}`,
           penaltyText: `ACUMULADO: -${currentTotalToxicity.toFixed(1)} (HOY CAEN -${nextDrop.toFixed(1)})`,
           weather: weatherInfo 
       }
@@ -13263,12 +13318,12 @@ function getPurgeRankingData() {
 }
 
 function runThePurge() {
-  console.log("       EJECUTANDO PURGA (F     RMULA DILUIDA + AGRESIVA)..."); 
+  console.log("EJECUTANDO PURGA (FÓRMULA DILUIDA + AGRESIVA)..."); 
   
   const props = PropertiesService.getScriptProperties();
   if (props.getProperty('EVENT_PURGE_ACTIVE') !== 'TRUE') return;
 
-  // ---               CONFIGURACI     N AGRESIVA ---
+  // ---               CONFIGURACIÓN AGRESIVA ---
   const BASE_PENALTY = 4.0;      // SUBIDO A 4.0 (Antes 0.7)
   const EXP_MULTIPLIER = 2.0;    
   const MIN_GAMES_TOTAL = 2;     
@@ -13276,7 +13331,7 @@ function runThePurge() {
   const BOUNTY_REWARD = 200; 
   // ------------------------
 
-  // 1. C    LCULO DE TIEMPO
+  // 1. CÁLCULO DE TIEMPO
   const startDateStr = props.getProperty('EVENT_PURGE_START');
   const startTime = startDateStr ? new Date(startDateStr).getTime() : new Date().getTime();
   const nowTime = new Date().getTime();
@@ -13296,7 +13351,7 @@ function runThePurge() {
   props.setProperty('PURGE_TOTAL_TOXICITY', String(totalToxicity));
 
   if (typeof registerNews === 'function') {
-      registerNews('INFO', `             NOCHE ${daysRunning} (${currentWeather}): Toxicidad sube -${todayGlobalPenalty.toFixed(1)}. Total Acumulado: -${totalToxicity.toFixed(1)} pts.`);
+      registerNews('INFO', `NOCHE ${daysRunning} (${currentWeather}): Toxicidad sube -${todayGlobalPenalty.toFixed(1)}. Total Acumulado: -${totalToxicity.toFixed(1)} pts.`);
   }
 
   // --- 2. CARGA DE DATOS ---
@@ -13331,7 +13386,7 @@ function runThePurge() {
       }
   }
 
-  // --- 4. M    SCARAS ---
+  // --- 4. MÁSCARAS ---
   const maskMap = {}; 
   if (invSheet && invSheet.getLastRow() > 1) {
       const invData = invSheet.getDataRange().getValues();
@@ -13412,7 +13467,7 @@ function runThePurge() {
       }
   }
 
-  // --- 7. C    LCULO DE NOTA FINAL (F     RMULA NUEVA) ---
+  // --- 7. CÁLCULO DE NOTA FINAL (FÓRMULA NUEVA) ---
   candidates.forEach(c => {
       const total = scoreMap[c.name];
       const games = gamesMap[c.name];
@@ -13428,7 +13483,7 @@ function runThePurge() {
           const avgAssists = s.assists / games;
           const avgDeaths = s.deaths / games;
           
-          if (currentWeather === 'BLIND' && s.vision >= 1.5) { bonusPoints += 2.0; weatherNote = " (                Visi    n)"; }
+          if (currentWeather === 'BLIND' && s.vision >= 1.5) { bonusPoints += 2.0; weatherNote = " (                Visión)"; }
           else if (currentWeather === 'BLOOD' && avgKills >= 11) { bonusPoints += (avgKills * 0.1); weatherNote = " (         Sangre)"; }
           else if (currentWeather === 'SIEGE' && s.siegeTagsCount >= 1) { bonusPoints += 2.0; weatherNote = " (         Asedio)"; }
           else if (currentWeather === 'ASSIST' && avgAssists >= 15) { bonusPoints += 2.0; weatherNote = " (         Sinergia)"; }
@@ -13442,7 +13497,7 @@ function runThePurge() {
       if (sabotagePenalty > 0) {
           if (maskMap[c.name]) {
               sabotagePenalty = 0;
-              sabotageNote = "                 BLOCK";
+              sabotageNote = "BLOCK";
               invSheet.getRange(maskMap[c.name], 3).setValue('USED');
           } else {
               sabotageNote = `            -${sabotagePenalty}`;
@@ -13453,7 +13508,7 @@ function runThePurge() {
           c.sortScore = -9999; 
           c.note = "(AFK)";
       } else {
-          // --- F     RMULA DILUIDA ---
+          // --- FÓRMULA DILUIDA ---
           let netPoints = total - (totalToxicity + sabotagePenalty + extraPenalty);
           let realAvg = netPoints / Math.max(games, MIN_GAMES_TOTAL);
           let finalScore = realAvg + bonusPoints;
@@ -13466,7 +13521,7 @@ function runThePurge() {
   });
 
   // --- 8. FASE BOUNTIES 2.0: DEPREDADOR vs PRESA ---
-  // (Mantengo tu c    digo de Bounties 2.0 que ya ten    as, funciona bien con c.sortScore)
+  // (Mantengo tu código de Bounties 2.0 que ya tenías, funciona bien con c.sortScore)
   let bountyNews = [];
   const candidateMap = {};
   candidates.forEach((c, index) => { candidateMap[c.name] = index; });
@@ -13486,7 +13541,7 @@ function runThePurge() {
                   prey.wallet = Math.max(0, prey.wallet - stealAmount); 
                   marketSheet.getRange(hunter.row, 3).setValue(hunter.wallet);
                   marketSheet.getRange(prey.row, 3).setValue(prey.wallet);
-                  bountyNews.push(`         **${hunter.name}** caz     a ${prey.name}. Le rob     **${stealAmount} G**.`);
+                  bountyNews.push(`         **${hunter.name}** cazó a ${prey.name}. Le robó **${stealAmount} G**.`);
               }
               else if (preyScore > hunterScore) {
                   let counterAmount = Math.floor(hunter.wallet * 0.10);
@@ -13495,7 +13550,7 @@ function runThePurge() {
                   hunter.wallet = Math.max(0, hunter.wallet - counterAmount);
                   marketSheet.getRange(hunter.row, 3).setValue(hunter.wallet);
                   marketSheet.getRange(prey.row, 3).setValue(prey.wallet);
-                  bountyNews.push(`                **${prey.name}** se defendi     de ${hunter.name}. Le quit     **${counterAmount} G**.`);
+                  bountyNews.push(`                **${prey.name}** se defendió de ${hunter.name}. Le quitó **${counterAmount} G**.`);
               }
           }
       }
@@ -13503,10 +13558,10 @@ function runThePurge() {
 
   if (bountyNews.length > 0 && typeof registerNews === 'function') {
       const newsSlice = bountyNews.slice(0, 5).join('\n');
-      registerNews('BOUNTY', `              **REPORTE DE CACER    A:**\n${newsSlice}`);
+      registerNews('BOUNTY', `              **REPORTE DE CACERÍA:**\n${newsSlice}`);
   }
 
-  // --- 9. FASE ELIMINACI     N INTELIGENTE ---
+  // --- 9. FASE ELIMINACIÓN INTELIGENTE ---
   candidates.sort((a, b) => {
       if (a.sortScore !== b.sortScore) return a.sortScore - b.sortScore;
       return a.price - b.price; 
@@ -13547,16 +13602,16 @@ function runThePurge() {
 
       marketSheet.getRange(v.row, 2).setValue(newPrice);
       marketSheet.getRange(v.row, 3).setValue(newWallet);
-      marketSheet.getRange(v.row, 4).setValue('          ');
+      marketSheet.getRange(v.row, 4).setValue('📉');
       marketSheet.getRange(v.row, 7).setValue('ELIMINATED');
       marketSheet.getRange(v.row, 9).setValue(''); 
 
-      const msg = `             ELIMINADO: ${v.name} [${v.note}]. Impuesto: -${taxPaid} G.`;
+      const msg = `ELIMINADO: ${v.name} [${v.note}]. Impuesto: -${taxPaid} G.`;
       console.log(msg);
       if (typeof registerNews === 'function') registerNews('PURGE', msg);
   });
 
-  // --- 10. REPARTO DE BOT    N ---
+  // --- 10. REPARTO DE BOTÍN ---
   if (survivors.length > 0 && lootPool > 0) {
       const reward = lootPool / survivors.length;
       survivors.forEach(s => {
@@ -13564,11 +13619,11 @@ function runThePurge() {
           marketSheet.getRange(s.row, 3).setValue(s.wallet);
       });
       if (typeof registerNews === 'function') {
-          registerNews('DEAL', `                Bot    n repartido: +${reward.toFixed(0)}G a cada superviviente.`);
+          registerNews('DEAL', `Botón repartido: +${reward.toFixed(0)}G a cada superviviente.`);
       }
   }
 
-  // --- 11. PREMIOS VETERAN    A ---
+  // --- 11. PREMIOS VETERANÍA ---
   let chestWinners = [];
   survivors.forEach(s => {
       const newDays = s.days + 1;
@@ -13587,13 +13642,13 @@ function runThePurge() {
   // --- 11.5 CHEQUEO DE VICTORIA ---
   if (survivors.length === 1 && victims.length > 0) {
       const winner = survivors[0];
-      marketSheet.getRange(winner.row, 7).setValue('           WINNER');
+      marketSheet.getRange(winner.row, 7).setValue('WINNER');
       const jackpot = 3000; 
       const newBalance = winner.wallet + jackpot;
       marketSheet.getRange(winner.row, 3).setValue(newBalance);
-      marketSheet.getRange(winner.row, 4).setValue('          ');
+      marketSheet.getRange(winner.row, 4).setValue('👑');
 
-      const winMsg = `                      TENEMOS UN GANADOR! ${winner.name} es el     ltimo superviviente de La Purga. Se lleva el Bote de +${jackpot} G.`;
+      const winMsg = `TENEMOS UN GANADOR! ${winner.name} es el último superviviente de La Purga. Se lleva el Bote de +${jackpot} G.`;
       if (typeof registerNews === 'function') registerNews('WIN', winMsg);
       
       props.setProperty('EVENT_PURGE_ACTIVE', 'FALSE');
@@ -13601,21 +13656,21 @@ function runThePurge() {
       for (const t of triggers) { 
           if (t.getHandlerFunction() === 'runThePurge') ScriptApp.deleteTrigger(t); 
       }
-      SpreadsheetApp.getUi().alert(`          LA PURGA HA TERMINADO.\nGanador: ${winner.name}`);
+      SpreadsheetApp.getUi().alert(`LA PURGA HA TERMINADO.\nGanador: ${winner.name}`);
       return; 
   }
 
-  // --- 12. SORTEO CLIMA MA     ANA ---
+  // --- 12. SORTEO CLIMA MAÑANA ---
   const weathers = [
-      {id: 'NEUTRAL', prob: 24, txt: '          Calma tensa. Sin efectos especiales.'},
-      {id: 'BLIND',   prob: 12, txt: '                NOCHE CIEGA: La visi    n cuenta DOBLE.   Comprad Pinks!'},
-      {id: 'BLOOD',   prob: 13, txt: '         LUNA DE SANGRE: Kills > 11 dan puntos masivos.'},
-      {id: 'SIEGE',   prob: 8, txt: '         ASEDIO: Solo cuentan haza    as de torres.'},
-      {id: 'ASSIST',  prob: 12, txt: '         SINERGIA: Media de Asistencias > 15 otorga +2 Pts.'},
-      {id: 'HUNT',    prob: 5,  txt: '          CAZA MAYOR: Solo cuentan Pentas, Solo Nashor o Inmortal.'},
-      {id: 'JUDGE',   prob: 10, txt: '              JUICIO FINAL: Las derrotas restan -2.0 Puntos EXTRA.'},
-      {id: 'MINES',   prob: 8, txt: '          CAMPO DE MINAS: Cada muerte resta -0.1 Puntos a la media.'},
-      {id: 'CALM',    prob: 8,  txt: '               OJO DE LA TORMENTA: La penalización global ser     la mitad.'}
+      {id: 'NEUTRAL', prob: 24, txt: 'Calma tensa. Sin efectos especiales.'},
+      {id: 'BLIND',   prob: 12, txt: 'NOCHE CIEGA: La visión cuenta DOBLE.   Comprad Pinks!'},
+      {id: 'BLOOD',   prob: 13, txt: 'LUNA DE SANGRE: Kills > 11 dan puntos masivos.'},
+      {id: 'SIEGE',   prob: 8, txt: 'ASEDIO: Solo cuentan hazañas de torres.'},
+      {id: 'ASSIST',  prob: 12, txt: 'SINERGIA: Media de Asistencias > 15 otorga +2 Pts.'},
+      {id: 'HUNT',    prob: 5,  txt: 'CAZA MAYOR: Solo cuentan Pentas, Solo Nashor o Inmortal.'},
+      {id: 'JUDGE',   prob: 10, txt: 'JUICIO FINAL: Las derrotas restan -2.0 Puntos EXTRA.'},
+      {id: 'MINES',   prob: 8, txt: 'CAMPO DE MINAS: Cada muerte resta -0.1 Puntos a la media.'},
+      {id: 'CALM',    prob: 8,  txt: 'OJO DE LA TORMENTA: La penalización global será la mitad.'}
   ];
   
   let roll = Math.random() * 100;
@@ -13628,11 +13683,11 @@ function runThePurge() {
   }
   
   props.setProperty('PURGE_WEATHER', nextWeather.id);
-  if (typeof registerNews === 'function') registerNews('WEATHER', `               PRON     STICO MA     ANA: ${nextWeather.txt}`);
+  if (typeof registerNews === 'function') registerNews('WEATHER', `PRONÓSTICO MAÑANA: ${nextWeather.txt}`);
 
   if (typeof assignDailyBounties === 'function') assignDailyBounties(marketSheet);
   
-  if (typeof logToSheet === 'function') logToSheet("        Purga Completa Ejecutada.");
+  if (typeof logToSheet === 'function') logToSheet("Purga Completa Ejecutada.");
 }
 
 function stopPurgeEvent() {
@@ -13645,17 +13700,17 @@ function stopPurgeEvent() {
 function configurarFechaPurga() {
   const props = PropertiesService.getScriptProperties();
   
-  //            ESCRIBE AQU     LA FECHA DEL LUNES (Formato: A    o-Mes-D    a)
-  // Por ejemplo: Si el lunes fue d    a 26, pon '2026-01-26'
+  //            ESCRIBE AQUÍ LA FECHA DEL LUNES (Formato: Año-Mes-Día)
+  // Por ejemplo: Si el lunes fue día 26, pon '2026-01-26'
   const fechaLunes = '2026-01-26'; 
   
-  // Guardamos la configuraci    n
+  // Guardamos la configuración
   props.setProperty('EVENT_PURGE_START', fechaLunes);
   props.setProperty('EVENT_PURGE_ACTIVE', 'TRUE'); 
   
-  console.log(`        CONFIGURACI     N GUARDADA`);
+  console.log(`CONFIGURACIÓN GUARDADA`);
   console.log(`La Purga ahora empieza a contar desde el: ${fechaLunes}`);
-  console.log(`Si hoy es Jueves, el sistema calcular     3 o 4 d    as de penalización (-6 o -8 pts).`);
+  console.log(`Si hoy es Jueves, el sistema calculará 3 o 4 días de penalización (-6 o -8 pts).`);
 }
 
 function deleteTriggerByName(functionName) {
@@ -13668,7 +13723,7 @@ function deleteTriggerByName(functionName) {
 }
 
 /* ==========================================================
-             EVENTO: LA HORDA DEL VAC    O (COOP GLOBAL)
+             EVENTO: LA HORDA DEL VACÍO (COOP GLOBAL)
    ========================================================== */
 
 function startVoidHorde() {
@@ -13685,13 +13740,13 @@ function startVoidHorde() {
     'VOID_STATUS': 'IN_PROGRESS'
   });
   
-  registerNews('EVENT', `            PORTAL ABIERTO! La Horda del Vacío invade la grieta. Objetivo global: ${TARGET_KILLS} Kills.`);
+  registerNews('EVENT', `PORTAL ABIERTO! La Horda del Vacío invade la grieta. Objetivo global: ${TARGET_KILLS} Kills.`);
   ui.alert('Evento Horda del Vacío INICIADO.');
 }
 
 function updateVoidHordeProgress(killsInMatch) {
    const props = PropertiesService.getScriptProperties();
-   // Solo si el evento est     activo
+   // Solo si el evento está activo
    if (props.getProperty('EVENT_VOID_ACTIVE') !== 'TRUE') return;
    if (props.getProperty('VOID_STATUS') !== 'IN_PROGRESS') return;
 
@@ -13704,7 +13759,7 @@ function updateVoidHordeProgress(killsInMatch) {
    // Check Hito (Solo notificar una vez al completar)
    if (currentKills >= targetKills) {
        props.setProperty('VOID_STATUS', 'VICTORY_PENDING'); // Espera a finalizar para dar premios
-       registerNews('EVENT', `            OBJETIVO ALCANZADO! La comunidad ha logrado ${currentKills}/${targetKills} kills. El portal se cerrar     pronto.`);
+       registerNews('EVENT', `OBJETIVO ALCANZADO! La comunidad ha logrado ${currentKills}/${targetKills} kills. El portal se cerrará pronto.`);
    }
 }
 
@@ -13713,7 +13768,7 @@ function endVoidHorde() {
   const ui = SpreadsheetApp.getUi();
   
   if (props.getProperty('EVENT_VOID_ACTIVE') !== 'TRUE') {
-    ui.alert("El evento no est     activo.");
+    ui.alert("El evento no está activo.");
     return;
   }
 
@@ -13723,7 +13778,7 @@ function endVoidHorde() {
   
   if (current >= target) {
     // --- VICTORIA: COFRE PARA TODOS ---
-    registerNews('EVENT', `         VICTORIA! La Horda ha sido rechazada (${current} kills). Todos reciben un Cofre Hextech.`);
+    registerNews('EVENT', `VICTORIA! La Horda ha sido rechazada (${current} kills). Todos reciben un Cofre Hextech.`);
     
     const invSheet = ss.getSheetByName('INVENTORY');
     const marketSheet = ss.getSheetByName('MARKET_STATUS');
@@ -13736,7 +13791,7 @@ function endVoidHorde() {
 
   } else {
     // --- DERROTA: CRASH DEL MERCADO ---
-    registerNews('CRASH', `           FRACASO. Solo ${current}/${target} kills. El Vacío corrompe la econom    a: -10% en todas las acciones.`);
+    registerNews('CRASH', `FRACASO. Solo ${current}/${target} kills. El Vacío corrompe la economía: -10% en todas las acciones.`);
     
     const marketSheet = ss.getSheetByName('MARKET_STATUS');
     const prices = marketSheet.getRange(2, 2, marketSheet.getLastRow()-1, 1).getValues();
@@ -13745,7 +13800,7 @@ function endVoidHorde() {
        let newPrice = prices[i][0] * 0.85; // -15%
        if(newPrice < 1) newPrice = 1;
        marketSheet.getRange(i+2, 2).setValue(newPrice);
-       marketSheet.getRange(i+2, 4).setValue('          ');
+       marketSheet.getRange(i+2, 4).setValue('📉');
     }
     ui.alert("Derrota. Mercado crasheado.");
   }
@@ -13754,7 +13809,7 @@ function endVoidHorde() {
   props.setProperty('EVENT_VOID_ACTIVE', 'FALSE');
 }
 
-// Funci    n para que la web lea el progreso (Barra de carga)
+// Función para que la web lea el progreso (Barra de carga)
 function getVoidHordeStatus() {
   const props = PropertiesService.getScriptProperties();
   return {
@@ -13764,15 +13819,15 @@ function getVoidHordeStatus() {
   };
 }
 
-/* --- FUNCI     N FALTANTE: ENVIAR ESTADO DE EVENTOS A LA WEB --- */
+/* --- FUNCIÓN FALTANTE: ENVIAR ESTADO DE EVENTOS A LA WEB --- */
 function getActiveEventsForWeb() {
   const props = PropertiesService.getScriptProperties();
   
   return {
     purge: {
       active: props.getProperty('EVENT_PURGE_ACTIVE') === 'TRUE',
-      title: "           LA PURGA",
-      desc: "El peor jugador del d    a perder     el 20% de su oro."
+      title: "LA PURGA",
+      desc: "El peor jugador del día perderá el 20% de su oro."
     },
     voidHorde: {
       active: props.getProperty('EVENT_VOID_ACTIVE') === 'TRUE',
@@ -13789,7 +13844,7 @@ function useInventoryItem(player, itemID) {
   //           FIX: Aumentamos el tiempo de espera de 3000 a 15000 (15 segundos)
   // Esto evita el error "Inventario ocupado" si el sistema va un poco lento.
   if (!lock.tryLock(15000)) {
-      return { success: false, msg: "             El sistema est     saturado. Espera 10 segundos y vuelve a intentar." };
+      return { success: false, msg: "El sistema está saturado. Espera 10 segundos y vuelve a intentar." };
   }
 
   try {
@@ -13812,7 +13867,7 @@ function useInventoryItem(player, itemID) {
 
     if (itemRow === -1) return { success: false, msg: "No tienes este objeto o ya fue usado." };
 
-    // 2. L     GICA DEL COFRE / ONE PIECE
+    // 2. LÓGICA DEL COFRE / ONE PIECE
     if (itemID === 'CHEST_HEXTECH' || itemID === 'ONE_PIECE') { 
        
        // A. Marcar como USADO inmediatamente
@@ -13837,18 +13892,18 @@ function useInventoryItem(player, itemID) {
            const trashGold = 10; 
            newBalance += trashGold;
            marketSheet.getRange(playerRow, 3).setValue(newBalance);
-           rewardMsg = `          Chatarra: El One Piece era mentira. Te dan ${trashGold} G por el cofre vac    o.`;
-           visualWinner = `          Chatarra (${trashGold} G)`;
+           rewardMsg = `Chatarra: El One Piece era mentira. Te dan ${trashGold} G por el cofre vacío.`;
+           visualWinner = `Chatarra (${trashGold} G)`;
        }
        // 2. CONSUMIBLE (25%)
        else if (rng < 50) {
            const items = ['POTION_ELO', 'SOBORNO','ANGEL_GUARD','PACT_STREAK'];
-           const itemNames = {'POTION_ELO': '         Poci    n', 'SOBORNO': '          Soborno', 'ANGEL_GUARD': '                    ngel', 'PACT_STREAK': '          Pacto'};
+           const itemNames = {'POTION_ELO': 'Poción', 'SOBORNO': 'Soborno', 'ANGEL_GUARD': 'ngel', 'PACT_STREAK': 'Pacto'};
            const wonItem = items[Math.floor(Math.random() * items.length)];
            
            invSheet.appendRow([player, wonItem, 'ACTIVE', new Date()]);
            
-           rewardMsg = `          Has encontrado: **${itemNames[wonItem]}**.`;
+           rewardMsg = `Has encontrado: **${itemNames[wonItem]}**.`;
            visualWinner = itemNames[wonItem];
        }
        // 3. ACCIONES (30%)
@@ -13859,7 +13914,7 @@ function useInventoryItem(player, itemID) {
            
            if(portSheet) portSheet.appendRow([player, randomTarget, totalShares, 0]);
            
-           rewardMsg = `          Insider: Encuentras ${totalShares} acciones de ${randomTarget}.`;
+           rewardMsg = `Insider: Encuentras ${totalShares} acciones de ${randomTarget}.`;
            visualWinner = `          ${totalShares}x ${randomTarget}`;
            type = "LUCKY";
        }
@@ -13868,8 +13923,8 @@ function useInventoryItem(player, itemID) {
            const gold = Math.floor(Math.random() * 700) + 800; 
            newBalance += gold;
            marketSheet.getRange(playerRow, 3).setValue(newBalance);
-           rewardMsg = `            Tesoro! Encuentras **${gold} G**.`;
-           visualWinner = `          Saco (${gold} G)`;
+           rewardMsg = `Tesoro! Encuentras **${gold} G**.`;
+           visualWinner = `Saco (${gold} G)`;
        }
        // 5. JACKPOT (1%)
        else {
@@ -13877,7 +13932,7 @@ function useInventoryItem(player, itemID) {
            newBalance += jack;
            marketSheet.getRange(playerRow, 3).setValue(newBalance);
            rewardMsg = `         **  EL ONE PIECE EXISTE!** JACKPOT DE ${jack} G.`;
-           visualWinner = "         ONE PIECE";
+           visualWinner = "ONE PIECE";
            type = "HYPE";
        }
 
@@ -13907,9 +13962,9 @@ function startHotPotato() {
   
   // Limpiar bombas anteriores
   const data = invSheet.getDataRange().getValues();
-  // (Opcional: borrar filas antiguas con HOT_POTATO, aqu     lo simplificamos a    adiendo una nueva)
+  // (Opcional: borrar filas antiguas con HOT_POTATO, aquí lo simplificamos añadiendo una nueva)
   
-  // Elegir una v    ctima aleatoria del Mercado
+  // Elegir una víctima aleatoria del Mercado
   const players = marketSheet.getRange(2, 1, marketSheet.getLastRow()-1, 1).getValues().flat();
   const victim = players[Math.floor(Math.random() * players.length)];
   
@@ -13917,8 +13972,8 @@ function startHotPotato() {
   // Formato: [Player, ItemID, Status, Date]
   invSheet.appendRow([victim, 'HOT_POTATO', 'ACTIVE', new Date()]);
   
-  registerNews('BOMB', `            LA PATATA CALIENTE! Se la ha quedado ${victim}.   Si pierde, EXPLOTA!`);
-  SpreadsheetApp.getUi().alert(`          Bomba entregada a: ${victim}`);
+  registerNews('BOMB', `LA PATATA CALIENTE! Se la ha quedado ${victim}.   Si pierde, EXPLOTA!`);
+  SpreadsheetApp.getUi().alert(`Bomba entregada a: ${victim}`);
 }
 
 /* ------------------------------------------------
@@ -13935,9 +13990,9 @@ function stopHotPotato() {
   const data = invSheet.getDataRange().getValues();
   let deletedCount = 0;
 
-  // Recorremos de abajo a arriba para borrar filas sin romper     ndices
+  // Recorremos de abajo a arriba para borrar filas sin romper índices
   for (let i = data.length - 1; i >= 1; i--) {
-    // Si el objeto es HOT_POTATO y est     ACTIVE
+    // Si el objeto es HOT_POTATO y está ACTIVE
     if (data[i][1] === 'HOT_POTATO' && data[i][2] === 'ACTIVE') {
       invSheet.deleteRow(i + 1); // +1 porque el array empieza en 0 y las filas en 1
       deletedCount++;
@@ -13945,17 +14000,17 @@ function stopHotPotato() {
   }
 
   if (deletedCount > 0) {
-    // Opcional: Avisar en noticias que el admin par     el juego
+    // Opcional: Avisar en noticias que el admin paró el juego
     if (typeof registerNews === 'function') {
-        registerNews('INFO', '         El Admin ha desactivado la Patata Caliente. Nadie explota hoy.');
+        registerNews('INFO', 'El Admin ha desactivado la Patata Caliente. Nadie explota hoy.');
     }
-    ui.alert(`        Evento detenido.\nSe han desactivado ${deletedCount} bomba(s).`);
+    ui.alert(`Evento detenido.\nSe han desactivado ${deletedCount} bomba(s).`);
   } else {
-    ui.alert('              No se encontr     ninguna Patata Caliente activa.');
+    ui.alert('No se encontró ninguna Patata Caliente activa.');
   }
 }
 
-// 2. L     GICA DE PASE O EXPLOSI     N (Llamar dentro de processMatch)
+// 2. LÓGICA DE PASE O EXPLOSIÓN (Llamar dentro de processMatch)
 function handleHotPotato(player, result, matchId) {
   const ss = SpreadsheetApp.getActive();
   const invSheet = ss.getSheetByName('INVENTORY');
@@ -13975,12 +14030,12 @@ function handleHotPotato(player, result, matchId) {
 
   if (bombRow === -1) return; // No tiene la bomba, no hacemos nada
 
-  // B. CASO DERROTA:   EXPLOSI     N!          
+  // B. CASO DERROTA:   EXPLOSIÓN!          
   if (result !== 'Win') {
       // 1. Quitar bomba
       invSheet.getRange(bombRow, 3).setValue('EXPLODED');
       
-      // 2. Aplicar Penalizaci    n (Dinero y Acciones)
+      // 2. Aplicar Penalización (Dinero y Acciones)
       // Buscar fila en mercado
       const mData = marketSheet.getDataRange().getValues();
       let mRow = -1;
@@ -13992,14 +14047,14 @@ function handleHotPotato(player, result, matchId) {
           
           marketSheet.getRange(mRow, 3).setValue(Math.max(0, currentBal - 500)); // 500G
           marketSheet.getRange(mRow, 2).setValue(Math.max(1, currentPrice * 0.85)); // -15% Valor
-          marketSheet.getRange(mRow, 4).setValue('         '); // Icono herido
+          marketSheet.getRange(mRow, 4).setValue('🤕'); // Icono herido
 
           const txSheet = ss.getSheetByName('TRANSACTIONS');
           if(txSheet) {
               txSheet.appendRow([new Date(), 'BOMB_TIMEOUT', player, 'Hot Potato', 1, -500]);
           }
           
-          registerNews('BOOM', `            BOOM! La patata ha explotado en manos de ${player}. Pierde 500G y un 15% de valor.`);
+          registerNews('BOOM', `BOOM! La patata ha explotado en manos de ${player}. Pierde 500G y un 15% de valor.`);
       }
   }
   
@@ -14008,22 +14063,22 @@ function handleHotPotato(player, result, matchId) {
       // 1. Desactivar bomba actual (Pase exitoso)
       invSheet.getRange(bombRow, 3).setValue('PASSED');
       
-      // 2. Encontrar al siguiente v    ctima (El que est     DEBAJO en el ranking)
+      // 2. Encontrar al siguiente víctima (El que está DEBAJO en el ranking)
       const sData = scoresSheet.getDataRange().getValues();
-      // Asumimos que SCORES est     ordenado o lo ordenamos nosotros por puntos
+      // Asumimos que SCORES está ordenado o lo ordenamos nosotros por puntos
       // Filtramos header y ordenamos desc
       const ranking = sData.slice(1).sort((a,b) => b[1] - a[1]).map(r => r[0]);
       
       let myIndex = ranking.indexOf(player);
       let nextIndex = myIndex + 1;
-      if (nextIndex >= ranking.length) nextIndex = 0; // Si es el     ltimo, pasa al primero (ciclo)
+      if (nextIndex >= ranking.length) nextIndex = 0; // Si es el último, pasa al primero (ciclo)
       
       const nextVictim = ranking[nextIndex];
       
       // 3. Dar bomba al siguiente
       invSheet.appendRow([nextVictim, 'HOT_POTATO', 'ACTIVE', new Date()]);
       
-      registerNews('PASS', `           SALVADO! ${player} gana y le pasa la           Patata Caliente a ${nextVictim}.`);
+      registerNews('PASS', `SALVADO! ${player} gana y le pasa la Patata Caliente a ${nextVictim}.`);
   }
 }
 
@@ -14061,19 +14116,19 @@ function startFactionWar() {
 
   const newRows = [];
   
-  // 4. Algoritmo de distribuci    n "Serpiente" (ABBA)
+  // 4. Algoritmo de distribución "Serpiente" (ABBA)
   for (let i = 0; i < data.length; i++) {
     const player = data[i][0];
     const currentPoints = Number(data[i][1]);
     
-    // Distribuci    n: 0->Hex, 1->Chem, 2->Chem, 3->Hex...
+    // Distribución: 0->Hex, 1->Chem, 2->Chem, 3->Hex...
     const isHextech = (i % 4 === 0 || i % 4 === 3); 
     const team = isHextech ? 'HEXTECH' : 'CHEMTECH';
     
     // Empezamos todos como SOLDADOS para que la gente vote al General
     const role = 'SOLDIER'; 
     
-    // IMPORTANTE: A    adimos el '0' al final para la columna de Votos
+    // IMPORTANTE: Añadimos el '0' al final para la columna de Votos
     newRows.push([player, team, currentPoints, role, 0]);
   }
 
@@ -14086,10 +14141,10 @@ function startFactionWar() {
   props.setProperty('EVENT_WAR_ACTIVE', 'TRUE');
   
   if (typeof registerNews === 'function') {
-      registerNews('WAR', '                GUERRA DECLARADA! Equipos formados.   Las urnas para elegir General están abiertas!');
+      registerNews('WAR', 'GUERRA DECLARADA! Equipos formados.   Las urnas para elegir General están abiertas!');
   }
   
-  SpreadsheetApp.getUi().alert(`        Guerra Iniciada.\n- Equipos generados.\n- Columna 'Votes' creada.\n- Marcadores a 0.`);
+  SpreadsheetApp.getUi().alert(`Guerra Iniciada.\n- Equipos generados.\n- Columna 'Votes' creada.\n- Marcadores a 0.`);
 }
 
 function getFactionWarData() {
@@ -14138,14 +14193,14 @@ function getFactionWarData() {
       const pData = manualSheet.getDataRange().getValues();
       for(let i=1; i<pData.length; i++) {
           
-          // Forzamos conversi    n de fecha
+          // Forzamos conversión de fecha
           let mDate = pData[i][0];
           if (!(mDate instanceof Date)) mDate = new Date(mDate);
 
           const player = String(pData[i][1]).trim(); // Limpiamos nombre
           const pts = Number(pData[i][2]);
           
-          // DIAGN     STICO: Si es hello piti, chivamos al log si entra o no
+          // DIAGNÓSTICO: Si es hello piti, chivamos al log si entra o no
           if (player.includes('hello piti') && pts === 300) {
              console.log(`DEBUG PITI: Fecha=${mDate}, WarStart=${warStart},   Entra en fecha?: ${mDate >= warStart}`);
           }
@@ -14190,7 +14245,7 @@ function getFactionWarData() {
           const currentTotal = scoreMap.hasOwnProperty(player) ? scoreMap[player] : startPoints;
           let weeklyGain = currentTotal - startPoints;
 
-          //            APLICAR DEDUCCI     N
+          //            APLICAR DEDUCCIÓN
           const deduction = contrabandMap[player] || 0;
           weeklyGain = weeklyGain - deduction; 
 
@@ -14198,12 +14253,12 @@ function getFactionWarData() {
           let multiplier = 1.0;
           let namePrefix = "";
 
-          if (role === 'GENERAL') { multiplier = 1.5; namePrefix = "       "; }
+          if (role === 'GENERAL') { multiplier = 1.5; namePrefix = "👑"; }
           else if (role === 'TANQUE') {
-              namePrefix = "                ";
+              namePrefix = "🛡️";
               if (weeklyGain < 0) multiplier = 0.5;
           }
-          else if (role === 'ESTRATEGA') { namePrefix = "         "; }
+          else if (role === 'ESTRATEGA') { namePrefix = "🧠"; }
 
           let finalContribution = weeklyGain * multiplier;
 
@@ -14243,7 +14298,7 @@ function checkHotPotatoTimeout() {
   const invData = invSheet.getDataRange().getValues();
   const now = new Date();
   
-  // --- CAMBIO AQU    : 48 HORAS ---
+  // --- CAMBIO AQUÍ: 48 HORAS ---
   const TIMEOUT_HOURS = 48; 
   // -----------------------------
 
@@ -14253,7 +14308,7 @@ function checkHotPotatoTimeout() {
     const player = row[0];
     const itemID = row[1];
     const status = row[2];
-    const dateAcquired = new Date(row[3]); // Columna D es la fecha de adquisici    n
+    const dateAcquired = new Date(row[3]); // Columna D es la fecha de adquisición
 
     // Buscamos bombas que sigan ACTIVAS
     if (itemID === 'HOT_POTATO' && status === 'ACTIVE') {
@@ -14262,13 +14317,13 @@ function checkHotPotatoTimeout() {
       const diffMs = now - dateAcquired;
       const diffHours = diffMs / (1000 * 60 * 60);
 
-      // Si ha pasado m    s de 48 horas sin jugar...   BOOM!
+      // Si ha pasado más de 48 horas sin jugar...   BOOM!
       if (diffHours >= TIMEOUT_HOURS) {
         
         // 1. Marcar como explotada por inactividad
         invSheet.getRange(i + 1, 3).setValue('EXPLODED_AFK');
 
-        // 2. Aplicar Castigo Econ    mico
+        // 2. Aplicar Castigo Económico
         const marketData = marketSheet.getDataRange().getValues();
         let mRow = -1;
         
@@ -14283,11 +14338,11 @@ function checkHotPotatoTimeout() {
             // Castigo: -500G y -15% Valor
             marketSheet.getRange(mRow, 3).setValue(Math.max(0, currentBal - 500)); 
             marketSheet.getRange(mRow, 2).setValue(Math.max(1, currentPrice * 0.85)); 
-            marketSheet.getRange(mRow, 4).setValue('         '); // Icono herido
+            marketSheet.getRange(mRow, 4).setValue('🤕'); // Icono herido
             
             // 3. Notificar (Mensaje actualizado)
             if (typeof registerNews === 'function') {
-                registerNews('BOOM', `         TIEMPO AGOTADO! La patata explot     en manos de ${player} por inactividad (+48h sin jugar).`);
+                registerNews('BOOM', `TIEMPO AGOTADO! La patata explotó en manos de ${player} por inactividad (+48h sin jugar).`);
             }
         }
         
@@ -14310,7 +14365,7 @@ function endFactionWar() {
   if (hScore > cScore) winningTeam = 'HEXTECH';
   else if (cScore > hScore) winningTeam = 'CHEMTECH';
   else {
-      registerNews('WAR', '         La Guerra ha terminado en EMPATE. Nadie pierde dinero.');
+      registerNews('WAR', 'La Guerra ha terminado en EMPATE. Nadie pierde dinero.');
       props.setProperty('EVENT_WAR_ACTIVE', 'FALSE');
       return;
   }
@@ -14351,7 +14406,7 @@ function endFactionWar() {
   let lootPool = 5000; // Bote base del Admin
   let winnersCount = 0;
   
-  // --- FASE 1: RECAUDACI     N (PERDEDORES) ---
+  // --- FASE 1: RECAUDACIÓN (PERDEDORES) ---
   for (let i=1; i<marketData.length; i++) {
       const player = marketData[i][0];
       const team = playerTeam[player];
@@ -14360,25 +14415,25 @@ function endFactionWar() {
           const currentPrice = Number(marketData[i][1]);
           const currentWallet = Number(marketData[i][2]);
           
-          // --- C    LCULO DEL 10% DEL PATRIMONIO ---
+          // --- CÁLCULO DEL 10% DEL PATRIMONIO ---
           const stocksValue = stockWealthMap[player] || 0;
           const netWorth = currentWallet + stocksValue; // Dinero + Acciones
           
-          // El impuesto es el 10% del total, pero m    nimo 500G para que duela algo
+          // El impuesto es el 10% del total, pero mínimo 500G para que duela algo
           let tax = Math.floor(netWorth * 0.10); 
           // Aplicar castigo al Wallet (Se queda a 0 si no tiene suficiente, no vende acciones auto)
           let newWallet = Math.max(0, currentWallet - tax);
           
-          // El Loot Pool crece con el impuesto te    rico (El banco pone la diferencia si el jugador est     arruinado)
+          // El Loot Pool crece con el impuesto teórico (El banco pone la diferencia si el jugador está arruinado)
           lootPool += tax; 
           
-          // Castigo a la acci    n (-25% valor)
+          // Castigo a la acción (-25% valor)
           let newPrice = currentPrice * 0.75;
           if (newPrice < 1) newPrice = 1;
 
           marketSheet.getRange(i+1, 2).setValue(newPrice);
           marketSheet.getRange(i+1, 3).setValue(newWallet);
-          marketSheet.getRange(i+1, 4).setValue('         '); // Icono herido
+          marketSheet.getRange(i+1, 4).setValue('🤕'); // Icono herido
           
           Logger.log(`PERDEDOR: ${player} | Patrimonio: ${netWorth} | Impuesto: ${tax}`);
 
@@ -14404,22 +14459,22 @@ function endFactionWar() {
           // 2. ENTREGA DE PREMIO MONETARIO
           let newWallet = currentWallet + prizePerWinner;
 
-          // 3. ENTREGA DEL     TEM "ONE_PIECE"
-          let newItemStatus = '         ONE_PIECE'; 
+          // 3. ENTREGA DEL ÍTEM "ONE_PIECE"
+          let newItemStatus = 'ONE_PIECE'; 
 
           // Guardamos datos
           marketSheet.getRange(i+1, 2).setValue(newPrice);
           marketSheet.getRange(i+1, 3).setValue(newWallet);
           marketSheet.getRange(i+1, 4).setValue(newItemStatus); 
           
-          // NOTA: Si usas la hoja INVENTORY separada, a    ade aqu    :
+          // NOTA: Si usas la hoja INVENTORY separada, añade aquí:
           // const invSheet = ss.getSheetByName('INVENTORY');
           // invSheet.appendRow([player, 'ONE_PIECE', 'ACTIVE', new Date()]);
       }
   }
 
   const loserTeam = winningTeam === 'HEXTECH' ? 'CHEMTECH' : 'HEXTECH';
-  registerNews('WAR_END', `                            EL ONE PIECE EXISTE! ${winningTeam} gana ${prizePerWinner.toFixed(0)}G (Bot    n acumulado), sus acciones suben un 10% y obtienen un Cofre.`);
+  registerNews('WAR_END', `EL ONE PIECE EXISTE! ${winningTeam} gana ${prizePerWinner.toFixed(0)}G (Botón acumulado), sus acciones suben un 10% y obtienen un Cofre.`);
   
   props.setProperty('EVENT_WAR_ACTIVE', 'FALSE');
   SpreadsheetApp.getUi().alert(`Guerra finalizada.\nGanador: ${winningTeam}\nPremio por cabeza: ${prizePerWinner.toFixed(0)} G`);
@@ -14429,7 +14484,7 @@ function endFactionWar() {
                   MEJORA VISUAL: CLIMA DEL MERCADO (SKIN)
    ========================================================== */
 
-// A    adir esta l    gica dentro de tu funci    n existente 'getMarketData' o crear una nueva para consultar el estado
+// Añadir esta lógica dentro de tu función existente 'getMarketData' o crear una nueva para consultar el estado
 function getMarketMood() {
     const props = PropertiesService.getScriptProperties();
     const isPurge = props.getProperty('EVENT_PURGE_ACTIVE') === 'TRUE';
@@ -14458,7 +14513,7 @@ function getProcessedMatchIds() {
   
   // Leemos la Columna A (MatchID) entera
   const data = sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues();
-  // Aplanamos el array 2D a 1D y filtramos vac    os
+  // Aplanamos el array 2D a 1D y filtramos vacíos
   return data.flat().filter(String);
 }
 
@@ -14483,15 +14538,15 @@ function removeDuplicateMatches() {
     }
   }
 
-  // Borrar de abajo hacia arriba para no romper     ndices
+  // Borrar de abajo hacia arriba para no romper índices
   if (rowsToDelete.length > 0) {
     Logger.log(`Eliminando ${rowsToDelete.length} duplicados...`);
     rowsToDelete.reverse().forEach(row => {
        sheet.deleteRow(row);
     });
-    SpreadsheetApp.getUi().alert(`         Se han eliminado ${rowsToDelete.length} filas duplicadas.`);
+    SpreadsheetApp.getUi().alert(`Se han eliminado ${rowsToDelete.length} filas duplicadas.`);
   } else {
-    SpreadsheetApp.getUi().alert(`        No se encontraron duplicados.`);
+    SpreadsheetApp.getUi().alert(`No se encontraron duplicados.`);
   }
 }
 
@@ -14507,11 +14562,11 @@ function weeklyResetPlayers() {
   const lastRow = sheet.getLastRow();
   if (lastRow < 2) return;
   
-  // Reactiva a todos poniendo "S    " en la columna E (5)
+  // Reactiva a todos poniendo "S" en la columna E (5)
   // Sobrescribe cualquier "Cupo (15)" o "No" que hubiera.
-  sheet.getRange(2, 5, lastRow - 1, 1).setValue("S    ");
+  sheet.getRange(2, 5, lastRow - 1, 1).setValue("S");
   
-  logToSheet("           RESET SEMANAL: Cupos reiniciados.   A jugar!");
+  logToSheet("RESET SEMANAL: Cupos reiniciados.   A jugar!");
 }
 
 /* ==========================================================
@@ -14526,14 +14581,14 @@ function cleanUpLogs() {
   const maxRowsToKeep = 500; // Guardar solo las últimas 500 líneas
   const lastRow = logSheet.getLastRow();
 
-  // Si hay m    s filas de las que queremos guardar (+1 por el encabezado)
+  // Si hay más filas de las que queremos guardar (+1 por el encabezado)
   if (lastRow > (maxRowsToKeep + 1)) {
     const rowsToDelete = lastRow - maxRowsToKeep - 1;
     // Borramos desde la fila 2 (respetando encabezado) hacia abajo
     logSheet.deleteRows(2, rowsToDelete);
     
-    // A    adimos una nota de que se limpi    
-    logSheet.appendRow([new Date(), `         Limpieza autom    tica: Se borraron ${rowsToDelete} filas antiguas.`]);
+    // Añadimos una nota de que se limpió
+    logSheet.appendRow([new Date(), `Limpieza automática: Se borraron ${rowsToDelete} filas antiguas.`]);
     console.log(`Logs limpiados. Se borraron ${rowsToDelete} filas.`);
   }
 }
@@ -14544,8 +14599,8 @@ function TEST_DIAGNOSTICO() {
   const playersSheet = ss.getSheetByName("PLAYERS");
   const cfg = readConfigMap(); // Lee tu config
   
-  Logger.log("=== INICIO DIAGN     STICO ===");
-  Logger.log(`1. Configuración le    da:`);
+  Logger.log("=== INICIO DIAGNÓSTICO ===");
+  Logger.log(`1. Configuración leída:`);
   Logger.log(`   - Región: ${cfg.riot_region}`);
   Logger.log(`   - Colas: ${cfg.queue_filter}`);
   Logger.log(`   - API Key (primeros 5 chars): ${getApiKey().substring(0,5)}...`);
@@ -14554,7 +14609,7 @@ function TEST_DIAGNOSTICO() {
   Logger.log(`2. Total filas en PLAYERS: ${playersData.length}`);
 
   if (playersData.length <= 1) {
-    Logger.log("       ERROR: No hay jugadores en la hoja (solo encabezados).");
+    Logger.log("ERROR: No hay jugadores en la hoja (solo encabezados).");
     return;
   }
 
@@ -14569,11 +14624,11 @@ function TEST_DIAGNOSTICO() {
   Logger.log(`   - Activo (Celda E${i+1}): "${active}"`);
 
   if (String(active).toLowerCase() === 'no' || String(active).toLowerCase() === 'false') {
-    Logger.log("       ERROR: El jugador est     marcado como INACTIVO en el Excel.");
+    Logger.log("ERROR: El jugador está marcado como INACTIVO en el Excel.");
     return;
   }
 
-  // 4. PRUEBA DE CONEXI     N REAL A RIOT
+  // 4. PRUEBA DE CONEXIÓN REAL A RIOT
   Logger.log("4. Intentando conectar con Riot API...");
   const region = cfg.riot_region || 'europe';
   // Probamos SoloQ (420)
@@ -14587,32 +14642,32 @@ function TEST_DIAGNOSTICO() {
     const code = res.getResponseCode();
     const content = res.getContentText();
 
-    Logger.log(`   - C    digo Respuesta HTTP: ${code}`);
+    Logger.log(`   - Código Respuesta HTTP: ${code}`);
     
     if (code === 200) {
       const matches = JSON.parse(content);
-      Logger.log(`                XITO: La API devolvi     ${matches.length} partidas.`);
+      Logger.log(`XITO: La API devolvió ${matches.length} partidas.`);
       Logger.log(`   - IDs: ${JSON.stringify(matches)}`);
       
       if (matches.length === 0) {
-        Logger.log("                AVISO: La API funciona, pero dice que este jugador no tiene partidas recientes en SoloQ.");
-        Logger.log("   ->   Ha jugado en los     ltimos d    as?   Es la regi    n correcta?");
+        Logger.log("AVISO: La API funciona, pero dice que este jugador no tiene partidas recientes en SoloQ.");
+        Logger.log("   ->   Ha jugado en los últimos días?   Es la región correcta?");
       }
     } else if (code === 403) {
-      Logger.log("          ERROR 403: API KEY CADUCADA O INV    LIDA.");
-      Logger.log("   -> Soluci    n: Regenera la key en developer.riotgames.com");
+      Logger.log("ERROR 403: API KEY CADUCADA O INVÁLIDA.");
+      Logger.log("   -> Solución: Regenera la key en developer.riotgames.com");
     } else {
-      Logger.log(`          ERROR API: ${content}`);
+      Logger.log(`ERROR API: ${content}`);
     }
 
   } catch (e) {
-    Logger.log(`          EXCEPCI     N AL CONECTAR: ${e.message}`);
+    Logger.log(`EXCEPCIÓN AL CONECTAR: ${e.message}`);
   }
-  Logger.log("=== FIN DIAGN     STICO ===");
+  Logger.log("=== FIN DIAGNÓSTICO ===");
 }
 
 /* ==============================================
-                   HERRAMIENTA DE REPARACI     N DE JUGADORES (V2 BLINDADA)
+                   HERRAMIENTA DE REPARACIÓN DE JUGADORES (V2 BLINDADA)
    ============================================== */
 function forceFillPuuids() {
   const ss = SpreadsheetApp.getActive();
@@ -14621,7 +14676,7 @@ function forceFillPuuids() {
   const apiKey = getApiKey(); 
   const regionAccount = "europe"; 
 
-  Logger.log("          Iniciando reparaci    n de PUUIDs...");
+  Logger.log("Iniciando reparación de PUUIDs...");
 
   for (let i = 1; i < data.length; i++) {
     const name = String(data[i][0]).trim();
@@ -14629,7 +14684,7 @@ function forceFillPuuids() {
     const currentPuuid = String(data[i][2]).trim();
 
     if (name && (!currentPuuid || currentPuuid === "")) {
-      Logger.log(`          Buscando PUUID para: ${name} #${tag}...`);
+      Logger.log(`Buscando PUUID para: ${name} #${tag}...`);
       
       try {
         const url = `https://${regionAccount}.api.riotgames.com/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(name)}/${encodeURIComponent(tag)}`;
@@ -14645,22 +14700,22 @@ function forceFillPuuids() {
           sheet.getRange(i + 1, 3).setValue(newPuuid);
           SpreadsheetApp.flush(); // <---   ESTO ES LA CLAVE!
           
-          Logger.log(`           Guardado: ${newPuuid}`);
+          Logger.log(`Guardado: ${newPuuid}`);
         } else {
-          Logger.log(`          Error ${code}: ${res.getContentText()}`);
+          Logger.log(`Error ${code}: ${res.getContentText()}`);
           if (code === 403) break; 
         }
       } catch (e) {
-        Logger.log(`          Excepci    n: ${e.message}`);
+        Logger.log(`Excepción: ${e.message}`);
       }
       Utilities.sleep(1200); 
     }
   }
-  Logger.log("        Proceso finalizado. Revisa la hoja PLAYERS.");
+  Logger.log("Proceso finalizado. Revisa la hoja PLAYERS.");
 }
 
 // ==========================================
-//            CONTROL DE L    MITE SEMANAL (15 PARTIDAS)
+//            CONTROL DE LÍMITE SEMANAL (15 PARTIDAS)
 // ==========================================
 function checkWeeklyLimits() {
   const ss = SpreadsheetApp.getActive();
@@ -14678,24 +14733,24 @@ function checkWeeklyLimits() {
     const isActive = row[4];       // Columna E (Active)
     const totalGames = Number(row[6]); // Columna G (TotalGames)
 
-    // L     GICA:
-    // 1. Si est     activo ('Si')
+    // LÓGICA:
+    // 1. Si está activo ('Si')
     // 2. Y tiene partidas jugadas (> 0)
-    // 3. Y el n    mero es m    ltiplo de 15 (residuo de la divisi    n es 0)
+    // 3. Y el número es múltiplo de 15 (residuo de la división es 0)
     if (isActive === 'Si' && totalGames > 0 && totalGames % 15 === 0) {
       
       // Desactivamos al jugador
       // (index + 2 porque el array empieza en 0 y la hoja tiene cabecera en fila 1)
       sheet.getRange(index + 2, 5).setValue('No'); 
       
-      Logger.log(`           L    MITE ALCANZADO: ${name} lleva ${totalGames} partidas. Desactivado.`);
+      Logger.log(`LÍMITE ALCANZADO: ${name} lleva ${totalGames} partidas. Desactivado.`);
     }
   });
 }
 
 
 /* ===============================================================
-                   HERRAMIENTA DE REPARACI     N: RECALCULAR RACHAS Y TOTALES (V3 SAFE)
+                   HERRAMIENTA DE REPARACIÓN: RECALCULAR RACHAS Y TOTALES (V3 SAFE)
    =============================================================== */
 function forceRecalculatePlayerStats() {
   const ss = SpreadsheetApp.getActive();
@@ -14707,9 +14762,9 @@ function forceRecalculatePlayerStats() {
     return;
   }
 
-  // --- CORRECCI     N: FORZAMOS FECHA AL 1 DE ENERO DE 2026 ---
+  // --- CORRECCIÓN: FORZAMOS FECHA AL 1 DE ENERO DE 2026 ---
   const seasonStart = new Date('2026-01-01T00:00:00Z'); 
-  console.log(`           Iniciando rec    lculo total desde: ${seasonStart.toISOString()}`);
+  console.log(`Iniciando recálculo total desde: ${seasonStart.toISOString()}`);
 
   // 2. LEER DATOS
   const matchesData = matchesSheet.getDataRange().getValues();
@@ -14726,7 +14781,7 @@ function forceRecalculatePlayerStats() {
     }
   }
 
-  // 3. PROCESAR PARTIDAS (CRONOL     GICAMENTE)
+  // 3. PROCESAR PARTIDAS (CRONOLÓGICAMENTE)
   const sortedMatches = matchesData.slice(1).sort((a, b) => new Date(a[1]) - new Date(b[1]));
   let processedCount = 0;
 
@@ -14738,7 +14793,7 @@ function forceRecalculatePlayerStats() {
 
     if (matchDate >= seasonStart) {
       if (playerStats[playerName]) {
-        // A. Sumar Total Hist    rico
+        // A. Sumar Total Histórico
         playerStats[playerName].total++;
         playerStats[playerName].lastMatchId = matchId;
 
@@ -14783,7 +14838,7 @@ function forceRecalculatePlayerStats() {
       playersSheet.getRange(2, 4, lastMatchCol.length, 1).setValues(lastMatchCol); 
   }
 
-  const msg = `        Rec    lculo total finalizado. ${processedCount} partidas procesadas.`;
+  const msg = `Recálculo total finalizado. ${processedCount} partidas procesadas.`;
   console.log(msg);
   logToSheet(msg);
 
@@ -14791,11 +14846,11 @@ function forceRecalculatePlayerStats() {
   try {
     SpreadsheetApp.getUi().alert(msg);
   } catch (e) {
-    // Si falla (trigger autom    tico), no hacemos nada, ya se logue    .
+    // Si falla (trigger automático), no hacemos nada, ya se logueó.
   }
 }
 
-/* ----------------- RESOLUCI     N DE PATROCINIOS (SPONSORS) ----------------- */
+/* ----------------- RESOLUCIÓN DE PATROCINIOS (SPONSORS) ----------------- */
 function checkSponsorships(targetPlayer, result) {
   const ss = SpreadsheetApp.getActive();
   const sponsorSheet = ss.getSheetByName('SPONSORSHIPS');
@@ -14807,10 +14862,10 @@ function checkSponsorships(targetPlayer, result) {
   const sData = sponsorSheet.getDataRange().getValues();
   const marketData = marketSheet.getDataRange().getValues();
   
-  // Mapa r    pido para encontrar la fila del inversor en MARKET_STATUS
+  // Mapa rápido para encontrar la fila del inversor en MARKET_STATUS
   const walletMap = {}; 
   for (let i = 1; i < marketData.length; i++) {
-    walletMap[marketData[i][0]] = i + 1; // Guardamos el n    mero de fila
+    walletMap[marketData[i][0]] = i + 1; // Guardamos el número de fila
   }
 
   // Recorremos los patrocinios buscando al jugador que acaba de jugar
@@ -14821,7 +14876,7 @@ function checkSponsorships(targetPlayer, result) {
     const amount = Number(row[2]);
     const status = row[3];
 
-    // Condici    n: Que sea el jugador objetivo Y que el patrocinio est     ACTIVO
+    // Condición: Que sea el jugador objetivo Y que el patrocinio está ACTIVO
     if (target === targetPlayer && status === 'ACTIVE') {
        
        if ((String(result) || '').includes('Win')) {
@@ -14836,14 +14891,14 @@ function checkSponsorships(targetPlayer, result) {
              // 1. Marcar como PAGADO en la hoja SPONSORSHIPS
              sponsorSheet.getRange(i + 1, 4).setValue('WON');
              
-             // 2. Registrar transacci    n
+             // 2. Registrar transacción
              if (txSheet) {
                  txSheet.appendRow([new Date(), 'SPONSOR_WIN', investor, target, 1, payout]);
              }
              
              // 3. Notificar
              if (typeof registerNews === 'function') {
-                 registerNews('DEAL', `            APUESTA GANADA! ${investor} recibe ${payout} G gracias a la victoria de ${target}.`);
+                 registerNews('DEAL', `APUESTA GANADA! ${investor} recibe ${payout} G gracias a la victoria de ${target}.`);
              }
           }
        } else {
@@ -14852,9 +14907,9 @@ function checkSponsorships(targetPlayer, result) {
           sponsorSheet.getRange(i + 1, 4).setValue('LOST');
           
           if (typeof registerNews === 'function') {
-             // Solo notificamos si la inversi    n fue grande (>500) para no spamear
+             // Solo notificamos si la inversión fue grande (>500) para no spamear
              if (amount >= 500) {
-                 registerNews('DEAL', `          INVERSI     N FALLIDA: ${investor} pierde sus ${amount} G. ${target} ha perdido la partida.`);
+                 registerNews('DEAL', `INVERSIÓN FALLIDA: ${investor} pierde sus ${amount} G. ${target} ha perdido la partida.`);
              }
           }
        }
@@ -14867,8 +14922,8 @@ function checkSponsorships(targetPlayer, result) {
 function resetActiveRivals() {
   const ui = SpreadsheetApp.getUi();
   const response = ui.alert(
-     '             REINICIAR DUELOS',
-     '  Seguro que quieres poner todos los marcadores de Rivales a 0-0?\n\nEsto NO borrar     los puntos del Ranking global, solo reiniciar     el progreso del duelo de esta semana.',
+     'REINICIAR DUELOS',
+     '  Seguro que quieres poner todos los marcadores de Rivales a 0-0?\n\nEsto NO borrará los puntos del Ranking global, solo reiniciará el progreso del duelo de esta semana.',
      ui.ButtonSet.YES_NO
   );
 
@@ -14893,26 +14948,26 @@ function resetActiveRivals() {
      }
   }
 
-  // Escribimos todo de golpe (mucho m    s r    pido)
+  // Escribimos todo de golpe (mucho más rápido)
   sheet.getRange(1, 1, data.length, data[0].length).setValues(data);
   
   if (typeof registerNews === 'function') {
-      registerNews('INFO', '           El     rbitro ha reiniciado los marcadores de Rivales.   Todo empieza de nuevo!');
+      registerNews('INFO', 'El árbitro ha reiniciado los marcadores de Rivales.   Todo empieza de nuevo!');
   }
 
-  ui.alert('        Duelos reiniciados a 0-0.');
+  ui.alert('Duelos reiniciados a 0-0.');
 }
 
 
 function getChampOceanStatus(playerName) {
   // 1. Accedemos a la hoja CORRECTA
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = ss.getSheetByName('KNOWN_CHAMPS'); // Nombre exacto de tu pesta    a
+  const sheet = ss.getSheetByName('KNOWN_CHAMPS'); // Nombre exacto de tu pestaña
   
   if (!sheet) return { count: 0, percent: 0, error: "Hoja no encontrada" };
 
-  // 2. Leemos todos los datos de una vez (M    s r    pido)
-  // Asumimos seg    n tu foto: Columna B = Nombre (    ndice 1), Columna C = Campeones (    ndice 2)
+  // 2. Leemos todos los datos de una vez (Más rápido)
+  // Asumimos según tu foto: Columna B = Nombre (    ndice 1), Columna C = Campeones (    ndice 2)
   const data = sheet.getDataRange().getValues();
   
   let champString = "";
@@ -14933,15 +14988,15 @@ function getChampOceanStatus(playerName) {
     return { count: 0, percent: 0, list: [] };
   }
 
-  // 4. Procesamos la lista (Separar por comas y contar     nicos)
+  // 4. Procesamos la lista (Separar por comas y contar únicos)
   let champList = [];
   if (champString && champString.trim() !== "") {
     champList = champString.split(',')
       .map(c => c.trim())       // Quitar espacios alrededor de nombres
-      .filter(c => c !== "");   // Quitar vac    os
+      .filter(c => c !== "");   // Quitar vacíos
   }
 
-  // Usamos Set para asegurar que no haya repetidos, aunque el CSV ya deber    a estar limpio
+  // Usamos Set para asegurar que no haya repetidos, aunque el CSV ya debería estar limpio
   const uniqueChamps = [...new Set(champList)];
   const currentCount = uniqueChamps.length;
   
@@ -14970,7 +15025,7 @@ function forceUpdateKnownChamps() {
   const knownSheet = ss.getSheetByName('KNOWN_CHAMPS');
 
   if (!matchesSheet || !playersSheet || !knownSheet) {
-    SpreadsheetApp.getUi().alert("       Error: Faltan hojas necesarias (MATCHES, PLAYERS o KNOWN_CHAMPS).");
+    SpreadsheetApp.getUi().alert("Error: Faltan hojas necesarias (MATCHES, PLAYERS o KNOWN_CHAMPS).");
     return;
   }
 
@@ -14986,7 +15041,7 @@ function forceUpdateKnownChamps() {
   pData.forEach(row => {
     const name = String(row[0]).trim();
     const puuid = String(row[2]).trim();
-    // Usamos el nombre en min    sculas como clave para evitar errores de may    sculas
+    // Usamos el nombre en minúsculas como clave para evitar errores de mayúsculas
     if (name) {
       playerMap[name.toLowerCase()] = { 
         realName: name, 
@@ -15002,7 +15057,7 @@ function forceUpdateKnownChamps() {
     return;
   }
 
-  // Leemos: Col C (Jugador) y Col D (Campe    n)
+  // Leemos: Col C (Jugador) y Col D (Campeón)
   // Indices: 2 y 3 respectivamente en el array
   const mData = matchesSheet.getRange(2, 1, mLastRow - 1, 4).getValues();
   
@@ -15012,7 +15067,7 @@ function forceUpdateKnownChamps() {
     const player = String(row[2]).trim().toLowerCase();
     const champion = String(row[3]).trim();
 
-    // Si tenemos jugador y campe    n v    lido
+    // Si tenemos jugador y campeón válido
     if (player && champion && champion !== "" && champion !== "undefined") {
       if (!poolMap[player]) {
         poolMap[player] = new Set();
@@ -15034,8 +15089,8 @@ function forceUpdateKnownChamps() {
       // Formato: [PUUID, SummonerName, ChampionsCSV]
       output.push([pInfo.puuid, pInfo.realName, uniqueChamps]);
     } else {
-      // Si el jugador est     en MATCHES pero no en PLAYERS (raro, pero posible)
-      // Lo a    adimos sin PUUID o lo ignoramos. Aqu     lo a    adimos con PUUID vac    o por seguridad.
+      // Si el jugador está en MATCHES pero no en PLAYERS (raro, pero posible)
+      // Lo añadimos sin PUUID o lo ignoramos. Aquí lo añadimos con PUUID vacío por seguridad.
       const uniqueChamps = Array.from(poolMap[pKey]).sort().join(",");
       // Intentamos capitalizar el nombre key
       const displayName = pKey.charAt(0).toUpperCase() + pKey.slice(1);
@@ -15050,10 +15105,10 @@ function forceUpdateKnownChamps() {
   if (output.length > 0) {
     knownSheet.getRange(2, 1, output.length, 3).setValues(output);
     const count = output.length;
-    Logger.log(`        KNOWN_CHAMPS actualizado. ${count} jugadores procesados.`);
-    SpreadsheetApp.getUi().alert(`        Champion Pool actualizada.\nSe han procesado ${count} jugadores basados en el historial.`);
+    Logger.log(`KNOWN_CHAMPS actualizado. ${count} jugadores procesados.`);
+    SpreadsheetApp.getUi().alert(`Champion Pool actualizada.\nSe han procesado ${count} jugadores basados en el historial.`);
   } else {
-    SpreadsheetApp.getUi().alert("             No se encontraron datos para actualizar.");
+    SpreadsheetApp.getUi().alert("No se encontraron datos para actualizar.");
   }
 }
 
@@ -15065,15 +15120,15 @@ function syncMissionStateSheet() {
   const knownSheet = ss.getSheetByName('KNOWN_CHAMPS');
 
   if (!stateSheet || !missionsSheet || !knownSheet) {
-    Logger.log("       Error: Faltan hojas (MISSION_STATE, MISSIONS o KNOWN_CHAMPS).");
+    Logger.log("Error: Faltan hojas (MISSION_STATE, MISSIONS o KNOWN_CHAMPS).");
     return;
   }
 
   // 1. OBTENER METAS (TARGETS) DE TODAS LAS MISIONES
-  // Mapa: ID_MISION -> Meta Num    rica (Columna E de MISSIONS)
+  // Mapa: ID_MISION -> Meta Numérica (Columna E de MISSIONS)
   const missionTargets = {};
   const missionsData = missionsSheet.getDataRange().getValues();
-  // Asumimos que la meta est     en la columna E (    ndice 4) y el ID en la A (    ndice 0)
+  // Asumimos que la meta está en la columna E (    ndice 4) y el ID en la A (    ndice 0)
   for (let i = 1; i < missionsData.length; i++) {
     let mID = String(missionsData[i][0]).trim();
     let mTarget = Number(missionsData[i][4]); 
@@ -15095,7 +15150,7 @@ function syncMissionStateSheet() {
   const stateRange = stateSheet.getDataRange();
   const stateValues = stateRange.getValues();
   
-  //     ndices basados en tus im    genes (B=Player, C=ID, D=Status, E=Value)
+  //     ndices basados en tus imágenes (B=Player, C=ID, D=Status, E=Value)
   const COL_PLAYER = 1; 
   const COL_MISSION = 2;
   const COL_STATUS = 3;
@@ -15111,34 +15166,34 @@ function syncMissionStateSheet() {
 
     let target = missionTargets[missionID];
 
-    // --- A. ARREGLO ESPEC    FICO CHAMP_OCEAN (Sincronizar CSV) ---
+    // --- A. ARREGLO ESPECÍFICO CHAMP_OCEAN (Sincronizar CSV) ---
     if (missionID.includes('CHAMP_OCEAN')) {
       let realCSV = playerChampionsMap[player] || "";
       stateValues[i][COL_VALUE] = realCSV; // Actualizamos la lista
       currentValue = realCSV; // Para que el chequeo de abajo use el dato nuevo
     }
 
-    // --- B. CHEQUEO GENERAL DE FINALIZACI     N ---
-    // Si la misi    n tiene una meta num    rica definida
+    // --- B. CHEQUEO GENERAL DE FINALIZACIÓN ---
+    // Si la misión tiene una meta numérica definida
     if (target > 0) {
       let currentCount = 0;
 
       // Si el valor es una lista separada por comas (Ej: "Top,Mid,Jungle")
       if (currentValue.includes(',')) {
-        // Limpiamos y contamos     nicos
+        // Limpiamos y contamos únicos
         let list = currentValue.split(',').filter(x => x && x.trim().length > 0);
         currentCount = new Set(list).size;
       } 
-      // Si el valor es un n    mero simple (Ej: "33")
+      // Si el valor es un número simple (Ej: "33")
       else if (!isNaN(parseFloat(currentValue))) {
         currentCount = Number(currentValue);
       }
 
-      // LA CORRECCI     N M    GICA:
-      // Si ya tienes lo necesario o m    s, y no est     marcada como Completed...
+      // LA CORRECCIÓN MÁGICA:
+      // Si ya tienes lo necesario o más, y no está marcada como Completed...
       if (currentCount >= target && currentStatus !== 'Completed') {
         stateValues[i][COL_STATUS] = 'Completed';
-        Logger.log(`            CORREGIDO! ${player} complet     ${missionID} (${currentCount}/${target}).`);
+        Logger.log(`CORREGIDO! ${player} completó ${missionID} (${currentCount}/${target}).`);
         updatesCount++;
       }
     }
@@ -15148,11 +15203,11 @@ function syncMissionStateSheet() {
   if (updatesCount > 0) {
     stateRange.setValues(stateValues);
     SpreadsheetApp.flush();
-    let msg = `        Se han completado ${updatesCount} misiones atascadas (incluyendo la de Líneas).`;
+    let msg = `Se han completado ${updatesCount} misiones atascadas (incluyendo la de Líneas).`;
     Logger.log(msg);
     SpreadsheetApp.getUi().alert(msg);
   } else {
-    Logger.log("          Todo parece estar correcto. No hubo cambios.");
+    Logger.log("Todo parece estar correcto. No hubo cambios.");
     SpreadsheetApp.getUi().alert("Todas las misiones están sincronizadas correctamente.");
   }
 }
@@ -15166,7 +15221,7 @@ function syncRoleMissionsFromHistory() {
 
   if (!historySheet || !stateSheet || !missionsSheet) return;
 
-  // CONFIGURACI     N COLUMNAS (Ajustado a tu hoja MATCHES)
+  // CONFIGURACIÓN COLUMNAS (Ajustado a tu hoja MATCHES)
   // Columna C (2) = Player, Columna E (4) = Role/Lane
   const COL_PLAYER_HIST = 2; 
   const COL_ROLE_HIST = 4;   
@@ -15227,7 +15282,7 @@ function syncRoleMissionsFromHistory() {
       }
 
       let currentStatus = stateValues[i][3];
-      // Si el n    mero est     mal O si ya cumpli     pero no sale 'Completed'
+      // Si el número está mal O si ya cumplió pero no sale 'Completed'
       if (stateValues[i][4] != realCount || (realCount >= target && currentStatus !== 'Completed')) {
         stateValues[i][4] = realCount; // Valor
         if (realCount >= target) stateValues[i][3] = 'Completed';
@@ -15239,7 +15294,7 @@ function syncRoleMissionsFromHistory() {
 
   if (updates > 0) {
     stateRange.setValues(stateValues);
-    console.log(`        Sincronizadas ${updates} misiones de Roles.`);
+    console.log(`Sincronizadas ${updates} misiones de Roles.`);
   }
 }
 
@@ -15260,7 +15315,7 @@ function syncRoleMissionsFromHistory() {
       }
     }
 
-  // 2. Filtro de Muestra M    nima (15 partidas)
+  // 2. Filtro de Muestra Mínima (15 partidas)
   // Evita que alguien con 2-0 (100% WR) reciba el premio máximo injustamente.
   if (games < 15) return { bonus: 0, label: "", wr: 0 };
 
@@ -15274,26 +15329,26 @@ function syncRoleMissionsFromHistory() {
   // Mantener 70% WR en >15 partidas es nivel Smurf alto.
   if (wr >= 0.70) {
     bonus = 2.0; 
-    label = "           PRESTIGIO: GOD";
+    label = "PRESTIGIO: GOD";
   }
   // TIER 2: SMURF (> 60%)
-  // Un 60% s    lido merece respeto.
+  // Un 60% sólido merece respeto.
   else if (wr >= 0.65) {
     bonus = 1.5;
-    label = "          PRESTIGIO: ALTO ELO";
+    label = "PRESTIGIO: ALTO ELO";
   }
   // TIER 1: POSITIVE (> 53%)
   // Un poco por encima de la media (50%).
   else if (wr >= 0.60) {
     bonus = 1.0;
-    label = "          PRESTIGIO: S     LIDO";
+    label = "PRESTIGIO: SÓLIDO";
   }
 
   return { bonus, label, wr: (wr * 100).toFixed(1) + "%" };
 }
 
 
-/* --- NUEVA FUNCI     N PARA DASHBOARD V13 (Haza    as y R    cords) --- */
+/* --- NUEVA FUNCIÓN PARA DASHBOARD V13 (Hazañas y Récords) --- */
 function getEpicDashboardData() {
   const ss = SpreadsheetApp.getActive();
   const matchesSheet = ss.getSheetByName('MATCHES');
@@ -15322,7 +15377,7 @@ function getEpicDashboardData() {
   // Ordenar y coger top 5
   const topGames = allGames.sort((a, b) => b.points - a.points).slice(0, 5);
 
-  // 2. T    TULOS     NICOS (Best in Class)
+  // 2. TÍTULOS ÚNICOS (Best in Class)
   // Calculamos acumulados por jugador
   const playerStats = {}; 
   
@@ -15349,11 +15404,11 @@ function getEpicDashboardData() {
       s.totalDeaths += d;
       
       if (notes.includes("Demoledor") || notes.includes("Estructuras") || notes.includes("Placas")) s.towerDmgNoteCount++;
-      if (notes.includes("Visi    n") || notes.includes("OJO DE SAURON") || notes.includes("Vig    a")) s.visionNoteCount++;
+      if (notes.includes("Visión") || notes.includes("OJO DE SAURON") || notes.includes("Vigía")) s.visionNoteCount++;
       if (notes.includes("Economista") || notes.includes("Magnate") || notes.includes("Wall Street")) s.wealthNoteCount++;
   }
 
-  // Encontrar l    deres
+  // Encontrar líderes
   let titles = {
       destructor: { player: 'N/A', val: 0 },
       visionary: { player: 'N/A', val: 0 },
@@ -15364,7 +15419,7 @@ function getEpicDashboardData() {
 
   for (const p in playerStats) {
       const s = playerStats[p];
-      if (s.games < 3) continue; // M    nimo 3 partidas para optar a t    tulo
+      if (s.games < 3) continue; // Mínimo 3 partidas para optar a título
 
       const avgKills = s.totalKills / s.games;
       const avgDeaths = s.totalDeaths / s.games;
@@ -15378,11 +15433,11 @@ function getEpicDashboardData() {
 
   // Formatear para enviar
   const finalTitles = [
-      { id: 'DEMOLEDOR', player: titles.destructor.player, label: '         El Demoledor', sub: `${titles.destructor.val} haza    as` },
-      { id: 'VISION', player: titles.visionary.player, label: '                El Ojo', sub: `${titles.visionary.val} menciones` },
-      { id: 'BUTCHER', player: titles.butcher.player, label: '         Carnicero', sub: `${titles.butcher.val.toFixed(1)} kills/game` },
-      { id: 'IMMORTAL', player: titles.immortal.player, label: '                Inmortal', sub: `${titles.immortal.val.toFixed(1)} deaths/game` },
-      { id: 'TYCOON', player: titles.tycoon.player, label: '          Magnate', sub: `${titles.tycoon.val} menciones` }
+      { id: 'DEMOLEDOR', player: titles.destructor.player, label: 'El Demoledor', sub: `${titles.destructor.val} hazañas` },
+      { id: 'VISION', player: titles.visionary.player, label: 'El Ojo', sub: `${titles.visionary.val} menciones` },
+      { id: 'BUTCHER', player: titles.butcher.player, label: 'Carnicero', sub: `${titles.butcher.val.toFixed(1)} kills/game` },
+      { id: 'IMMORTAL', player: titles.immortal.player, label: 'Inmortal', sub: `${titles.immortal.val.toFixed(1)} deaths/game` },
+      { id: 'TYCOON', player: titles.tycoon.player, label: 'Magnate', sub: `${titles.tycoon.val} menciones` }
   ];
 
   return { topGames, titles: finalTitles };
@@ -15392,7 +15447,7 @@ function getEpicDashboardData() {
    FUNCIONES AUXILIARES FALTANTES
    ========================================= */
 
-// Necesaria para el desplegable de v    ctimas en la web
+// Necesaria para el desplegable de víctimas en la web
 function getAliveTargets(currentUser) {
   const ss = SpreadsheetApp.getActive();
   const sheet = ss.getSheetByName('MARKET_STATUS');
@@ -15424,16 +15479,16 @@ function SetupPurgeExtras() {
     sheet.getRange('A1:D1').setValues([['Attacker', 'Victim', 'Status', 'Date']]).setFontWeight('bold');
   }
 
-  // 2. A    adir Objetos a la Tienda
+  // 2. Añadir Objetos a la Tienda
   const shopSheet = ss.getSheetByName('SHOP_ITEMS');
   if (shopSheet) {
     const currentItems = shopSheet.getDataRange().getValues().map(r => r[0]);
     
     if (!currentItems.includes('TOXIC_INJECTOR')) {
-      shopSheet.appendRow(['TOXIC_INJECTOR', 'Inyector T    xico', 'Aumenta la penalización de una v    ctima en -1.0 pts esta noche.', 600, '          ']);
+      shopSheet.appendRow(['TOXIC_INJECTOR', 'Inyector Tóxico', 'Aumenta la penalización de una víctima en -1.0 pts esta noche.', 600, '💉']);
     }
     if (!currentItems.includes('GAS_MASK')) {
-      shopSheet.appendRow(['GAS_MASK', 'M    scara de Gas', 'Bloquea TODOS los sabotajes recibidos esta noche (Se consume al uso).', 800, '        ']);
+      shopSheet.appendRow(['GAS_MASK', 'Máscara de Gas', 'Bloquea TODOS los sabotajes recibidos esta noche (Se consume al uso).', 800, '😷']);
     }
   }
   
@@ -15443,7 +15498,7 @@ function SetupPurgeExtras() {
     props.setProperty('PURGE_WEATHER', 'NEUTRAL');
   }
 
-  Logger.log("        Extras de Purga configurados.");
+  Logger.log("Extras de Purga configurados.");
 }
 
 
@@ -15451,11 +15506,11 @@ function addVoteBallot() {
   const ss = SpreadsheetApp.getActive();
   const shopSheet = ss.getSheetByName('SHOP_ITEMS');
   // ID, Nombre, Descripción, Precio, Icono
-  shopSheet.appendRow(['VOTE_BALLOT', 'Papeleta de Voto', 'Vota por el General de tu facci    n. Escribe su nombre al comprar.', 1, '               ']);
+  shopSheet.appendRow(['VOTE_BALLOT', 'Papeleta de Voto', 'Vota por el General de tu facción. Escribe su nombre al comprar.', 1, '🗳️']);
 }
 
 /* ==========================================
-            FINALIZAR VOTACI     N: ASIGNAR ROLES + ANUNCIO
+            FINALIZAR VOTACIÓN: ASIGNAR ROLES + ANUNCIO
    ========================================== */
 function updateAllRoles() {
   const ss = SpreadsheetApp.getActive();
@@ -15467,7 +15522,7 @@ function updateAllRoles() {
   // 1. LIMPIEZA: Reiniciar a todos a 'SOLDIER' antes de contar
   sheet.getRange(2, 4, sheet.getLastRow() - 1, 1).setValue('SOLDIER');
 
-  // 2. CONFIGURACI     N DE ESCANEO
+  // 2. CONFIGURACIÓN DE ESCANEO
   const roleConfig = [
     { name: "GENERAL",   voteIndex: 4 },
     { name: "ESTRATEGA", voteIndex: 5 },
@@ -15498,19 +15553,19 @@ function updateAllRoles() {
         roleConfig.forEach(role => {
             const votes = Number(row[role.voteIndex] || 0);
             
-            // Si supera al l    der actual de ese rol en su equipo
+            // Si supera al líder actual de ese rol en su equipo
             if (votes > winners[playerTeam][role.name].maxVotes && votes > 0) {
                 winners[playerTeam][role.name] = { 
                     playerRow: i + 1, 
                     maxVotes: votes,
-                    playerName: pName // <--- GUARDAMOS EL NOMBRE AQU    
+                    playerName: pName // <--- GUARDAMOS EL NOMBRE AQUÍ
                 };
             }
         });
     }
   }
 
-  // 4. ASIGNAR LOS T    TULOS EN EL EXCEL
+  // 4. ASIGNAR LOS TÍTULOS EN EL EXCEL
   const finalAssignments = {};
 
   ["HEXTECH", "CHEMTECH"].forEach(team => {
@@ -15532,7 +15587,7 @@ function updateAllRoles() {
   // 5. ANUNCIO A DISCORD (LA NOVEDAD)
   sendDiscordRolesAnnouncement(winners);
 
-  SpreadsheetApp.getUi().alert("        Recuento finalizado y anunciado en Discord.");
+  SpreadsheetApp.getUi().alert("Recuento finalizado y anunciado en Discord.");
 }
 
 /* ----------------- ESCARAMUZA DIARIA (DETALLADA) ----------------- */
@@ -15550,11 +15605,11 @@ function runDailySkirmish() {
   
   const missions = {
       1: { name: "LUNES DE SANGRE", stat: 'kills', unit: 'Kills' },
-      2: { name: "MARTES T    CTICO", stat: 'assists', unit: 'Asistencias' },
-      3: { name: "MI     RCOLES DE ASEDIO", stat: 'turrets', unit: 'Daño Torres' },
-      4: { name: "JUEVES DE VISI     N", stat: 'vision', unit: 'Puntuación Visi    n' }, 
-      5: { name: "VIERNES DE ORO", stat: 'gold', unit: 'Oro' }, // Se dividir     por 1000 visualmente
-      6: { name: "S    BADO DEL VAC    O", stat: 'obj', unit: 'Objetivos' },
+      2: { name: "MARTES TÁCTICO", stat: 'assists', unit: 'Asistencias' },
+      3: { name: "MIÉRCOLES DE ASEDIO", stat: 'turrets', unit: 'Daño Torres' },
+      4: { name: "JUEVES DE VISIÓN", stat: 'vision', unit: 'Puntuación Visión' }, 
+      5: { name: "VIERNES DE ORO", stat: 'gold', unit: 'Oro' }, // Se dividirá por 1000 visualmente
+      6: { name: "SÁBADO DEL VACÍO", stat: 'obj', unit: 'Objetivos' },
       0: { name: "DOMINGO DE SUPERVIVENCIA", stat: 'deaths_reverse', unit: 'Muertes (Menos es mejor)' }
   };
 
@@ -15628,7 +15683,7 @@ function runDailySkirmish() {
           chemDetails.push({ name: name, score: data.score, isStrat: data.isStrat });
       }
 
-      // MVP Check (Ignorar l    gica inversa de domingo para simplificar MVP visual)
+      // MVP Check (Ignorar lógica inversa de domingo para simplificar MVP visual)
       if (mission.stat !== 'deaths_reverse' && data.score > mvpValue) {
           mvpValue = data.score;
           mvpName = name;
@@ -15662,18 +15717,18 @@ function runDailySkirmish() {
   }
 }
 
-/* ----------------- ENV    O DISCORD ESCARAMUZA DETALLADA ----------------- */
+/* ----------------- ENVÍO DISCORD ESCARAMUZA DETALLADA ----------------- */
 function sendDiscordWarNotification(missionName, winner, hexScore, chemScore, hexList, chemList, unitLabel) {
   const WEBHOOK_URL = "https://discord.com/api/webhooks/1499383638654193695/a8vQ-0XJ8C47AG-epHzkpi1ox6Ugdc189RnKJRtHkU1XhxuLHBbgqAu9JlCtGgDqT1ng"; 
   
   let color = (winner === 'HEXTECH') ? 3447003 : 5763719; 
 
-  // Funci    n auxiliar para crear el texto de la lista
+  // Función auxiliar para crear el texto de la lista
   const formatList = (list) => {
-      if (list.length === 0) return "          Sin actividad hoy.";
+      if (list.length === 0) return "Sin actividad hoy.";
       return list.map(p => {
-          let icon = p.isStrat ? "         " : ""; // Icono de Estratega
-          // Formato num    rico limpio (si es oro grande lo ponemos en k)
+          let icon = p.isStrat ? "🧠" : ""; // Icono de Estratega
+          // Formato numérico limpio (si es oro grande lo ponemos en k)
           let valStr = (unitLabel === 'Oro' && p.score > 1000) ? (p.score/100).toFixed(1) + "k" : p.score.toFixed(0);
           return `**${p.score.toFixed(0)}** - ${icon}${p.name}`;
       }).join('\n');
@@ -15692,22 +15747,22 @@ function sendDiscordWarNotification(missionName, winner, hexScore, chemScore, he
       color: color,
       fields: [
         { 
-            name: `          HEXTECH (Total: ${hexScore.toFixed(0)})`, 
+            name: `HEXTECH (Total: ${hexScore.toFixed(0)})`, 
             value: hexBody, 
             inline: true 
         },
         { 
-            name: `         CHEMTECH (Total: ${chemScore.toFixed(0)})`, 
+            name: `CHEMTECH (Total: ${chemScore.toFixed(0)})`, 
             value: chemBody, 
             inline: true 
         },
         {
-            name: "          Detalle",
+            name: "Detalle",
             value: `Unidad de medida: **${unitLabel}**.\n*(         = Aporte Doble de Estratega)*`,
             inline: false
         }
       ],
-      footer: { text: "Guerra de Facciones         Reporte Diario" },
+      footer: { text: "Guerra de Facciones — Reporte Diario" },
       timestamp: new Date().toISOString()
     }]
   };
@@ -15743,7 +15798,7 @@ function configurarHorariosGuerra() {
     .atHour(9)
     .create();
 
-  // B. CIERRE DE URNAS Y NOMBRAMIENTO (Lunes 23:00) -   TU PETICI     N!
+  // B. CIERRE DE URNAS Y NOMBRAMIENTO (Lunes 23:00) -   TU PETICIÓN!
   // Se ejecuta 1 vez a la semana. Cuenta votos y asigna Generales.
   ScriptApp.newTrigger('updateFactionRoles')
     .timeBased()
@@ -15752,10 +15807,10 @@ function configurarHorariosGuerra() {
     .create();
 
   // C. ESCARAMUZAS DIARIAS (Cada noche a las 23:45, de Martes a Domingo)
-  // Nota: No lo ponemos el lunes porque el lunes es d    a de votaci    n.
-  // Creamos un trigger diario, y dentro de la funci    n 'runDailySkirmish'
+  // Nota: No lo ponemos el lunes porque el lunes es día de votación.
+  // Creamos un trigger diario, y dentro de la función 'runDailySkirmish'
   // podemos poner un 'if (day === 1) return;' si queremos saltar el lunes,
-  // pero ejecutarlo todos los d    as a las 23:45 est     bien.
+  // pero ejecutarlo todos los días a las 23:45 está bien.
   ScriptApp.newTrigger('runDailySkirmish')
     .timeBased()
     .everyDays(1)
@@ -15772,16 +15827,16 @@ function configurarHorariosGuerra() {
     .nearMinute(30)
     .create();
 
-  console.log("        Horarios de Guerra configurados perfectamente.");
-  SpreadsheetApp.getUi().alert("        Calendario de Guerra configurado:\n\n- Lunes 09:00: Inicio y Equipos.\n- Lunes 23:00: Recuento de Votos (Generales).\n- Diario 23:45: Escaramuzas.\n- Domingo 23:30: Final.");
+  console.log("Horarios de Guerra configurados perfectamente.");
+  SpreadsheetApp.getUi().alert("Calendario de Guerra configurado:\n\n- Lunes 09:00: Inicio y Equipos.\n- Lunes 23:00: Recuento de Votos (Generales).\n- Diario 23:45: Escaramuzas.\n- Domingo 23:30: Final.");
 }
 
 /* ==================================================
-                   SISTEMA DE VOTACI     N VISUAL (INTERFAZ)
+                   SISTEMA DE VOTACIÓN VISUAL (INTERFAZ)
    ================================================== */
 
 /* ==========================================================
-                   GESTI     N DE VOTOS DESDE INVENTARIO
+                   GESTIÓN DE VOTOS DESDE INVENTARIO
    ========================================================== */
 
 // 1. Abrir la urna en MODO INVENTARIO
@@ -15793,11 +15848,11 @@ function abrirUrnaInventario() {
   const html = template.evaluate()
       .setWidth(400)
       .setHeight(450)
-      .setTitle('                Usar Voto del Inventario');
+      .setTitle('Usar Voto del Inventario');
   SpreadsheetApp.getUi().showModalDialog(html, 'Urna Electoral');
 }
 
-// 2. Procesar el voto (CONSUME     TEM, NO COBRA ORO)
+// 2. Procesar el voto (CONSUME ÍTEM, NO COBRA ORO)
 function procesarVotoInventario(player, candidateName) {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) return { success: false, msg: "Sistema ocupado." };
@@ -15807,7 +15862,7 @@ function procesarVotoInventario(player, candidateName) {
     const factionSheet = ss.getSheetByName('FACTIONS');
     const invSheet = ss.getSheetByName('INVENTORY');
     
-    // A. Validar que tiene el     tem en inventario
+    // A. Validar que tiene el ítem en inventario
     const iData = invSheet.getDataRange().getValues();
     let itemRow = -1;
     
@@ -15819,7 +15874,7 @@ function procesarVotoInventario(player, candidateName) {
     }
     if (itemRow === -1) return { success: false, msg: "No tienes una papeleta activa." };
 
-    // B. Validar Facci    n y Candidato (Igual que en tienda)
+    // B. Validar Facción y Candidato (Igual que en tienda)
     const fData = factionSheet.getDataRange().getValues();
     let voterTeam = null, candidateTeam = null, candidateRow = -1, voterRow = -1;
     let voteHistory = "";
@@ -15836,7 +15891,7 @@ function procesarVotoInventario(player, candidateName) {
         }
     }
 
-    if (!voterTeam || !candidateTeam) return { success: false, msg: "Datos de facci    n inv    lidos." };
+    if (!voterTeam || !candidateTeam) return { success: false, msg: "Datos de facción inválidos." };
     if (voterTeam !== candidateTeam) return { success: false, msg: "Solo puedes votar a tu equipo." };
     if (voteHistory.includes("GENERAL")) return { success: false, msg: "Ya has votado para General." };
 
@@ -15848,7 +15903,7 @@ function procesarVotoInventario(player, candidateName) {
     // 2. Marcar historial
     factionSheet.getRange(voterRow, 6).setValue(voteHistory + "GENERAL,");
 
-    // 3. CONSUMIR     TEM
+    // 3. CONSUMIR ÍTEM
     invSheet.getRange(itemRow, 3).setValue('USED');
 
     return { success: true, msg: `Voto usado para ${candidateName}.` };
@@ -15860,7 +15915,7 @@ function procesarVotoInventario(player, candidateName) {
   }
 }
 
-// 3. Modificar la funci    n de apertura normal (para que sepa que es MODO TIENDA)
+// 3. Modificar la función de apertura normal (para que sepa que es MODO TIENDA)
 function abrirUrnaVotacion() {
   const template = HtmlService.createTemplateFromFile('VotingBooth');
   template.mode = 'SHOP'; // Modo por defecto
@@ -15868,11 +15923,11 @@ function abrirUrnaVotacion() {
   const html = template.evaluate()
       .setWidth(400)
       .setHeight(450)
-      .setTitle('                Urna Electoral (Tienda)');
+      .setTitle('Urna Electoral (Tienda)');
   SpreadsheetApp.getUi().showModalDialog(html, 'Elecciones Generales');
 }
 
-// 2. Funci    n auxiliar: Obtener lista de TODOS los jugadores (para saber qui    n eres)
+// 2. Función auxiliar: Obtener lista de TODOS los jugadores (para saber quión eres)
 function getAllFactionPlayers() {
   const ss = SpreadsheetApp.getActive();
   const sheet = ss.getSheetByName('FACTIONS');
@@ -15883,48 +15938,16 @@ function getAllFactionPlayers() {
   return data.filter(String).sort();
 }
 
-// 3. Funci    n auxiliar: Obtener compa    eros de equipo (para el desplegable)
-function getTeammatesForVoting(voterName) {
-  const ss = SpreadsheetApp.getActive();
-  const sheet = ss.getSheetByName('FACTIONS');
-  const data = sheet.getDataRange().getValues();
-  
-  let myTeam = null;
-  const teammates = [];
-
-  // 1. Buscar tu equipo
-  for (let i = 1; i < data.length; i++) {
-    if (String(data[i][0]) === voterName) {
-      myTeam = data[i][1]; // Columna B (Team)
-      break;
-    }
-  }
-
-  if (!myTeam) return { error: "No tienes equipo asignado." };
-
-  // 2. Filtrar compa    eros
-  for (let i = 1; i < data.length; i++) {
-    if (data[i][1] === myTeam) {
-      // Opcional: Si quieres que puedan votarse a s     mismos, quita la condici    n `!== voterName`
-      // if (data[i][0] !== voterName) { 
-         teammates.push(data[i][0]);
-      // }
-    }
-  }
-
-  return { team: myTeam, candidates: teammates.sort() };
-}
-
 // 4. Procesar el voto desde el HTML
 function procesarVotoWeb(voter, candidate) {
-  // Reutilizamos tu potente funci    n buyShopItem para no duplicar l    gica
-  // Simula que el jugador compra el     tem 'VOTE_BALLOT' con el nombre del candidato
+  // Reutilizamos tu potente función buyShopItem para no duplicar lógica
+  // Simula que el jugador compra el ítem 'VOTE_BALLOT' con el nombre del candidato
   return buyShopItem(voter, 'VOTE_BALLOT', candidate);
 }
 
 
 /* ==========================================================
-                   BOT     N MAESTRO (ASIGNAR ESTA FUNCI     N AL BOT     N DEL EXCEL)
+                   BOTÓN MAESTRO (ASIGNAR ESTA FUNCIÓN AL BOTÓN DEL EXCEL)
    ========================================================== */
 function comprarObjetoActual() {
   const ss = SpreadsheetApp.getActive();
@@ -15933,20 +15956,20 @@ function comprarObjetoActual() {
 
   // 1. Validar que estamos en la Tienda
   if (sheet.getName() !== 'SHOP_ITEMS') {
-    ui.alert("       Este bot    n solo funciona en la hoja SHOP_ITEMS.");
+    ui.alert("Este botón solo funciona en la hoja SHOP_ITEMS.");
     return;
   }
 
   // 2. Leer el objeto seleccionado (Fila actual)
   const row = sheet.getActiveCell().getRow();
-  if (row < 2) return; // Si est     en la cabecera, no hace nada
+  if (row < 2) return; // Si está en la cabecera, no hace nada
 
   const itemID = String(sheet.getRange(row, 1).getValue()).trim(); // Col A: ID
   const itemName = String(sheet.getRange(row, 2).getValue()).trim(); // Col B: Nombre
   const price = Number(sheet.getRange(row, 4).getValue()); // Col D: Precio
 
   if (!itemID) {
-    ui.alert("       Selecciona una fila v    lida con un objeto.");
+    ui.alert("Selecciona una fila válida con un objeto.");
     return;
   }
 
@@ -15954,11 +15977,11 @@ function comprarObjetoActual() {
   //                 CASO A: ES UN VOTO -> ABRIMOS LA URNA HTML
   // ======================================================
   if (itemID === 'VOTE_BALLOT') {
-    // Esta funci    n abre el archivo HTML 'VotingBooth'
+    // Esta función abre el archivo HTML 'VotingBooth'
     if (typeof abrirUrnaVotacion === 'function') {
         abrirUrnaVotacion(); 
     } else {
-        ui.alert("       Error: No se encuentra la funci    n 'abrirUrnaVotacion'. Revisa que copiaste el c    digo de la interfaz.");
+        ui.alert("Error: No se encuentra la función 'abrirUrnaVotacion'. Revisa que copiaste el código de la interfaz.");
     }
     return; // Salimos, la web se encarga del resto
   }
@@ -15981,11 +16004,11 @@ function comprarObjetoActual() {
   // Pedir datos extra si es necesario
   let extraData = null;
   if (itemID === 'TOXIC_INJECTOR' || itemID === 'MEGAPHONE') {
-      const extraRes = ui.prompt("Dato Adicional", itemID === 'MEGAPHONE' ? "Escribe el mensaje:" : "Escribe el nombre de la v    ctima:", ui.ButtonSet.OK);
+      const extraRes = ui.prompt("Dato Adicional", itemID === 'MEGAPHONE' ? "Escribe el mensaje:" : "Escribe el nombre de la víctima:", ui.ButtonSet.OK);
       extraData = extraRes.getResponseText();
   }
 
-  // LLAMADA AL MOTOR (Tu funci    n buyShopItem)
+  // LLAMADA AL MOTOR (Tu función buyShopItem)
   const result = buyShopItem(player, itemID, extraData);
 
   // Resultado
@@ -15993,28 +16016,28 @@ function comprarObjetoActual() {
       //          Si es un COFRE, lanzamos la RULETA
       if (itemID === 'CHEST_HEXTECH' || itemID === 'ONE_PIECE') {
           const lootVisual = [
-              "          Chatarra (5G)", "         Poci    n de Elo", "                    ngel Guardi    n", 
-              "          Soborno", "          Acciones (Insider)", "          Tesoro (800G)"
+              "Chatarra (5G)", "Poción de Elo", "Ángel Guardión", 
+              "Soborno", "Acciones (Insider)", "Tesoro (800G)"
           ];
-          if (itemID === 'ONE_PIECE') lootVisual.push("         JACKPOT ONE PIECE");
+          if (itemID === 'ONE_PIECE') lootVisual.push("JACKPOT ONE PIECE");
 
           if (typeof showRouletteAnimation === 'function') {
              showRouletteAnimation(result.winnerItem, lootVisual);
           } else {
-             ui.alert(`        COMPRA      XITOSA\n${result.msg}`);
+             ui.alert(`COMPRA EXITOSA\n${result.msg}`);
           }
       } 
       else {
-          ui.alert(`        COMPRA      XITOSA\n${result.msg}`);
+          ui.alert(`COMPRA EXITOSA\n${result.msg}`);
       }
   } else {
-      ui.alert(`       ERROR\n${result.msg}`);
+      ui.alert(`ERROR\n${result.msg}`);
   }
 }
 
 
 /* ==========================================================
-             BOT     N MAESTRO DE INVENTARIO (Asignar al bot    n de INVENTORY)
+             BOTÓN MAESTRO DE INVENTARIO (Asignar al botón de INVENTORY)
    ========================================================== */
 function usarObjetoActual() {
   const ss = SpreadsheetApp.getActive();
@@ -16022,7 +16045,7 @@ function usarObjetoActual() {
   const ui = SpreadsheetApp.getUi();
 
   if (sheet.getName() !== 'INVENTORY') {
-    ui.alert("       Este bot    n solo funciona en la hoja INVENTORY.");
+    ui.alert("Este botón solo funciona en la hoja INVENTORY.");
     return;
   }
 
@@ -16033,98 +16056,66 @@ function usarObjetoActual() {
   const itemID = String(sheet.getRange(row, 2).getValue()).trim();
   const status = String(sheet.getRange(row, 3).getValue()).trim();
 
-  // Validaci    n b    sica
+  // Validación básica
   if (status !== 'ACTIVE') {
-      ui.alert(`       Este objeto no se puede usar (Estado: ${status})`);
+      ui.alert(`Este objeto no se puede usar (Estado: ${status})`);
       return;
   }
 
   // --- 1. CASO VOTO -> ABRIR URNA (MODO INVENTARIO) ---
   if (itemID === 'VOTE_BALLOT') {
-      abrirUrnaInventario(); // <--- Llama a la nueva funci    n
+      abrirUrnaInventario(); // <--- Llama a la nueva función
       return;
   }
 
   // --- 2. CASO COFRE -> RULETA ---
   if (itemID === 'CHEST_HEXTECH' || itemID === 'ONE_PIECE') {
-      // Usamos la funci    n existente de usar inventario
+      // Usamos la función existente de usar inventario
       const result = useInventoryItem(player, itemID);
       
       if (result.success) {
           const lootVisual = [
-              "          Chatarra", "         Poci    n", "                    ngel", "          Soborno", "          Acciones", "          800 G"
+              "Chatarra", "Poción", "Ángel", "Soborno", "Acciones", "          800 G"
           ];
-          if (itemID === 'ONE_PIECE') lootVisual.push("         ONE PIECE");
+          if (itemID === 'ONE_PIECE') lootVisual.push("ONE PIECE");
           
           showRouletteAnimation(result.winnerItem, lootVisual);
       } else {
-          ui.alert("       Error: " + result.msg);
+          ui.alert("Error: " + result.msg);
       }
       return;
   }
 
   // --- 3. OTROS OBJETOS ---
-  // Preguntar confirmaci    n para objetos que no tienen interfaz
+  // Preguntar confirmación para objetos que no tienen interfaz
   const confirm = ui.alert(`Usar ${itemID}`, `  Seguro que quieres consumir este objeto?`, ui.ButtonSet.YES_NO);
   if (confirm === ui.Button.YES) {
-      // L    gica gen    rica de uso (si tienes una funci    n para pociones, etc.)
+      // Lógica genérica de uso (si tienes una función para pociones, etc.)
       // Por defecto marcamos como USED
       sheet.getRange(row, 3).setValue('USED');
-      ui.alert("        Objeto consumido.");
+      ui.alert("Objeto consumido.");
   }
 }
 
 
-function getTeammatesForVoting(voterName) {
-  const ss = SpreadsheetApp.getActive();
-  const sheet = ss.getSheetByName('FACTIONS');
-  if (!sheet) return { error: "No se ha iniciado la guerra." };
-  
-  const data = sheet.getDataRange().getValues();
-  // Limpieza del nombre de entrada
-  const voterClean = String(voterName).trim().toLowerCase();
-  
-  let myTeam = null;
-  const teammates = [];
-
-  // 1. Buscar tu equipo
-  for (let i = 1; i < data.length; i++) {
-    if (String(data[i][0]).trim().toLowerCase() === voterClean) {
-      myTeam = data[i][1]; 
-      break;
-    }
-  }
-
-  if (!myTeam) return { error: "No tienes equipo asignado." };
-
-  // 2. Filtrar compa    eros
-  for (let i = 1; i < data.length; i++) {
-    if (data[i][1] === myTeam) {
-       teammates.push(data[i][0]);
-    }
-  }
-
-  return { team: myTeam, candidates: teammates.sort() };
-}
-
-/* --- HELPER PARA LA WEB: OBTENER MISI     N DIARIA --- */
+/* --- HELPER PARA LA WEB: OBTENER MISIÓN DIARIA --- */
 function getCurrentDailyMission() {
   const today = new Date();
   // Ajuste horario: Si es antes de las 09:00 AM (inicio guerra), mostramos la de ayer o "Descanso"
-  // Pero para simplificar, usaremos el d    a natural.
+  // Pero para simplificar, usaremos el día natural.
   const dayIndex = today.getDay(); // 0=Domingo, 1=Lunes...
 
   const missions = {
-    1: { name: "LUNES DE SANGRE", icon: "        ", desc: "Objetivo: Acumular m    s Kills totales." },
-    2: { name: "MARTES T    CTICO", icon: "        ", desc: "Objetivo: Acumular m    s Asistencias." },
-    3: { name: "MI     RCOLES DE ASEDIO", icon: "        ", desc: "Objetivo: Destruir m    s Torres e Inhibidores." },
-    4: { name: "JUEVES DE VISI     N", icon: "               ", desc: "Objetivo: Mejor puntuaci    n de Visi    n." },
-    5: { name: "VIERNES DE ORO", icon: "         ", desc: "Objetivo: Acumular m    s Oro total." },
-    6: { name: "S    BADO DEL VAC    O", icon: "         ", desc: "Objetivo: Matar m    s Dragones y Barones." },
-    0: { name: "DOMINGO DE SUPERVIVENCIA", icon: "               ", desc: "Objetivo: Morir menos veces." }
+    1: { name: "LUNES DE SANGRE", icon: "🩸", desc: "Objetivo: Acumular más Kills totales." },
+    2: { name: "MARTES TÁCTICO", icon: "🎯", desc: "Objetivo: Acumular más Asistencias." },
+    3: { name: "MIÉRCOLES DE ASEDIO", icon: "⚔️", desc: "Objetivo: Destruir más Torres e Inhibidores." },
+    4: { name: "JUEVES DE VISIÓN", icon: "👁️", desc: "Objetivo: Mejor puntuación de Visión." },
+    5: { name: "VIERNES DE ORO", icon: "💰", desc: "Objetivo: Acumular más Oro total." },
+    6: { name: "SÁBADO DEL VACÍO", icon: "🐲", desc: "Objetivo: Matar más Dragones y Barones." },
+    0: { name: "DOMINGO DE SUPERVIVENCIA", icon: "🛡️", desc: "Objetivo: Morir menos veces." }
   };
 
-  return missions[dayIndex] || { name: "D    A DE PAZ", icon: "              ", desc: "Sin misi    n activa hoy." };
+  return missions[dayIndex] || { name: "DÍA DE PAZ", icon: "🕊️", desc: "Sin misión activa hoy." };
 }
 
 function getRankingByDivision(seasonFilter) {
@@ -16133,7 +16124,7 @@ function getRankingByDivision(seasonFilter) {
   
   // 1. OBTENER DATOS YA FILTRADOS
   // En lugar de leer la hoja SCORES (que tiene todo mezclado), 
-  // llamamos a tu funci    n que S     sabe filtrar las partidas por S1, S2 o ALL.
+  // llamamos a tu función que Sí sabe filtrar las partidas por S1, S2 o ALL.
   const epicData = getEpicRankingData(seasonFilter);
   
   // 2. CREAR MAPA DE PUNTOS Y PARTIDAS FILTRADAS
@@ -16194,7 +16185,7 @@ function getRankingByDivision(seasonFilter) {
     }
   }
 
-  // 4. Ordenar de mayor a menor puntuaci    n
+  // 4. Ordenar de mayor a menor puntuación
   listDiv1.sort((a, b) => b.points - a.points);
   listDiv2.sort((a, b) => b.points - a.points);
 
@@ -16213,7 +16204,7 @@ function SetupTeamBattleSheet() {
 }
 
 /* ==========================================================
-             GESTI     N DEL TORNEO POR FASES (SEMIS -> FINAL)
+             GESTIÓN DEL TORNEO POR FASES (SEMIS -> FINAL)
    ========================================================== */
 
 // 1. INICIAR TORNEO (CONFIGURA LAS SEMIFINALES)
@@ -16221,29 +16212,29 @@ function startTeamBattleEvent() {
   const ss = SpreadsheetApp.getActive();
   const props = PropertiesService.getScriptProperties();
   
-  // ... (Tu l    gica de Snake Draft existente para crear equipos se mantiene igual) ...
-  // ... (Aseg    rate de que crea 4 equipos preferiblemente, o m    ltiplos pares) ...
+  // ... (Tu lógica de Snake Draft existente para crear equipos se mantiene igual) ...
+  // ... (Asegúrate de que crea 4 equipos preferiblemente, o múltiplos pares) ...
   
-  // [AQU     PEGAS TU L     GICA DE CREACI     N DE EQUIPOS/HOJA QUE YA TIENES]
-  // Si no tienes la funci    n a mano, usa la que te pas     anteriormente que crea la hoja TEAM_BATTLE
+  // [AQUÍ PEGAS TU LÓGICA DE CREACIÓN DE EQUIPOS/HOJA QUE YA TIENES]
+  // Si no tienes la función a mano, usa la que te pasó anteriormente que crea la hoja TEAM_BATTLE
   // ...
   
-  // --- NUEVA L     GICA DE FASES ---
+  // --- NUEVA LÓGICA DE FASES ---
   // Guardamos en memoria que estamos en SEMIFINALES
   props.setProperty('EVENT_TEAM_BATTLE_ACTIVE', 'TRUE');
   props.setProperty('TEAM_BATTLE_PHASE', 'LOCKED'); // Fase de juego
   props.setProperty('TOURNAMENT_ROUND', 'SEMIS'); // Ronda actual
 
-  // Definimos los emparejamientos de Semifinales (1vs4 y 2vs3 t    picos)
+  // Definimos los emparejamientos de Semifinales (1vs4 y 2vs3 típicos)
   // Guardamos un JSON: [[Team1, Team4], [Team2, Team3]]
   const matchups = JSON.stringify([[1, 4], [2, 3]]);
   props.setProperty('TOURNAMENT_MATCHUPS', matchups);
 
-  SpreadsheetApp.getUi().alert("        Torneo Iniciado: SEMIFINALES.\n\nEmparejamientos:\n              Equipo 1 vs Equipo 4\n              Equipo 2 vs Equipo 3");
+  SpreadsheetApp.getUi().alert("Torneo Iniciado: SEMIFINALES.\n\nEmparejamientos:\n              Equipo 1 vs Equipo 4\n              Equipo 2 vs Equipo 3");
 }
 
 /* ==========================================================
-             RESOLUCI     N DEL TORNEO (V5.0 - CON SUPLENTES)
+             RESOLUCIÓN DEL TORNEO (V5.0 - CON SUPLENTES)
    ========================================================== */
 
 function resolveTeamBattleRound() {
@@ -16268,14 +16259,14 @@ function resolveTeamBattleRound() {
     const player = data[i][1];
     let role = String(data[i][2]).toUpperCase().trim();
     
-    // Normalizaci    n de Roles
+    // Normalización de Roles
     if (role === 'UTILITY') role = 'SUPPORT';
     if (role === 'BOT') role = 'BOTTOM';
     if (role === 'MID') role = 'MIDDLE';
     if (role === 'SUPLENTE') role = 'SUB'; // <--- Nuevo Rol
 
     let score = 0;
-    if (String(player).startsWith('         ')) {
+    if (String(player).startsWith('BOT_')) {
        score = Math.floor(Math.random() * 21); 
     } else {
        score = getPlayerCurrentScore(player); 
@@ -16301,40 +16292,40 @@ function resolveTeamBattleRound() {
   const MAX_PENALTY_POOL = 25;
   const CHAMPION_BONUS = 50;
 
-  // --- L     GICA DE PARTIDO CON SUPLENTES ---
+  // --- LÓGICA DE PARTIDO CON SUPLENTES ---
   const calculateMatchResult = (teamA, teamB) => {
       let scoreA = 0;
       let scoreB = 0;
       const laneValues = { 'TOP': 1, 'JUNGLE': 2, 'MIDDLE': 2, 'BOTTOM': 1, 'SUPPORT': 1 };
       const roles = ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'SUPPORT'];
 
-      // Banderas para saber si el suplente ya se us     en este partido
+      // Banderas para saber si el suplente ya se usó en este partido
       let subUsedA = false;
       let subUsedB = false;
 
       roles.forEach(lane => {
-          // Obtener titular o hueco vac    o
+          // Obtener titular o hueco vacío
           let pA = teamA.members[lane] || {score: -1, player: "Vacío"};
           let pB = teamB.members[lane] || {score: -1, player: "Vacío"};
 
-          // --- MEC    NICA DE SUPLENTE (TEAM A) ---
-          // Si el titular falta (score -1) o tiene 0 puntos (no jug    ), y hay suplente disponible
+          // --- MECÁNICA DE SUPLENTE (TEAM A) ---
+          // Si el titular falta (score -1) o tiene 0 puntos (no jugó), y hay suplente disponible
           if ((pA.score <= 0) && teamA.members['SUB'] && !subUsedA) {
               const sub = teamA.members['SUB'];
               if (sub.score > pA.score) { // Solo cambiamos si el suplente mejora al titular
                   pA = sub; //   El suplente entra al campo!
                   subUsedA = true; // Gastamos el cambio
-                  Logger.log(`           CAMBIO T${teamA.id}: Entra ${sub.player} por ${lane}`);
+                  Logger.log(`CAMBIO T${teamA.id}: Entra ${sub.player} por ${lane}`);
               }
           }
 
-          // --- MEC    NICA DE SUPLENTE (TEAM B) ---
+          // --- MECÁNICA DE SUPLENTE (TEAM B) ---
           if ((pB.score <= 0) && teamB.members['SUB'] && !subUsedB) {
               const sub = teamB.members['SUB'];
               if (sub.score > pB.score) {
                   pB = sub;
                   subUsedB = true;
-                  Logger.log(`           CAMBIO T${teamB.id}: Entra ${sub.player} por ${lane}`);
+                  Logger.log(`CAMBIO T${teamB.id}: Entra ${sub.player} por ${lane}`);
               }
           }
           
@@ -16348,7 +16339,7 @@ function resolveTeamBattleRound() {
           }
       });
 
-      // Bonus Botlane (Nota: Aqu     no aplicamos suplente para simplificar, o usa el titular)
+      // Bonus Botlane (Nota: Aquí no aplicamos suplente para simplificar, o usa el titular)
       const scoreABot = teamA.members['BOTTOM']?.score || -1;
       const scoreBBot = teamB.members['BOTTOM']?.score || -1;
       const scoreASupp = teamA.members['SUPPORT']?.score || -1;
@@ -16360,7 +16351,7 @@ function resolveTeamBattleRound() {
       return { scoreA, scoreB };
   };
 
-  // --- EJECUCI     N DE RONDAS ---
+  // --- EJECUCIÓN DE RONDAS ---
 
   if (currentRound === 'SEMIS') {
       const winners = [];
@@ -16387,14 +16378,14 @@ function resolveTeamBattleRound() {
           applyScaledTeamResult(winner, reward, false);
           applyScaledTeamResult(loser, penalty, true);
 
-          logMsg += `          **T${winner.id}** (${Math.max(res.scoreA, res.scoreB)}) def. T${loser.id} (${Math.min(res.scoreA, res.scoreB)})\n`;
+          logMsg += `🏅 **T${winner.id}** (${Math.max(res.scoreA, res.scoreB)}) def. T${loser.id} (${Math.min(res.scoreA, res.scoreB)})\n`;
       });
 
       if (winners.length >= 2) {
           const finalsConfig = [[winners[0], winners[1]], [losers[0], losers[1]]];
           props.setProperty('TOURNAMENT_MATCHUPS', JSON.stringify(finalsConfig));
           props.setProperty('TOURNAMENT_ROUND', 'FINALS');
-          logMsg += "\n          **  FINAL DEFINIDA!**";
+          logMsg += "\n🏆 **FINAL DEFINIDA!**";
       }
 
   } else if (currentRound === 'FINALS') {
@@ -16417,10 +16408,10 @@ function resolveTeamBattleRound() {
           applyScaledTeamResult(champion, champTotalReward, false);
           applyScaledTeamResult(runnerUp, runnerPenalty, true);
 
-          logMsg += `          **CAMPE     N: TEAM ${champion.id}**\n         Subcampe    n: Team ${runnerUp.id}\n`;
+          logMsg += `          **CAMPEÓN: TEAM ${champion.id}**\🥈 Subcampeón: Team ${runnerUp.id}\n`;
       }
       
-      // Consolaci    n
+      // Consolación
       const loserMatch = matchups[1];
       const lA = teams[loserMatch[0]];
       const lB = teams[loserMatch[1]];
@@ -16482,12 +16473,12 @@ function getFullLeaderboard() {
     });
   }
   
-  // Ordenar de mayor a menor puntuaci    n
+  // Ordenar de mayor a menor puntuación
   return players.sort((a, b) => b.score - a.score);
 }
 
 function giveHextechChest(player) {
-    if (!player || String(player).startsWith('         ') || player === "Vacío") return;
+    if (!player || String(player).startsWith('BOT_') || player === "Vacío") return;
     const ss = SpreadsheetApp.getActive();
     let invSheet = ss.getSheetByName('INVENTORY');
     if (!invSheet) {
@@ -16509,7 +16500,7 @@ function applyScaledTeamResult(teamObj, totalPool, isPenalty) {
     if (teamObj && teamObj.members) {
         Object.values(teamObj.members).forEach(slot => {
             const player = slot.player;
-            if (player && !String(player).startsWith('         ') && player !== "Vacío") {
+            if (player && !String(player).startsWith('BOT_') && player !== "Vacío") {
                 
                 if (manualSheet) manualSheet.appendRow([new Date(), player, finalAmount, reason]);
                 
@@ -16532,10 +16523,10 @@ function applyScaledTeamResult(teamObj, totalPool, isPenalty) {
 }
 
 /* ==========================================================
-                   HERRAMIENTAS ADMIN TEAM BATTLE (GESTI     N)
+                   HERRAMIENTAS ADMIN TEAM BATTLE (GESTIÓN)
    ========================================================== */
 
-// 1. A    adir el objeto a la tienda (Ejecutar SOLO UNA VEZ)
+// 1. Añadir el objeto a la tienda (Ejecutar SOLO UNA VEZ)
 function addTeamBattleItemToShop() {
   const ss = SpreadsheetApp.getActive();
   const sheet = ss.getSheetByName('SHOP_ITEMS');
@@ -16544,11 +16535,11 @@ function addTeamBattleItemToShop() {
   sheet.appendRow([
     'TEAM_ROLE_VOTE', 
     'Contrato de Equipo', 
-    'Reclama tu posici    n en el equipo. Escribe el rol al comprar: TOP, JUNGLE, MID, BOT o SUPPORT.', 
-    50, // Precio simb    lico
-    '         '
+    'Reclama tu posición en el equipo. Escribe el rol al comprar: TOP, JUNGLE, MID, BOT o SUPPORT.', 
+    50, // Precio simbólico
+    '📝'
   ]);
-  SpreadsheetApp.getUi().alert("        Objeto 'Contrato de Equipo' a    adido a la tienda.");
+  SpreadsheetApp.getUi().alert("Objeto 'Contrato de Equipo' añadido a la tienda.");
 }
 
 // 2. BLOQUEAR ROLES (Empieza la Guerra)
@@ -16557,17 +16548,17 @@ function lockTeamBattlePhase() {
   const current = props.getProperty('EVENT_TEAM_BATTLE_ACTIVE');
   
   if (current !== 'TRUE') {
-      SpreadsheetApp.getUi().alert("       El evento no est     activo. Ejecuta 'startTeamBattleEvent' primero.");
+      SpreadsheetApp.getUi().alert("El evento no está activo. Ejecuta 'startTeamBattleEvent' primero.");
       return;
   }
   
   props.setProperty('TEAM_BATTLE_PHASE', 'LOCKED');
   
   if (typeof registerNews === 'function') {
-      registerNews('WAR', '           FASE DE BLOQUEO: Los roles son definitivos.   Si jug    is off-role no puntuar    is!');
+      registerNews('WAR', 'FASE DE BLOQUEO: Los roles son definitivos.   Si jugáis off-role no puntuaréis!');
   }
   
-  SpreadsheetApp.getUi().alert("           ROLES BLOQUEADOS. \nAhora el sistema castigar     a quien no respete su posici    n.");
+  SpreadsheetApp.getUi().alert("ROLES BLOQUEADOS. \nAhora el sistema castigará a quien no respete su posición.");
 }
 
 // 3. FINALIZAR EVENTO (Limpieza)
@@ -16576,13 +16567,13 @@ function stopTeamBattleEvent() {
    props.setProperty('EVENT_TEAM_BATTLE_ACTIVE', 'FALSE');
    props.setProperty('TEAM_BATTLE_PHASE', 'OFF');
    
-   SpreadsheetApp.getUi().alert("               Evento Team Battle finalizado.");
+   SpreadsheetApp.getUi().alert("Evento Team Battle finalizado.");
 }
 
 
 
 /* ==========================================
-             DATOS PARA LA WEB: TEAM BATTLE (CON CAPIT    N)
+             DATOS PARA LA WEB: TEAM BATTLE (CON CAPITÁN)
    ========================================== */
 function getTeamBattleDataForWeb() {
   const props = PropertiesService.getScriptProperties();
@@ -16603,7 +16594,7 @@ function getTeamBattleDataForWeb() {
     const teamID = data[i][0];
     const player = data[i][1];
     const role = data[i][2];
-    const score = Number(data[i][4]) || 0; //           Lo forzamos a ser n    mero
+    const score = Number(data[i][4]) || 0; //           Lo forzamos a ser número
 
     if (!teams[teamID]) {
       teams[teamID] = { 
@@ -16618,7 +16609,7 @@ function getTeamBattleDataForWeb() {
     //           NUEVO: Sumamos los puntos del jugador al total del equipo
     teams[teamID].score += score;
 
-    // El primer jugador que encontramos de cada equipo es el Capit    n 
+    // El primer jugador que encontramos de cada equipo es el Capitán 
     if (teams[teamID].members.length === 0 && teams[teamID].captain === null) {
         teams[teamID].captain = player;
     }
@@ -16629,7 +16620,7 @@ function getTeamBattleDataForWeb() {
     if (role && role !== "") {
        teams[teamID].slots[role] = { name: player, score: score, isCaptain: isCap };
     } 
-    // Si no tiene rol (est     en el banquillo/pending)
+    // Si no tiene rol (está en el banquillo/pending)
     else {
        teams[teamID].members.push({ name: player, isCaptain: isCap });
     }
@@ -16649,7 +16640,7 @@ function getTeamBattleDataForWeb() {
 
 /* ==========================================================
                    SISTEMA CENTRALIZADO DE VOTACIONES Y MODALES
-   (Versi    n Definitiva Unificada)
+   (Versión Definitiva Unificada)
    ========================================================== */
 
 // 1. ABRIR MODAL (Router Central)
@@ -16657,11 +16648,11 @@ function openVotingModalGeneric(mode) {
   const template = HtmlService.createTemplateFromFile('VotingBooth');
   template.mode = mode; // 'TOURNAMENT' o 'FACTION'
   
-  let title = '                Urna Electoral';
+  let title = 'Urna Electoral';
   let height = 500;
   
   if (mode === 'TOURNAMENT') {
-      title = '          Contrato de Equipo';
+      title = 'Contrato de Equipo';
       height = 600;
   }
   
@@ -16770,9 +16761,9 @@ function getPlayerListWithTeams() {
 function getTeamTeammates(player) {
   const props = PropertiesService.getScriptProperties();
   
-  // Verificaci    n de seguridad:   Est     activo el evento?
+  // Verificación de seguridad:   Está activo el evento?
   if (props.getProperty('EVENT_TEAM_BATTLE_ACTIVE') !== 'TRUE') {
-      return { error: "         El torneo est     cerrado o finalizado." };
+      return { error: "El torneo está cerrado o finalizado." };
   }
 
   const ss = SpreadsheetApp.getActive();
@@ -16793,31 +16784,31 @@ function getTeamTeammates(player) {
     }
   }
   
-  if (!myTeamID) return { error: "No est    s inscrito en ning    n equipo." };
+  if (!myTeamID) return { error: "No estás inscrito en ningún equipo." };
 
-  // B. Buscar compa    eros de equipo
+  // B. Buscar compañeros de equipo
   const members = [];
   for (let i = 1; i < data.length; i++) {
     if (data[i][0] === myTeamID) {
        const memberName = data[i][1];
-       // Solo a    adimos humanos al desplegable (filtramos los bots          )
-       if (!String(memberName).startsWith('         ')) {
+       // Solo añadimos humanos al desplegable (filtramos los bots          )
+       if (!String(memberName).startsWith('BOT_')) {
            members.push(memberName);
        }
     }
   }
   
-  // Devolvemos 'teamID' porque as     lo espera tu index.html en la secci    n Tournament
+  // Devolvemos 'teamID' porque así lo espera tu index.html en la sección Tournament
   return { teamID: "EQUIPO " + myTeamID, members: members };
 }
 
-// 2. OBTENER DATOS DE FACCI     N (Para el Modal de Facci    n)
+// 2. OBTENER DATOS DE FACCIÓN (Para el Modal de Facción)
 function getFactionTeammates(player) {
     const props = PropertiesService.getScriptProperties();
     
-    // Verificaci    n de seguridad:   Est     activa la guerra?
+    // Verificación de seguridad:   Está activa la guerra?
     if (props.getProperty('EVENT_WAR_ACTIVE') !== 'TRUE') {
-        return { error: "         No hay guerra activa en este momento." };
+        return { error: "No hay guerra activa en este momento." };
     }
 
     const ss = SpreadsheetApp.getActive();
@@ -16830,7 +16821,7 @@ function getFactionTeammates(player) {
     const candidates = [];
     const cleanPlayer = String(player).trim().toLowerCase();
     
-    // A. Buscar facci    n del jugador
+    // A. Buscar facción del jugador
     for (let i = 1; i < data.length; i++) {
         if (String(data[i][0]).trim().toLowerCase() === cleanPlayer) {
             myTeam = data[i][1]; // Columna B es el Equipo (HEXTECH/CHEMTECH)
@@ -16838,32 +16829,32 @@ function getFactionTeammates(player) {
         }
     }
     
-    if (!myTeam) return { error: "No tienes facci    n asignada." };
+    if (!myTeam) return { error: "No tienes facción asignada." };
     
-    // B. Buscar compa    eros para llenar el desplegable
+    // B. Buscar compañeros para llenar el desplegable
     for (let i = 1; i < data.length; i++) {
         if (data[i][1] === myTeam) {
             candidates.push(data[i][0]);
         }
     }
     
-    // Devolvemos 'team' y 'candidates' porque as     lo espera tu index.html en la secci    n Faction
+    // Devolvemos 'team' y 'candidates' porque así lo espera tu index.html en la sección Faction
     return { team: myTeam, candidates: candidates.sort() };
 }
 
 // 3. EL PUENTE (WRAPPER) OBLIGATORIO
-// Tu c    digo HTML llama a veces a 'getTeammatesForVoting', as     que redirigimos esa llamada
-// a la funci    n de facciones que acabamos de definir arriba.
+// Tu código HTML llama a veces a 'getTeammatesForVoting', así que redirigimos esa llamada
+// a la función de facciones que acabamos de definir arriba.
 function getTeammatesForVoting(player) {
     return getFactionTeammates(player);
 }
 
 /* ==========================================================
-              SISTEMA DE CAMBIO T    CTICO (CAPIT    N)
+              SISTEMA DE CAMBIO TÁCTICO (CAPITÁN)
    ========================================================== */
 function executeTacticalSwap(captainName, targetRole) {
   const lock = LockService.getScriptLock();
-  if (!lock.tryLock(5000)) return { success: false, msg: "El mercado de fichajes est     ocupado." };
+  if (!lock.tryLock(5000)) return { success: false, msg: "El mercado de fichajes está ocupado." };
 
   try {
     const ss = SpreadsheetApp.getActive();
@@ -16874,9 +16865,9 @@ function executeTacticalSwap(captainName, targetRole) {
     const cleanCap = String(captainName).trim().toLowerCase();
     const targetRoleClean = String(targetRole).toUpperCase().trim();
 
-    // 1. Buscar el equipo del Capit    n
-    // Asumimos que el primer jugador de cada equipo en la lista (ordenada por puntos) es el capit    n virtual
-    // O buscamos simplemente en qu     equipo est     el usuario que solicita el cambio.
+    // 1. Buscar el equipo del Capitán
+    // Asumimos que el primer jugador de cada equipo en la lista (ordenada por puntos) es el capitán virtual
+    // O buscamos simplemente en qué equipo está el usuario que solicita el cambio.
     let myTeamID = null;
     
     // Mapa de filas: { 'TOP': rowIndex, 'SUB': rowIndex }
@@ -16920,7 +16911,7 @@ function executeTacticalSwap(captainName, targetRole) {
 
     // 5. Noticia Drama
     if (typeof registerNews === 'function') {
-        registerNews('TRANSFER', `           **CAMBIO T    CTICO T${myTeamID}:** El capit    n env    a al banquillo a **${mainPlayer.name}** (${targetRoleClean}). Entra **${subPlayer.name}**.`);
+        registerNews('TRANSFER', `           **CAMBIO TÁCTICO T${myTeamID}:** El capitán envía al banquillo a **${mainPlayer.name}** (${targetRoleClean}). Entra **${subPlayer.name}**.`);
     }
 
     return { success: true, msg: `Cambio realizado: ${subPlayer.name} ahora es ${targetRoleClean}.` };
@@ -16934,7 +16925,7 @@ function executeTacticalSwap(captainName, targetRole) {
 
 
 /* ==========================================================
-             SETUP FORJA: A     ADIR MATERIALES Y RELIQUIAS A LA TIENDA
+             SETUP FORJA: AÑADIR MATERIALES Y RELIQUIAS A LA TIENDA
    ========================================================== */
 function SetupForgeItems() {
   const ss = SpreadsheetApp.getActive();
@@ -16943,31 +16934,31 @@ function SetupForgeItems() {
 
   const forgeItems = [
     // Tier 1 (Comunes)
-    ['SCRAP_METAL', 'Chatarra', 'Material de Forja Com    n (Tier 1)', 0, '         '],
-    ['BENT_NAIL', 'Clavo Torcido', 'Material de Forja Com    n (Tier 1)', 0, '         '],
-    ['RUSTY_CHAIN', 'Cadena Oxidada', 'Material de Forja Com    n (Tier 1)', 0, '          '],
-    ['OLD_BOOT', 'Bota Vieja', 'Material de Forja Com    n (Tier 1)', 0, '         '],
+    ['SCRAP_METAL', 'Chatarra', 'Material de Forja Común (Tier 1)', 0, '🔩'],
+    ['BENT_NAIL', 'Clavo Torcido', 'Material de Forja Común (Tier 1)', 0, '📌'],
+    ['RUSTY_CHAIN', 'Cadena Oxidada', 'Material de Forja Común (Tier 1)', 0, '⛓️'],
+    ['OLD_BOOT', 'Bota Vieja', 'Material de Forja Común (Tier 1)', 0, '👢'],
     // Tier 2 (Poco Comunes)
-    ['BROKEN_RUNE', 'Runa Quebrada', 'Componente Poco Com    n (Tier 2)', 0, '        '],
-    ['ARCANE_DUST', 'Polvo Arcano', 'Componente Poco Com    n (Tier 2)', 0, '      '],
-    ['CRYSTAL_SHARD', 'Esquirla de Cristal', 'Componente Poco Com    n (Tier 2)', 0, '         '],
+    ['BROKEN_RUNE', 'Runa Quebrada', 'Componente Poco Común (Tier 2)', 0, '🔯'],
+    ['ARCANE_DUST', 'Polvo Arcano', 'Componente Poco Común (Tier 2)', 0, '✨'],
+    ['CRYSTAL_SHARD', 'Esquirla de Cristal', 'Componente Poco Común (Tier 2)', 0, '💎'],
     // Tier 3 (Raros)
-    ['LIQUID_FIRE', 'Fuego L    quido', 'Esencia Rara (Tier 3)', 0, '         '],
-    ['TRUE_ICE', 'Hielo Puro', 'Esencia Rara (Tier 3)', 0, '             '],
-    ['VOID_ESSENCE', 'Esencia del Vacío', 'Esencia Rara (Tier 3)', 0, '        '],
+    ['LIQUID_FIRE', 'Fuego Líquido', 'Esencia Rara (Tier 3)', 0, '🔥'],
+    ['TRUE_ICE', 'Hielo Puro', 'Esencia Rara (Tier 3)', 0, '🧊'],
+    ['VOID_ESSENCE', 'Esencia del Vacío', 'Esencia Rara (Tier 3)', 0, '🌀'],
     // Tier 4 (     picos)
-    ['HEX_CORE', 'N    cleo Hextech', 'Artefacto      pico (Tier 4)', 0, '             '],
-    ['DRAGON_SCALE', 'Escama de Drag    n', 'Artefacto      pico (Tier 4)', 0, '        '],
+    ['HEX_CORE', 'Núcleo Hextech', 'Artefacto Épico (Tier 4)', 0, '💠'],
+    ['DRAGON_SCALE', 'Escama de Dragón', 'Artefacto Épico (Tier 4)', 0, '🐉'],
     // Tier 5 (Legendario)
-    ['WORLD_RUNE', 'Runa Global', 'Reliquia Legendaria (Tier 5)', 0, '        '],
+    ['WORLD_RUNE', 'Runa Global', 'Reliquia Legendaria (Tier 5)', 0, '🌍'],
     
     // OBJETOS CRAFTEABLES (Los resultados)
-    ['ORNN_ANVIL', 'Yunque de Ornn', 'Otorga +8 Puntos base al total de tu pr    xima partida.', 0, '         '],
-    ['ZHONYA_HOURGLASS', 'Reloj de Zhonya', 'Inmunidad. Si tu partida es derrota y el total es negativo, lo convierte en 0.', 0, '      '],
-    ['ELIXIR_SORCERY', 'Elixir de Brujer    a', 'Otorga +15 Puntos base y te ingresa +200G en tu cartera inmediatamente.', 0, '        '],
-    ['INFINITY_PRIME', 'Filo Infinito Primigenio', 'Si ganas la partida (puntos > 0), multiplica tu puntuaci    n x2.5', 0, '             '],
-    ['GAUNTLET_GOD', 'Guantelete del Dios', 'Si ganas la partida (puntos > 0), multiplica tu puntuaci    n x3.5', 0, '        '],
-    ['GOD_CALL', 'Llamada de la Forja', 'Invoca el poder absoluto de Ornn (Objeto Supremo).', 0, '         ']
+    ['ORNN_ANVIL', 'Yunque de Ornn', 'Otorga +8 Puntos base al total de tu próxima partida.', 0, '⚒️'],
+    ['ZHONYA_HOURGLASS', 'Reloj de Zhonya', 'Inmunidad. Si tu partida es derrota y el total es negativo, lo convierte en 0.', 0, '⌛'],
+    ['ELIXIR_SORCERY', 'Elixir de Brujería', 'Otorga +15 Puntos base y te ingresa +200G en tu cartera inmediatamente.', 0, '🧪'],
+    ['INFINITY_PRIME', 'Filo Infinito Primigenio', 'Si ganas la partida (puntos > 0), multiplica tu puntuación x2.5', 0, '⚔️'],
+    ['GAUNTLET_GOD', 'Guantelete del Dios', 'Si ganas la partida (puntos > 0), multiplica tu puntuación x3.5', 0, '🥊'],
+    ['GOD_CALL', 'Llamada de la Forja', 'Invoca el poder absoluto de Ornn (Objeto Supremo).', 0, '📯']
   ];
 
   const currentIDs = shopSheet.getDataRange().getValues().map(r => r[0]);
@@ -16980,7 +16971,7 @@ function SetupForgeItems() {
     }
   });
 
-  SpreadsheetApp.getUi().alert(`        Setup completado. Se han a    adido ${added} objetos de la Forja a la tienda.`);
+  SpreadsheetApp.getUi().alert(`Setup completado. Se han añadido ${added} objetos de la Forja a la tienda.`);
 }
 
 /* ==========================================================
@@ -16993,37 +16984,37 @@ const FORGE_RECIPES = {
   'ORNN_ANVIL': { 
     name: 'Yunque de Ornn', 
     req: { 'SCRAP_METAL': 3, 'BENT_NAIL': 2 }, 
-    icon: '         ',
-    desc: 'Garantiza +5 puntos extra en tu pr    xima victoria.' 
+    icon: '⚒️',
+    desc: 'Garantiza +5 puntos extra en tu próxima victoria.' 
   },
   'ZHONYA_HOURGLASS': { 
     name: 'Reloj de Zhonya', 
     req: { 'RUSTY_CHAIN': 1, 'CRYSTAL_SHARD': 2, 'ARCANE_DUST': 2 }, 
-    icon: '      ',
+    icon: '⌛',
     desc: 'Te protege de perder puntos en una derrota (puntos = 0).'
   },
   'ELIXIR_SORCERY': { 
-    name: 'Elixir de Brujer    a', 
+    name: 'Elixir de Brujería', 
     req: { 'OLD_BOOT': 1, 'LIQUID_FIRE': 2, 'BROKEN_RUNE': 1 }, 
-    icon: '        ',
-    desc: 'A    ade da    o verdadero a tus puntos basado en tus asistencias.'
+    icon: '🧪',
+    desc: 'Añade daño verdadero a tus puntos basado en tus asistencias.'
   },
   'INFINITY_PRIME': { 
     name: 'Filo Infinito Primigenio', 
     req: { 'SCRAP_METAL': 1, 'TRUE_ICE': 1, 'HEX_CORE': 1 }, 
-    icon: '             ',
-    desc: 'Tus cr    ticos de puntos valen el doble en victorias.'
+    icon: '⚔️',
+    desc: 'Tus críticos de puntos valen el doble en victorias.'
   },
   'GAUNTLET_GOD': { 
     name: 'Guantelete del Dios', 
     req: { 'SCRAP_METAL': 2, 'DRAGON_SCALE': 1, 'VOID_ESSENCE': 1 }, 
-    icon: '        ',
+    icon: '🥊',
     desc: 'Roba 2 puntos extra al rival que elijas en un duelo.'
   },
   'GOD_CALL': { 
     name: 'Llamada de la Forja', 
     req: { 'WORLD_RUNE': 1, 'HEX_CORE': 1, 'LIQUID_FIRE': 1 }, 
-    icon: '         ',
+    icon: '📯',
     desc: 'Invoca un evento global que beneficia a tu equipo por 24h.'
   },
 
@@ -17032,35 +17023,35 @@ const FORGE_RECIPES = {
   'MASTERWORK_RUNE': { 
     name: 'Runa Maestra', 
     req: { 'WORLD_RUNE': 1, 'HEX_CORE': 1, 'ARCANE_DUST': 5 }, 
-    icon: '        ',
-    desc: 'Tu pr    xima victoria otorga +15 puntos extra y TRIPLY (3x) el oro. Si pierdes, la Runa NO se consume (permanece activa hasta que ganes).'
+    icon: '💠',
+    desc: 'Tu próxima victoria otorga +15 puntos extra y TRIPLY (3x) el oro. Si pierdes, la Runa NO se consume (permanece activa hasta que ganes).'
   },
 
-  //               SIF     N DE DESTINO (ACTUALIZADA: CAOS ALEATORIO)
+  //               SIFÓN DE DESTINO (ACTUALIZADA: CAOS ALEATORIO)
   'FATE_SIPHON': { 
-    name: 'Sif    n de Destino', 
+    name: 'Sifón de Destino', 
     req: { 'SHIMMER_VIAL': 2, 'HEX_CORE': 1, 'AGONY_ESSENCE': 1 }, 
-    icon: '             ',
-    desc: 'Roba puntos a un jugador aleatorio por encima de ti y d    selos a uno aleatorio por debajo.   Siembra el caos!'
+    icon: '🔄',
+    desc: 'Roba puntos a un jugador aleatorio por encima de ti y dáselos a uno aleatorio por debajo.   Siembra el caos!'
   },
 
-  // ---          NUEVAS RECETAS DE SHIMMER (CORRUPCI     N) ---
+  // ---          NUEVAS RECETAS DE SHIMMER (CORRUPCIÓN) ---
   'SHIMMER_OVERDOSE': { 
     name: 'Sobredosis de Shimmer', 
     req: { 'SHIMMER_VIAL': 2, 'TAINTED_METAL': 1 }, 
-    icon: '          ',
+    icon: '💉',
     desc: 'Riesgo total: Si ganas sumas +20 pts, pero si pierdes restas -25 pts.'
   },
   'ZAUN_PACT': { 
     name: 'Pacto de Zaun', 
     req: { 'AGONY_ESSENCE': 1, 'SHIMMER_VIAL': 1 }, 
-    icon: '            ',
-    desc: 'Inmunidad a la Purga por esta noche, pero ma    ana no ganas oro.'
+    icon: '⚗️',
+    desc: 'Inmunidad a la Purga por esta noche, pero mañana no ganas oro.'
   },
   'LAST_GASP': { 
-    name: '    ltimo Aliento', 
+    name: 'Último Aliento', 
     req: { 'AGONY_ESSENCE': 2, 'TAINTED_METAL': 2 }, 
-    icon: '          ',
+    icon: '💨',
     desc: 'Si mueres en la Purga, tu objetivo de recompensa pierde -15 pts.'
   }
 };
@@ -17070,7 +17061,7 @@ const FORGE_RECIPES = {
 //           OVERRIDE DEFINITIVO DE LA FORJA Y TIENDA
 // =======================================================
 
-// 1. OBTENER DATOS PARA LA WEB (Inventario + Recetas) - VERSI     N CORREGIDA
+// 1. OBTENER DATOS PARA LA WEB (Inventario + Recetas) - VERSIÓN CORREGIDA
 function getForgeData(player) {
   const ss = SpreadsheetApp.getActive();
   const invSheet = ss.getSheetByName('INVENTORY');
@@ -17093,14 +17084,14 @@ function getForgeData(player) {
       if(String(iData[i][0]).toLowerCase().trim() === String(player).toLowerCase().trim() && iData[i][2] === 'ACTIVE') {
           const itemID = String(iData[i][1]).trim();
           
-          //           FIX: Aceptamos si est     en la tienda O si es un Plano (BP_)
+          //           FIX: Aceptamos si está en la tienda O si es un Plano (BP_)
           if (itemMap[itemID] || itemID.startsWith('BP_')) {
               myMats[itemID] = (myMats[itemID] || 0) + 1;
               
               // Si es un plano y no tiene icono registrado en la tienda, se lo creamos al vuelo
               if (!itemMap[itemID]) {
                   const baseName = itemID.replace('BP_', '').replace(/_/g, ' ');
-                  itemMap[itemID] = { name: 'Plano: ' + baseName, icon: '         ' };
+                  itemMap[itemID] = { name: 'Plano: ' + baseName, icon: '📜' };
               }
           }
       }
@@ -17112,17 +17103,17 @@ function getForgeData(player) {
           id: itemID, 
           name: itemMap[itemID].name, 
           count: myMats[itemID], 
-          icon: itemMap[itemID].icon || '         ' 
+          icon: itemMap[itemID].icon || '📦' 
       });
   }
 
   return { inventory: cleanInventory, recipes: FORGE_RECIPES, itemsDb: itemMap };
 }
 
-// 2. EL YUNQUE (Fabricar Objeto) - VERSI     N CORREGIDA
+// 2. EL YUNQUE (Fabricar Objeto) - VERSIÓN CORREGIDA
 function craftOrnnItem(player, recipeID) {
   const lock = LockService.getScriptLock();
-  if (!lock.tryLock(10000)) return { success: false, msg: "El Yunque est     ocupado por otro jugador." };
+  if (!lock.tryLock(10000)) return { success: false, msg: "El Yunque está ocupado por otro jugador." };
 
   try {
       const recipe = FORGE_RECIPES[recipeID];
@@ -17143,7 +17134,7 @@ function craftOrnnItem(player, recipeID) {
           }
       }
 
-      //           FIX: A    adimos el Plano a la comprobaci    n
+      //           FIX: Añadimos el Plano a la comprobación
       const blueprintID = 'BP_' + recipeID;
 
       // Comprobar el Plano
@@ -17180,7 +17171,7 @@ function craftOrnnItem(player, recipeID) {
           registerNews('FORGE', `          **  EL YUNQUE RESUENA!** ${player} acaba de forjar un Artefacto Legendario: **${recipe.icon} ${recipe.name}**.`);
       }
 
-      return { success: true, msg: `       XITO! Has forjado: ${recipe.name} ${recipe.icon}` };
+      return { success: true, msg: `ÉXITO! Has forjado: ${recipe.name} ${recipe.icon}` };
 
   } catch(e) {
       return { success: false, msg: "Error en la Forja: " + e.message };
@@ -17189,7 +17180,7 @@ function craftOrnnItem(player, recipeID) {
   }
 }
 
-// 3. TIENDA LIMPIA (Oculta materiales) - VERSI     N CORREGIDA
+// 3. TIENDA LIMPIA (Oculta materiales) - VERSIÓN CORREGIDA
 function getShopData(player) {
   const ss = SpreadsheetApp.getActive();
   const shopSheet = ss.getSheetByName('SHOP_ITEMS');
@@ -17209,7 +17200,7 @@ function getShopData(player) {
       
       itemDictionary[id] = { name: name, icon: icon };
       
-      // SOLO lo a    adimos a la tienda si cuesta m    s de 0 G
+      // SOLO lo añadimos a la tienda si cuesta más de 0 G
       if (price > 0) {
         catalog.push({ id: id, name: name, desc: desc, price: price, icon: icon });
       }
@@ -17225,7 +17216,7 @@ function getShopData(player) {
         myItems.push({
           id: data[i][1],
           name: itemDef ? itemDef.name : data[i][1],
-          icon: itemDef ? itemDef.icon : '         '
+          icon: itemDef ? itemDef.icon : '📦'
         });
       }
     }
@@ -17240,21 +17231,21 @@ function savePlayerLastWill(player, message) {
   const data = sheet.getDataRange().getValues();
   
   // Buscamos la columna de LastWill (supongamos que es la J, columna 10)
-  // Deber    as añadir una cabecera "LastWill" en tu Excel si no existe.
+  // Deberías añadir una cabecera "LastWill" en tu Excel si no existe.
   for (let i = 1; i < data.length; i++) {
     if (data[i][0] === player) {
       sheet.getRange(i + 1, 10).setValue(message); // Ajusta el '10' a tu columna real
       return { success: true, msg: "Testamento sellado. Que Ornn te guarde." };
     }
   }
-  return { success: false, msg: "No se encontr     al invocador." };
+  return { success: false, msg: "No se encontró al invocador." };
 }
 
 // ==========================================================
 //           MOTOR DE DROPS DE LA FORJA (VERSION BLINDADA)
 // ==========================================================
 function rollForgeDrop(points, p, teamInfo, notes) {
-    //                 SHIELD: Inicializaci    n de seguridad para evitar "is not defined"
+    //                 SHIELD: Inicialización de seguridad para evitar "is not defined"
     const safeP = p || {};
     const safeTeamInfo = teamInfo || {};
     const safeNotes = notes || [];
@@ -17279,7 +17270,7 @@ function rollForgeDrop(points, p, teamInfo, notes) {
     if (kda < 0.5 && rollSpecial < 25) return 'SHIMMER_VIAL';
     if (lossStreak >= 4 && rollSpecial < 30) return 'AGONY_ESSENCE';
 
-    // --- FASE A: DROPS TEM    TICOS ---
+    // --- FASE A: DROPS TEMÁTICOS ---
     if (d_stats >= 10 && rollSpecial < 15) return 'OLD_BOOT';
     if (stolen > 0 && rollSpecial < 10) return 'VOID_ESSENCE';
     if (dragonsCount >= 4 && rollSpecial < 10) return 'DRAGON_SCALE';
@@ -17287,7 +17278,7 @@ function rollForgeDrop(points, p, teamInfo, notes) {
     if (mitigated >= 40000 && rollSpecial < 10) return 'TRUE_ICE';
     if (notesStr.includes("SVP") && rollSpecial < 10) return 'BROKEN_RUNE';
 
-    // --- FASE B: BENDICI     N DE ORNN ---
+    // --- FASE B: BENDICIÓN DE ORNN ---
     const roll = Math.random() * 100;
     let tier = 0;
     let luckBonus = winStreak * 5; 
@@ -17325,7 +17316,7 @@ function rollForgeDrop(points, p, teamInfo, notes) {
 
 function fetchLeaguePressure(puuid, region) {
     try {
-        //                 FIX 3: Las llamadas a perfil exigen la plataforma (euw1), NO la regi    n (europe)
+        //                 FIX 3: Las llamadas a perfil exigen la plataforma (euw1), NO la región (europe)
         let platform = "euw1";
         if (region === "americas") platform = "na1"; 
         
@@ -17346,7 +17337,7 @@ function fetchLeaguePressure(puuid, region) {
     } catch(e) { return { lp: 50, hotStreak: false }; }
 }
 /* ==========================================================
-             OBTENER ESTAD    STICAS AVANZADAS DE UNA PARTIDA
+             OBTENER ESTADÍSTICAS AVANZADAS DE UNA PARTIDA
    Ideal para mostrar un modal "Detalles de Partida" en la web
    ========================================================== */
 function getAdvancedMatchStats(matchId, playerName) {
@@ -17367,10 +17358,10 @@ function getAdvancedMatchStats(matchId, playerName) {
         if (rawJson) {
           return JSON.parse(rawJson); // Devuelve el objeto completo (gpm, dpm, vision, diffs...)
         } else {
-          return { error: "Partida antigua. No tiene estad    sticas avanzadas guardadas." };
+          return { error: "Partida antigua. No tiene estadísticas avanzadas guardadas." };
         }
       } catch(e) {
-        return { error: "Error leyendo las estad    sticas avanzadas." };
+        return { error: "Error leyendo las estadísticas avanzadas." };
       }
     }
   }
@@ -17390,7 +17381,7 @@ function getPlayerMatchesForDropdown(playerName) {
   const data = sheet.getDataRange().getValues();
   const matches = [];
   
-  // Recorremos de abajo a arriba (m    s recientes primero)
+  // Recorremos de abajo a arriba (más recientes primero)
   for (let i = data.length - 1; i >= 1; i--) {
     if (String(data[i][2]).trim().toLowerCase() === String(playerName).trim().toLowerCase()) {
       
@@ -17408,7 +17399,7 @@ function getPlayerMatchesForDropdown(playerName) {
           });
       }
       
-      // Limitamos a las últimas 30 partidas v    lidas
+      // Limitamos a las últimas 30 partidas válidas
       if (matches.length >= 30) break;
     }
   }
@@ -17416,7 +17407,7 @@ function getPlayerMatchesForDropdown(playerName) {
 }
 
 /* ==========================================================
-             OBTENER ESTAD    STICAS AVANZADAS (JSON) PARA EL DASHBOARD
+             OBTENER ESTADÍSTICAS AVANZADAS (JSON) PARA EL DASHBOARD
    ========================================================== */
 function getAdvancedMatchDetails(matchId, playerName) {
   const ss = SpreadsheetApp.getActive();
@@ -17434,11 +17425,11 @@ function getAdvancedMatchDetails(matchId, playerName) {
       
       try {
         if (rawJson) stats = JSON.parse(rawJson);
-      } catch(e) { /* Ignorar si no es JSON v    lido */ }
+      } catch(e) { /* Ignorar si no es JSON válido */ }
           
       return {
         champion: data[i][3],
-        role: data[i][4], // <---          A     ADE ESTA L    NEA EXACTAMENTE AQU    
+        role: data[i][4], // <--- AÑADE ESTA LÍNEA EXACTAMENTE AQUÍ
         result: data[i][5],
         kda: data[i][6] + " / " + data[i][7] + " / " + data[i][8],
         points: Number(data[i][12]).toFixed(2),
@@ -17451,7 +17442,7 @@ function getAdvancedMatchDetails(matchId, playerName) {
 
 
 // ====================================================================
-//          FUNCI     N DE PRUEBA: DOMINIO DE L    NEA (VERSI     N S     LIDA MIN 10)
+//          FUNCIÓN DE PRUEBA: DOMINIO DE LÍNEA (VERSIÓN SÓLIDA MIN 10)
 // ====================================================================
 function testEarlyLaneGap(p, opponent, role) {
     if (!p || !opponent || role === 'JUNGLE') {
@@ -17476,7 +17467,7 @@ function testEarlyLaneGap(p, opponent, role) {
         logs.push(`${cs10Diff.toFixed(0)} CS Deficit (@10min)`);
     }
 
-    // 2. VENTAJA M    XIMA DE CS EN L    NEA (Pico absoluto)
+    // 2. VENTAJA MÁXIMA DE CS EN LÍNEA (Pico absoluto)
     const myMaxCsLead = Number(p.challenges?.maxCsAdvantageOnLaneOpponent || 0);
     const oppMaxCsLead = Number(opponent.challenges?.maxCsAdvantageOnLaneOpponent || 0);
     
@@ -17487,7 +17478,7 @@ function testEarlyLaneGap(p, opponent, role) {
         score -= Math.min(1.5, oppMaxCsLead * 0.04);
     }
 
-    // 3. VENTAJA M    XIMA DE NIVEL EN L    NEA
+    // 3. VENTAJA MÁXIMA DE NIVEL EN LÍNEA
     const myLvlLead = Number(p.challenges?.maxLevelLeadLaneOpponent || 0);
     const oppLvlLead = Number(opponent.challenges?.maxLevelLeadLaneOpponent || 0);
     
@@ -17520,24 +17511,18 @@ function testEarlyLaneGap(p, opponent, role) {
 /* ==========================================================
              ACTUALIZAR RESULTADO Y ENLAZAR CON STATS (CORREGIDO)
    ========================================================== */
-/** Avance automático en bracket de playoffs (P1â€“P12, doble eliminación 10 equipos) */
+/** Avance automático en brackets de playoffs (PO-<code>-<n>, ver PLAYOFF_GROUPS/PLAYOFF_ADVANCE_*). */
 function advancePlayoffBracket_(matchesSheet, completedMatchId, winnerTeamId, loserTeamId, winnerName, loserName) {
-  const ADVANCE = {
-    'P1': { win: { id: 'P3', slot: 'A' }, lose: { id: 'P8', slot: 'A' } },
-    'P2': { win: { id: 'P3', slot: 'B' }, lose: { id: 'P9', slot: 'A' } },
-    'P3': { win: { id: 'P12', slot: 'A' }, lose: { id: 'P11', slot: 'A' } },
-    'P4': { win: { id: 'P6', slot: 'B' } },
-    'P5': { win: { id: 'P7', slot: 'B' } },
-    'P6': { win: { id: 'P8', slot: 'B' } },
-    'P7': { win: { id: 'P9', slot: 'B' } },
-    'P8': { win: { id: 'P10', slot: 'A' } },
-    'P9': { win: { id: 'P10', slot: 'B' } },
-    'P10': { win: { id: 'P11', slot: 'B' } },
-    'P11': { win: { id: 'P12', slot: 'B' } }
-  };
-
-  const cfg = ADVANCE[String(completedMatchId)];
+  const idMatch = String(completedMatchId || '').match(/^PO-([A-Za-z]+)-(\d+)$/);
+  if (!idMatch) return;
+  const code = idMatch[1].toUpperCase();
+  const num = parseInt(idMatch[2], 10);
+  const groupKey = _playoffGroupByCode_(code);
+  if (!groupKey) return;
+  const table = (_getPlayoffConfig_().groups[groupKey].type === 'DOUBLE6') ? PLAYOFF_ADVANCE_DOUBLE6 : PLAYOFF_ADVANCE_SEMIS4;
+  const cfg = table[num];
   if (!cfg || !winnerTeamId || winnerTeamId === 'DRAW') return;
+  const idFor = function(n) { return 'PO-' + code + '-' + n; };
 
   const mData = matchesSheet.getDataRange().getValues();
   const teamsSheet = SpreadsheetApp.getActive().getSheetByName('TOURNAMENT_TEAMS');
@@ -17576,11 +17561,14 @@ function advancePlayoffBracket_(matchesSheet, completedMatchId, winnerTeamId, lo
     }
   };
 
-  if (cfg.win) applySlot(cfg.win.id, cfg.win.slot, winnerTeamId, winnerName);
-  if (cfg.lose && loserTeamId && loserTeamId !== 'DRAW') applySlot(cfg.lose.id, cfg.lose.slot, loserTeamId, loserName);
+  if (cfg.win) applySlot(idFor(cfg.win.id), cfg.win.slot, winnerTeamId, winnerName);
+  if (cfg.lose && loserTeamId && loserTeamId !== 'DRAW') applySlot(idFor(cfg.lose.id), cfg.lose.slot, loserTeamId, loserName);
 }
 
 function updateMatchResult(matchId, scoreA, scoreB, riotId) {
+  if (_getTournamentPhase_() === 'PREPARATION') {
+    return { success: false, msg: 'La competición aún está en fase de preparación.' };
+  }
   const ss = SpreadsheetApp.getActive();
   const matchesSheet = ss.getSheetByName('TOURNAMENT_MATCHES');
   const infoSheet = ss.getSheetByName('TOURNAMENT_INFO');
@@ -17632,7 +17620,7 @@ function updateMatchResult(matchId, scoreA, scoreB, riotId) {
         });
       } catch(e){ Logger.log('Discord result error: ' + e.message); }
 
-      if (String(matchId).match(/^P\d+$/i) && winnerId && winnerId !== 'DRAW') {
+      if (String(matchId).match(/^PO-[A-Za-z]+-\d+$/) && winnerId && winnerId !== 'DRAW') {
         try { advancePlayoffBracket_(matchesSheet, matchId, winnerId, loserId, winnerName, loserName); } catch(e) {
           Logger.log('advancePlayoffBracket_: ' + e.message);
         }
@@ -17641,9 +17629,10 @@ function updateMatchResult(matchId, scoreA, scoreB, riotId) {
     }
   }
 
+  if (updated) invalidateDashboardCache_();
   if (updated && winnerId !== 'DRAW') {
-    recalculateStandings(); 
-    
+    recalculateStandings();
+
     if (format.includes('elim')) {
         const winTag = `W_${matchId}`; const loseTag = `L_${matchId}`;
         for (let j = 1; j < mData.length; j++) {
@@ -17664,12 +17653,12 @@ function updateMatchResult(matchId, scoreA, scoreB, riotId) {
     else if (format === 'swiss') {
         checkAndGenerateSwissRound();
     }
-    return { success: true, msg: "  Resultado guardado y estad    sticas enlazadas!" };
+    return { success: true, msg: "  Resultado guardado y estadísticas enlazadas!" };
   }
   return { success: false, msg: "Error al actualizar." };
 }
 
-//          MOTOR DIN    MICO SUIZO
+//          MOTOR DINÁMICO SUIZO
 function checkAndGenerateSwissRound() {
     const ss = SpreadsheetApp.getActive();
     const mSheet = ss.getSheetByName('TOURNAMENT_MATCHES');
@@ -17677,7 +17666,7 @@ function checkAndGenerateSwissRound() {
     const mData = mSheet.getDataRange().getValues();
     const tData = tSheet.getDataRange().getValues();
 
-    // 1. Encontrar la ronda actual (la m    s alta)
+    // 1. Encontrar la ronda actual (la más alta)
     let currentRoundNum = 1;
     let allCompleted = true;
 
@@ -17696,14 +17685,14 @@ function checkAndGenerateSwissRound() {
         }
     }
 
-    if (!allCompleted) return; // A    n quedan partidos en juego
+    if (!allCompleted) return; // Aún quedan partidos en juego
 
-    // 3. Obtener equipos y sus r    cords (Victorias y Derrotas)
+    // 3. Obtener equipos y sus récords (Victorias y Derrotas)
     let activeTeams = [];
     for (let i=1; i<tData.length; i++) {
         let w = Number(tData[i][2]);
         let l = Number(tData[i][3]);
-        // Equipos que a    n no se han clasificado (3W) ni eliminado (3L)
+        // Equipos que aún no se han clasificado (3W) ni eliminado (3L)
         if (w < 3 && l < 3) {
             activeTeams.push({ id: tData[i][0], name: tData[i][1], pool: `${w}-${l}` });
         }
@@ -17711,7 +17700,7 @@ function checkAndGenerateSwissRound() {
 
     if (activeTeams.length === 0) return; // Torneo Suizo terminado
 
-    // 4. Agrupar por R    cord (Pools) y generar nuevos partidos
+    // 4. Agrupar por Récord (Pools) y generar nuevos partidos
     let nextMatchId = mData.length; // Si hay 8 partidos, el siguiente es M9
     let pools = {};
     activeTeams.forEach(t => {
@@ -17875,14 +17864,14 @@ function createTournamentBackend(config) {
 
   if (matchData.length > 0) matchesSheet.getRange(2, 1, matchData.length, 10).setValues(matchData);
   SpreadsheetApp.flush();
-  return "  Torneo configurado con     xito!";
+  return "  Torneo configurado con éxito!";
 }
 
 // ==========================================================
-//            CONFIGURACI     N DE DISCORD (WEBHOOK BLINDADO)
+//            CONFIGURACIÓN DE DISCORD (WEBHOOK BLINDADO)
 // ==========================================================
 function sendDiscordAlert(mensaje) {
-    // Ponemos el enlace directamente aqu     dentro para evitar problemas de variables globales
+    // Ponemos el enlace directamente aquí dentro para evitar problemas de variables globales
     const WEBHOOK_URL = "https://discord.com/api/webhooks/1480713889137299570/GoF0yYvBFPd9fZfRfGLa3aT-isTJkmtPNziY6unLVGItfUPSjvj3bkpHEK6P8JQgt7Yo"; 
 
     if (!WEBHOOK_URL) return;
@@ -17902,7 +17891,7 @@ function sendDiscordAlert(mensaje) {
         };
 
         const response = UrlFetchApp.fetch(WEBHOOK_URL, options);
-        Logger.log("Discord enviado. C    digo: " + response.getResponseCode());
+        Logger.log("Discord enviado. Código: " + response.getResponseCode());
     } catch (e) { 
         Logger.log("Error critico Discord: " + e.message); 
     }
@@ -17914,6 +17903,7 @@ function sendDiscordAlert(mensaje) {
 //    discord_webhook_anuncios   → canal de partidas programadas
 //    discord_webhook_resultados → canal de resultados
 //    discord_webhook_negociacion → canal de propuestas/rechazos
+//    discord_webhook_periodico  → canal del Periódico Semanal (Chiringuito Premier)
 // ==========================================================
 function _getDiscordWebhook_(type) {
   try {
@@ -17921,9 +17911,11 @@ function _getDiscordWebhook_(type) {
     if (type === 'anuncios'    && cfg.discord_webhook_anuncios)    return String(cfg.discord_webhook_anuncios).trim();
     if (type === 'resultados'  && cfg.discord_webhook_resultados)  return String(cfg.discord_webhook_resultados).trim();
     if (type === 'negociacion' && cfg.discord_webhook_negociacion) return String(cfg.discord_webhook_negociacion).trim();
+    if (type === 'periodico'   && cfg.discord_webhook_periodico)   return String(cfg.discord_webhook_periodico).trim();
   } catch(e) {}
-  if (type === 'resultados') return "https://discord.com/api/webhooks/1480713889137299570/GoF0yYvBFPd9fZfRfGLa3aT-isTJkmtPNziY6unLVGItfUPSjvj3bkpHEK6P8JQgt7Yo";
-  return "https://discord.com/api/webhooks/1499383638654193695/a8vQ-0XJ8C47AG-epHzkpi1ox6Ugdc189RnKJRtHkU1XhxuLHBbgqAu9JlCtGgDqT1ng";
+  if (type === 'resultados') return "https://discord.com/api/webhooks/1441052410402570360/FRdkGyD-gdtgadnofato00bxOizHgXf7KV6Yjulu3mnKRAtT3owNaBlEJS7J8QIjFQo1";
+  // Sin clave específica de 'periodico' en CONFIG, cae al canal de anuncios general.
+  return "https://discord.com/api/webhooks/1480713889137299570/GoF0yYvBFPd9fZfRfGLa3aT-isTJkmtPNziY6unLVGItfUPSjvj3bkpHEK6P8JQgt7Yo";
 }
 
 function _discordPost_(webhookUrl, payload) {
@@ -18024,6 +18016,74 @@ function sendNegotiationDiscordNotification(actionType, actingTeamName, opponent
 }
 const LEAGUE_TIMEZONE = 'Europe/Madrid';
 
+/** Año/mes/día de una fecha, tal como caen en el calendario de Madrid (evita líos de huso horario). */
+function _madridYMD_(date) {
+  const s = Utilities.formatDate(date, LEAGUE_TIMEZONE, 'yyyy-MM-dd');
+  const parts = s.split('-').map(Number);
+  return { y: parts[0], m: parts[1], d: parts[2] };
+}
+
+/** Días de calendario (en Madrid) entre dateA y dateB. No usa restas de milisegundos directamente
+ *  (eso se rompe 1 día cerca del cambio de hora); ancla ambas fechas a UTC puro por su Y-M-D. */
+function _daysBetweenMadridDates_(dateA, dateB) {
+  const a = _madridYMD_(dateA), b = _madridYMD_(dateB);
+  const utcA = Date.UTC(a.y, a.m - 1, a.d);
+  const utcB = Date.UTC(b.y, b.m - 1, b.d);
+  return Math.round((utcB - utcA) / 86400000);
+}
+
+/**
+ * Calcula la jornada "actual" según el calendario (no según qué filas existan ya en el Excel):
+ * cada semana natural (de lunes a domingo, hora de Madrid) es una jornada, empezando en la fecha
+ * guardada en TOURNAMENT_INFO!B7 (Jornada 1 = la semana de esa fecha). Si esa celda está vacía,
+ * asumimos que la Jornada 1 empieza HOY y avisamos en el resultado para que un admin la corrija
+ * con setSeasonStartDate() si no es la fecha real de inicio de la liga.
+ * El resultado se limita a [1, maxJornadaNum] para no pasarse de la última jornada programada
+ * en el calendario (p.ej. durante playoffs, donde ya no aplica el conteo semanal).
+ */
+function getCurrentJornadaNumber_() {
+  try {
+    const ss = SpreadsheetApp.getActive();
+    const infoSheet = ss.getSheetByName('TOURNAMENT_INFO');
+    if (!infoSheet) return null;
+
+    let seasonStart = infoSheet.getRange('B7').getValue();
+    if (!(seasonStart instanceof Date) || isNaN(seasonStart.getTime())) {
+      seasonStart = new Date();
+      try { infoSheet.getRange('B7').setValue(seasonStart); } catch (e) {}
+    }
+
+    const daysSince = _daysBetweenMadridDates_(seasonStart, new Date());
+    let jornadaNum = Math.floor(daysSince / 7) + 1;
+    if (jornadaNum < 1) jornadaNum = 1;
+    return jornadaNum;
+  } catch (e) {
+    return null;
+  }
+}
+
+function getCurrentJornadaLabel_(maxJornadaNum) {
+  let jornadaNum = getCurrentJornadaNumber_();
+  if (!jornadaNum) return null;
+  if (maxJornadaNum && jornadaNum > maxJornadaNum) jornadaNum = maxJornadaNum;
+  return 'Jornada ' + jornadaNum;
+}
+
+/** Fija manualmente la fecha (lunes) en que arrancó la Jornada 1, para que el cálculo de
+ *  "jornada actual" cuadre con el calendario real de la liga. Acepta "YYYY-MM-DD" o Date. */
+function setSeasonStartDate(dateStr) {
+  const ss = SpreadsheetApp.getActive();
+  const infoSheet = ss.getSheetByName('TOURNAMENT_INFO');
+  if (!infoSheet) return { success: false, msg: 'No existe TOURNAMENT_INFO.' };
+  let parsed = dateStr;
+  if (!(parsed instanceof Date)) {
+    parsed = parseLeagueDateTime(String(dateStr).trim() + ' 00:00');
+  }
+  if (!parsed || isNaN(parsed.getTime())) return { success: false, msg: 'Fecha inválida. Usa AAAA-MM-DD.' };
+  infoSheet.getRange('B7').setValue(parsed);
+  return { success: true, msg: '✅ Inicio de temporada fijado al ' + Utilities.formatDate(parsed, LEAGUE_TIMEZONE, 'dd/MM/yyyy') + ' (esa semana es la Jornada 1).' };
+}
+
 /** Interpreta "YYYY-MM-DD HH:mm" / "YYYY-MM-DDTHH:mm" como hora de península (sin depender del TZ del Sheet). */
 function parseLeagueDateTime(dateStr) {
   if (!dateStr) return null;
@@ -18060,7 +18120,7 @@ function formatDiscordDate(d) {
 }
 
 // ==========================================================
-//           OBTENER DATOS (CON SISTEMA DE NEGOCIACI     N DE CAPITANES)
+//           OBTENER DATOS (CON SISTEMA DE NEGOCIACIÓN DE CAPITANES)
 // ==========================================================
 function getTournamentData() {
   const ss = SpreadsheetApp.getActive();
@@ -18068,6 +18128,7 @@ function getTournamentData() {
   if (!infoSheet || infoSheet.getLastRow() < 2) return { status: 'NONE' };
   const status = infoSheet.getRange('B4').getValue();
   if (status === 'NONE') return { status: 'NONE' };
+  const phase = _getTournamentPhase_();
 
   const format = infoSheet.getRange('B2').getValue();
   const teamsSheet = ss.getSheetByName('TOURNAMENT_TEAMS');
@@ -18126,7 +18187,7 @@ function getTournamentData() {
      
      if (!mId) continue; 
 
-     let vodUrl = ""; let matchDate = ""; let propDate = ""; let propBy = ""; let tCode = "";
+     let vodUrl = ""; let matchDate = ""; let propDate = ""; let propBy = ""; let tCode = ""; let resultProposal = null;
      try {
          if (mData[i].length > 11 && mData[i][11]) vodUrl = String(mData[i][11]).trim();
          // Col M (12) Fecha final
@@ -18134,6 +18195,10 @@ function getTournamentData() {
          // Col N (13) Fecha Propuesta y Col O (14) Propuesto Por
          if (mData[i].length > 13 && mData[i][13]) propDate = formatLeagueDateTime(mData[i][13]);
          if (mData[i].length > 14 && mData[i][14]) propBy = String(mData[i][14]).trim();
+         // Col P (15) Reserved (Usado para Propuesta de Resultado y ROFL)
+         if (mData[i].length > 15 && mData[i][15]) {
+             try { resultProposal = JSON.parse(mData[i][15]); } catch(e) {}
+         }
          // Col Q (16) Código de Torneo
          if (mData[i].length > 16 && mData[i][16]) tCode = String(mData[i][16]).trim();
      } catch(e) {}
@@ -18143,7 +18208,7 @@ function getTournamentData() {
          sA: sA, sB: sB, winner: mData[i][7], status: mStatus, names: mData[i][9],
          riotId: String(mData[i][10] || ""), vod: vodUrl,      
          date: matchDate, proposedDate: propDate, proposedBy: propBy, 
-         tCode: tCode, // Añadimos el código de torneo
+         tCode: tCode, resultProposal: resultProposal,
          votesA: votesMap[mId] ? Number(votesMap[mId].a) : 0, votesB: votesMap[mId] ? Number(votesMap[mId].b) : 0,
          volA: betsVolume[mId] ? betsVolume[mId].volA : 0, volB: betsVolume[mId] ? betsVolume[mId].volB : 0
      });
@@ -18156,21 +18221,24 @@ function getTournamentData() {
   }
 
   teams.forEach(t => { t.streak = streaksTracker[t.id] || 0; });
-  teams = sortTeamsHelper(teams, matches);
+  teams = sortTeamsHelper(teams, matches.filter(function(m) { return String(m.id).indexOf('PO-') !== 0; }));
   teams.forEach((t, idx) => t.pos = idx + 1);
 
-  return { status: status, format: format, teams: teams, matches: matches };
+  return { status: status, phase: phase, format: format, teams: teams, matches: phase === 'PREPARATION' ? [] : matches };
 }
 
 // ==========================================================
-//          EL     RBITRO DE LA NEGOCIACI     N (Vestuario)
+//          EL ÁRBITRO DE LA NEGOCIACIÓN (Vestuario)
 // ==========================================================
-function handleMatchNegotiation(action, matchId, teamId, pin, dateStr, notesStr = "") {
+function handleMatchNegotiation_(action, matchId, teamId, pin, dateStr, notesStr = "") {
   const lock = LockService.getScriptLock();
   if(!lock.tryLock(10000)) return {success: false, msg: "Servidor ocupado, reintenta."};
 
   try {
     const ss = SpreadsheetApp.getActive();
+    if (_getTournamentPhase_() === 'PREPARATION') {
+      return { success: false, msg: 'La competición aún está en fase de preparación.' };
+    }
     const tSheet = ss.getSheetByName('TOURNAMENT_TEAMS');
     const mSheet = ss.getSheetByName('TOURNAMENT_MATCHES');
 
@@ -18179,12 +18247,12 @@ function handleMatchNegotiation(action, matchId, teamId, pin, dateStr, notesStr 
     const tData = tSheet.getDataRange().getValues();
     for(let i=1; i<tData.length; i++) {
       if(String(tData[i][0]) === String(teamId)) {
-         let teamPin = String(tData[i][10] || "").trim();
+         let teamPin = _normalizeStoredTeamPin_(tData[i][10]);
          if(teamPin === String(pin).trim()) validPin = true;
          break;
       }
     }
-    if(!validPin) return {success: false, msg: "       Acceso Denegado. El PIN de Capit    n es incorrecto."};
+    if(!validPin) return {success: false, msg: "Acceso Denegado. El PIN de Capitán es incorrecto."};
 
     // 2. Buscamos el partido
     const mData = mSheet.getDataRange().getValues();
@@ -18279,6 +18347,389 @@ function handleMatchNegotiation(action, matchId, teamId, pin, dateStr, notesStr 
   finally { lock.releaseLock(); }
 }
 
+// ==========================================================
+//     PROPUESTA Y CONFIRMACIÓN DE RESULTADO (Capitanes + ROFL)
+// ==========================================================
+// Mismo patrón PROPOSE/ACCEPT que handleMatchNegotiation, pero para el
+// RESULTADO del partido en vez de la fecha:
+//  - proposeMatchResultAndRofl(): un capitán valida su PIN, sube el/los
+//    .rofl y un marcador. Se guarda como propuesta pendiente en la
+//    Columna P (16) de TOURNAMENT_MATCHES -reservada para esto, ver el
+//    comentario "Col P (15) Reserved (Usado para Propuesta de Resultado
+//    y ROFL)" en la función que arma tournamentDataCache.matches- y el
+//    estado del partido pasa a 'WAITING_CONFIRMATION'.
+//  - confirmMatchResult(): el capitán RIVAL valida su PIN. Solo entonces
+//    se importan de verdad las estadísticas del .rofl (mismo pipeline que
+//    processRoflJsonForPlayer/processRoflSingleGame_) y se cierra el
+//    partido llamando a updateMatchResult(), la MISMA función que usa el
+//    panel de admin, para que standings, W/L/D, rachas y apuestas queden
+//    exactamente igual de consistentes que un resultado cargado por un admin.
+function proposeMatchResultAndRofl_(matchId, roflJsonString, pin) {
+  const lock = LockService.getScriptLock();
+  if(!lock.tryLock(10000)) return {success: false, msg: "Servidor ocupado, reintenta."};
+
+  try {
+    if (_getTournamentPhase_() === 'PREPARATION') {
+      return { success: false, msg: 'La competición aún está en fase de preparación.' };
+    }
+    const ss = SpreadsheetApp.getActive();
+    const tSheet = ss.getSheetByName('TOURNAMENT_TEAMS');
+    const mSheet = ss.getSheetByName('TOURNAMENT_MATCHES');
+
+    // 1. Buscamos el partido
+    const mData = mSheet.getDataRange().getValues();
+    let matchRow = -1;
+    for(let i=1; i<mData.length; i++) {
+      if(String(mData[i][0]) === String(matchId)) { matchRow = i + 1; break; }
+    }
+    if(matchRow === -1) return {success: false, msg: "Partido no encontrado."};
+
+    const matchData = mData[matchRow - 1];
+    const teamA_ID = String(matchData[3]);
+    const teamB_ID = String(matchData[4]);
+    const currentStatus = String(matchData[8] || '').trim();
+    const _teamNamesSplit_ = String(matchData[9] || '').split(' vs ');
+    const teamA_Name = (_teamNamesSplit_[0] || 'Equipo A').trim();
+    const teamB_Name = (_teamNamesSplit_[1] || 'Equipo B').trim();
+
+    if(currentStatus === 'COMPLETED') {
+      return {success: false, msg: "Este partido ya tiene un resultado oficial."};
+    }
+    if(currentStatus === 'WAITING_CONFIRMATION') {
+      return {success: false, msg: "Ya hay una propuesta de resultado pendiente de confirmación para este partido."};
+    }
+
+    // 2. Verificamos el PIN secreto (Columna K, índice 10) contra CUALQUIERA de los dos equipos del partido
+    //    y recogemos el roster (Columna I, índice 8) de cada uno para poder identificar
+    //    automáticamente quién ganó cada partida a partir del .rofl.
+    const tData = tSheet.getDataRange().getValues();
+    let proposingTeamId = '';
+    let rosterA = [], rosterB = [];
+    for(let i=1; i<tData.length; i++) {
+      const tId = String(tData[i][0]);
+      if (tId === teamA_ID) rosterA = String(tData[i][8] || '').split(',').map(function(s){return s.trim();}).filter(Boolean);
+      if (tId === teamB_ID) rosterB = String(tData[i][8] || '').split(',').map(function(s){return s.trim();}).filter(Boolean);
+      if(tId !== teamA_ID && tId !== teamB_ID) continue;
+      const teamPin = _normalizeStoredTeamPin_(tData[i][10]);
+      if(teamPin !== "" && teamPin === String(pin).trim()) { proposingTeamId = tId; break; }
+    }
+    if(!proposingTeamId) return {success: false, msg: "Acceso Denegado. El PIN de Capitán es incorrecto."};
+
+    // 3. Parseamos el/los .rofl
+    let roflData;
+    try { roflData = JSON.parse(roflJsonString); } catch(e) {
+      return {success: false, msg: "El archivo .rofl no se pudo leer (JSON inválido)."};
+    }
+    const looksLikeSeries = roflData && roflData.seriesMode === true && Array.isArray(roflData.games) && roflData.games.length > 0;
+    const looksLikeSingleGame = roflData && Array.isArray(roflData.participants);
+    if(!looksLikeSeries && !looksLikeSingleGame) {
+      return {success: false, msg: "Formato de archivo .rofl no reconocido."};
+    }
+
+    // 4. El marcador YA NO lo escribe el capitán a mano: se calcula comparando los
+    //    participantes de cada partida del .rofl contra el roster de cada equipo.
+    //    El bando (100/200) con más jugadores coincidentes con un roster se asigna a ese
+    //    equipo, y su flag "win" (que viene tal cual del cliente de LoL) decide la partida.
+    const games = looksLikeSeries ? roflData.games : [roflData];
+    const _normPlayer_ = function(s) {
+      var base = String(s || '').split('#')[0].normalize('NFD');
+      var stripped = '';
+      for (var ci = 0; ci < base.length; ci++) {
+        var code = base.charCodeAt(ci);
+        if (code >= 0x0300 && code <= 0x036f) continue; // combining diacritics (NFD)
+        stripped += base[ci];
+      }
+      return stripped.replace(/[\s\xA0]/g, '').toLowerCase();
+    };
+    const rosterASet = new Set(rosterA.map(_normPlayer_));
+    const rosterBSet = new Set(rosterB.map(_normPlayer_));
+
+    let nA = 0, nB = 0;
+    for (let gi = 0; gi < games.length; gi++) {
+      const parts = games[gi].participants || [];
+      const gameLabel = games.length > 1 ? ('la Partida ' + (gi + 1) + ' de la serie') : 'la partida';
+
+      if (parts.length === 0) {
+        return {success: false, msg: 'No se pudo leer a los jugadores de ' + gameLabel + ' dentro del .rofl (el archivo no trae participantes).'};
+      }
+
+      const sides = {};
+      const matchedNames = new Set(); // normalizados, de cualquier jugador del .rofl que SÍ coincide con algún roster
+      parts.forEach(function(p) {
+        const tid = p.teamId || 0;
+        if (!sides[tid]) sides[tid] = { aMatches: 0, bMatches: 0, win: null, names: [] };
+        const rawName = String(p.summonerName || '(sin nombre)');
+        const nm = _normPlayer_(p.summonerName);
+        sides[tid].names.push(rawName);
+        if (rosterASet.has(nm)) { sides[tid].aMatches++; matchedNames.add(nm); }
+        if (rosterBSet.has(nm)) { sides[tid].bMatches++; matchedNames.add(nm); }
+        if (sides[tid].win === null) sides[tid].win = (p.win === true || p.win === 'true' || String(p.win || '').includes('Win'));
+      });
+
+      // ── Asignación por DESCARTE (no solo por coincidencia directa) ──
+      // Antes, si TODO un equipo se había cambiado el nick, ese bando se quedaba sin ninguna
+      // coincidencia y la partida se rechazaba entera aunque el otro equipo sí se reconociera
+      // perfectamente. Con solo 2 bandos en la partida, basta reconocer a UNO de los dos: el otro
+      // es el rival por descarte. Comparamos los dos únicos repartos posibles (bando1=A/bando2=B
+      // vs bando1=B/bando2=A) y nos quedamos con el que tenga más coincidencias en total.
+      const tids = Object.keys(sides);
+      let sideForA = null, sideForB = null;
+      if (tids.length === 2) {
+        const t1 = tids[0], t2 = tids[1];
+        const s1 = sides[t1], s2 = sides[t2];
+        const scoreT1isA = s1.aMatches + s2.bMatches; // reparto: bando1 = equipo A, bando2 = equipo B
+        const scoreT1isB = s1.bMatches + s2.aMatches; // reparto: bando1 = equipo B, bando2 = equipo A
+        if (scoreT1isA > 0 || scoreT1isB > 0) {
+          if (scoreT1isA >= scoreT1isB) { sideForA = t1; sideForB = t2; }
+          else { sideForA = t2; sideForB = t1; }
+        }
+      } else {
+        // Nº de bandos distinto de 2 (no debería pasar en un 5v5 normal): heurística simple.
+        tids.forEach(function(tid) {
+          const s = sides[tid];
+          if (s.aMatches > 0 && s.aMatches >= s.bMatches) sideForA = tid;
+          if (s.bMatches > 0 && s.bMatches > s.aMatches) sideForB = tid;
+        });
+      }
+
+      if (sideForA === null || sideForB === null || sideForA === sideForB) {
+        // ── Diagnóstico detallado: quién falta en cada roster y quién ha llegado sin coincidir con nadie ──
+        const missingFromA = rosterA.filter(function(n) { return !matchedNames.has(_normPlayer_(n)); });
+        const missingFromB = rosterB.filter(function(n) { return !matchedNames.has(_normPlayer_(n)); });
+        const allRoflNames = parts.map(function(p) { return String(p.summonerName || '(sin nombre)'); });
+        const unmatchedInRofl = allRoflNames.filter(function(n) { return !matchedNames.has(_normPlayer_(n)); });
+
+        let detail = 'No se pudo identificar ' + gameLabel + ' con los rosters de ambos equipos.\n\n';
+        detail += '👥 Jugadores del .rofl: ' + allRoflNames.join(', ') + '\n\n';
+        if (unmatchedInRofl.length > 0) {
+          detail += '❓ No coinciden con NINGÚN roster: ' + unmatchedInRofl.join(', ') + '\n';
+          detail += '(revisa que el Riot ID guardado en el roster de ' + teamA_Name + '/' + teamB_Name + ' sea exactamente el mismo, incluyendo el #TAG si lo usáis)\n\n';
+        }
+        if (missingFromA.length > 0) detail += '🔴 Del roster de ' + teamA_Name + ' NO aparece en el .rofl: ' + missingFromA.join(', ') + '\n';
+        if (missingFromB.length > 0) detail += '🔵 Del roster de ' + teamB_Name + ' NO aparece en el .rofl: ' + missingFromB.join(', ') + '\n';
+        if (sideForA !== null && sideForB !== null && sideForA === sideForB) {
+          detail += '\n⚠️ Los 10 jugadores de esta partida parecen pertenecer todos al mismo bando/equipo — puede que el .rofl no sea de este enfrentamiento (' + teamA_Name + ' vs ' + teamB_Name + ').';
+        }
+        return {success: false, msg: detail};
+      }
+
+      if (sides[sideForA].win) nA++; else if (sides[sideForB].win) nB++;
+    }
+
+    if (nA === 0 && nB === 0) {
+      return {success: false, msg: 'No se pudo determinar el ganador de ninguna partida del .rofl.'};
+    }
+
+    //                 SEGURO: Si el Excel no tiene las columnas N (14), O (15) y P (16), las crea
+    if (mSheet.getMaxColumns() < 16) {
+        mSheet.insertColumnsAfter(mSheet.getMaxColumns(), 16 - mSheet.getMaxColumns());
+    }
+
+    // 5. Procesamos de inmediato las estadísticas y cerramos el partido oficial
+    const roflIds = [];
+    try {
+      if(looksLikeSeries) {
+        roflData.games.forEach(function(game, idx) {
+          const gmId = 'ROFL_' + matchId + '_G' + (idx + 1) + '_' + Date.now().toString().slice(-4);
+          processRoflSingleGame_(game, gmId);
+          roflIds.push(gmId);
+        });
+      } else {
+        const gmId = 'ROFL_' + matchId + '_G1_' + Date.now().toString().slice(-4);
+        processRoflSingleGame_(roflData, gmId);
+        roflIds.push(gmId);
+      }
+    } catch(e) {
+      return {success: false, msg: "Error importando las estadísticas del .rofl: " + e.message};
+    }
+
+    const finalRes = updateMatchResult(matchId, nA, nB, roflIds.join(','));
+    try { updateScores(); } catch(e) {}
+    try { if (typeof beautifySpreadsheet === 'function') beautifySpreadsheet(); } catch(e) {}
+
+    if(finalRes && finalRes.success) {
+      try {
+        const tNames = String(matchData[9] || '').split(' vs ');
+        const teamNamesProposing = (proposingTeamId === teamA_ID) ? tNames[0] : tNames[1];
+        sendDiscordAlert(`✅ **Resultado oficial** para **${tNames[0]} vs ${tNames[1]}**: ${nA} - ${nB}. Estadísticas importadas por el capitán de ${teamNamesProposing}.`);
+      } catch(e){ Logger.log('DISCORD PROPOSE RESULT ERROR: ' + e.message); }
+      return {success: true, msg: '✅ Acta enviada y estadísticas importadas (' + nA + ' - ' + nB + '). El partido se ha cerrado oficialmente.'};
+    }
+    return {success: false, msg: 'Estadísticas importadas pero fallo al cerrar el partido: ' + (finalRes ? finalRes.msg : 'error desconocido')};
+
+  } catch(e) { return {success: false, msg: 'Error: ' + e.message}; }
+  finally { lock.releaseLock(); }
+}
+
+function confirmMatchResult_(matchId, pin) {
+  const lock = LockService.getScriptLock();
+  if(!lock.tryLock(10000)) return {success: false, msg: "Servidor ocupado, reintenta."};
+
+  try {
+    if (_getTournamentPhase_() === 'PREPARATION') {
+      return { success: false, msg: 'La competición aún está en fase de preparación.' };
+    }
+    const ss = SpreadsheetApp.getActive();
+    const tSheet = ss.getSheetByName('TOURNAMENT_TEAMS');
+    const mSheet = ss.getSheetByName('TOURNAMENT_MATCHES');
+
+    const mData = mSheet.getDataRange().getValues();
+    let matchRow = -1;
+    for(let i=1; i<mData.length; i++) {
+      if(String(mData[i][0]) === String(matchId)) { matchRow = i + 1; break; }
+    }
+    if(matchRow === -1) return {success: false, msg: "Partido no encontrado."};
+
+    const matchData = mData[matchRow - 1];
+    const teamA_ID = String(matchData[3]);
+    const teamB_ID = String(matchData[4]);
+    const currentStatus = String(matchData[8] || '').trim();
+
+    if(currentStatus !== 'WAITING_CONFIRMATION') {
+      return {success: false, msg: "No hay ninguna propuesta de resultado pendiente para este partido."};
+    }
+
+    let resultProposal = null;
+    try { resultProposal = JSON.parse(matchData[15]); } catch(e) {}
+    if(!resultProposal || !resultProposal.proposedBy) {
+      return {success: false, msg: "No se encontró la propuesta de resultado guardada. Contacta con el admin."};
+    }
+
+    // 1. Verificamos el PIN del capitán RIVAL (el que NO propuso el resultado)
+    const tData = tSheet.getDataRange().getValues();
+    let confirmingTeamId = '';
+    if (isAdminKey_(String(pin || '').trim())) {
+      // Un admin puede confirmar en nombre del equipo rival (sin PIN de capitán)
+      confirmingTeamId = (String(resultProposal.proposedBy) === teamA_ID) ? teamB_ID : teamA_ID;
+    } else {
+      for(let i=1; i<tData.length; i++) {
+        const tId = String(tData[i][0]);
+        if(tId !== teamA_ID && tId !== teamB_ID) continue;
+        const teamPin = _normalizeStoredTeamPin_(tData[i][10]);
+        if(teamPin !== "" && teamPin === String(pin).trim()) { confirmingTeamId = tId; break; }
+      }
+    }
+    if(!confirmingTeamId) return {success: false, msg: "Acceso Denegado. El PIN de Capitán es incorrecto."};
+    if(confirmingTeamId === String(resultProposal.proposedBy)) {
+      return {success: false, msg: "El mismo equipo que propuso el resultado no puede confirmarlo. Debe hacerlo el equipo rival."};
+    }
+
+    // 2. Procesamos el/los .rofl adjuntos (mismo pipeline que processRoflJsonForPlayer / processRoflJsonBackend)
+    let roflData;
+    try { roflData = JSON.parse(resultProposal.roflJson); } catch(e) {
+      return {success: false, msg: "No se pudo releer el archivo .rofl de la propuesta. Contacta con el admin."};
+    }
+
+    const roflIds = [];
+    try {
+      if(roflData.seriesMode === true && Array.isArray(roflData.games) && roflData.games.length > 0) {
+        roflData.games.forEach(function(game, idx) {
+          const gmId = 'ROFL_' + matchId + '_G' + (idx + 1) + '_' + Date.now().toString().slice(-4);
+          processRoflSingleGame_(game, gmId);
+          roflIds.push(gmId);
+        });
+      } else {
+        const gmId = 'ROFL_' + matchId + '_G1_' + Date.now().toString().slice(-4);
+        processRoflSingleGame_(roflData, gmId);
+        roflIds.push(gmId);
+      }
+    } catch(e) {
+      return {success: false, msg: "Error importando las estadísticas del .rofl: " + e.message};
+    }
+
+    // 3. Cerramos el partido con el marcador acordado por ambos capitanes, reutilizando
+    //    updateMatchResult() -misma función que usa el admin- para que standings, W/L/D,
+    //    rachas, payout de apuestas y anuncio de Discord queden consistentes.
+    const finalRes = updateMatchResult(matchId, Number(resultProposal.scoreA), Number(resultProposal.scoreB), roflIds.join(','));
+
+    // 4. Limpiamos la propuesta pendiente de la Columna P, se haya podido cerrar o no
+    mSheet.getRange(matchRow, 16).setValue('');
+
+    try { updateScores(); } catch(e) {}
+    try { if (typeof beautifySpreadsheet === 'function') beautifySpreadsheet(); } catch(e) {}
+
+    if(finalRes && finalRes.success) {
+      return {success: true, msg: '🤝 ¡Resultado confirmado! ' + resultProposal.scoreA + ' - ' + resultProposal.scoreB + '. Estadísticas importadas y clasificación actualizada.'};
+    }
+    return {success: false, msg: 'Estadísticas importadas pero fallo al cerrar el partido: ' + (finalRes ? finalRes.msg : 'error desconocido')};
+
+  } catch(e) { return {success: false, msg: 'Error: ' + e.message}; }
+  finally { lock.releaseLock(); }
+}
+
+// ── DISPONIBILIDAD HORARIA POR PARTIDO (tabla de "qué horas le van bien a cada equipo") ──
+// Se guarda en la Columna Q (17) de TOURNAMENT_MATCHES como JSON: { [teamId]: ["LUN-18", "MAR-20", ...] }
+function getMatchAvailability(matchId) {
+  try {
+    const ss = SpreadsheetApp.getActive();
+    const mSheet = ss.getSheetByName('TOURNAMENT_MATCHES');
+    const mData = mSheet.getDataRange().getValues();
+    for (let i = 1; i < mData.length; i++) {
+      if (String(mData[i][0]) === String(matchId)) {
+        let availability = {};
+        const raw = mData[i][16];
+        if (raw) { try { availability = JSON.parse(raw) || {}; } catch(e) { availability = {}; } }
+        return { success: true, availability: availability };
+      }
+    }
+    return { success: false, msg: 'Partido no encontrado.' };
+  } catch(e) { return { success: false, msg: e.toString() }; }
+}
+
+function saveMyAvailability_(matchId, pin, slots) {
+  const lock = LockService.getScriptLock();
+  if(!lock.tryLock(10000)) return {success: false, msg: "Servidor ocupado, reintenta."};
+
+  try {
+    if (_getTournamentPhase_() === 'PREPARATION') {
+      return { success: false, msg: 'La competición aún está en fase de preparación.' };
+    }
+    const ss = SpreadsheetApp.getActive();
+    const tSheet = ss.getSheetByName('TOURNAMENT_TEAMS');
+    const mSheet = ss.getSheetByName('TOURNAMENT_MATCHES');
+
+    const mData = mSheet.getDataRange().getValues();
+    let matchRow = -1;
+    for(let i=1; i<mData.length; i++) {
+      if(String(mData[i][0]) === String(matchId)) { matchRow = i + 1; break; }
+    }
+    if(matchRow === -1) return {success: false, msg: "Partido no encontrado."};
+
+    const matchData = mData[matchRow - 1];
+    const teamA_ID = String(matchData[3]);
+    const teamB_ID = String(matchData[4]);
+
+    // Verificamos el PIN secreto (Columna K, índice 10) contra CUALQUIERA de los dos equipos del partido
+    const tData = tSheet.getDataRange().getValues();
+    let myTeamId = '';
+    for(let i=1; i<tData.length; i++) {
+      const tId = String(tData[i][0]);
+      if(tId !== teamA_ID && tId !== teamB_ID) continue;
+      const teamPin = _normalizeStoredTeamPin_(tData[i][10]);
+      if(teamPin !== "" && teamPin === String(pin).trim()) { myTeamId = tId; break; }
+    }
+    if(!myTeamId) return {success: false, msg: "Acceso Denegado. El PIN de Capitán es incorrecto."};
+
+    if (!Array.isArray(slots)) return {success: false, msg: "Formato de horas inválido."};
+    const cleanSlots = slots.filter(function(s) { return typeof s === 'string'; }).slice(0, 100);
+
+    //                 SEGURO: si el Excel no tiene la columna Q (17), la crea
+    if (mSheet.getMaxColumns() < 17) {
+        mSheet.insertColumnsAfter(mSheet.getMaxColumns(), 17 - mSheet.getMaxColumns());
+    }
+
+    let availability = {};
+    const raw = matchData[16];
+    if (raw) { try { availability = JSON.parse(raw) || {}; } catch(e) { availability = {}; } }
+    availability[myTeamId] = cleanSlots;
+
+    mSheet.getRange(matchRow, 17).setValue(JSON.stringify(availability));
+
+    return {success: true, msg: '✅ Disponibilidad guardada (' + cleanSlots.length + ' franjas).', availability: availability, myTeamId: myTeamId};
+
+  } catch(e) { return {success: false, msg: 'Error: ' + e.message}; }
+  finally { lock.releaseLock(); }
+}
 
 function setTournamentCode(matchId, code) {
   const ss = SpreadsheetApp.getActive();
@@ -18295,7 +18746,7 @@ function setTournamentCode(matchId, code) {
       // Notificar a Discord
       try {
           const teamNames = String(mData[i][9] || "").split(" vs ");
-          sendDiscordAlert(`ðŸŽ« **Código de Torneo Actualizado** para el partido **${teamNames[0]} vs ${teamNames[1]}** (ID: ${matchId}).`);
+          sendDiscordAlert(`🎫 **Código de Torneo Actualizado** para el partido **${teamNames[0]} vs ${teamNames[1]}** (ID: ${matchId}).`);
       } catch(e) {}
 
       return { success: true, msg: "Código de torneo guardado correctamente." };
@@ -18305,17 +18756,17 @@ function setTournamentCode(matchId, code) {
 }
 
 
-//           FUNCI     N DE VOTACI     N BLINDADA (Con LockService y Anti-Fraude)
+//           FUNCIÓN DE VOTACIÓN BLINDADA (Con LockService y Anti-Fraude)
 function castVoteBackend(matchId, teamIndex, voterName) {
     const lock = LockService.getScriptLock();
     // Si 50 personas votan a la vez, esperan en fila hasta 10 segundos
-    if (!lock.tryLock(10000)) return { success: false, msg: "El sistema de votos est     muy concurrido. Intenta de nuevo en 5 segundos." };
+    if (!lock.tryLock(10000)) return { success: false, msg: "El sistema de votos está muy concurrido. Intenta de nuevo en 5 segundos." };
 
     try {
         const ss = SpreadsheetApp.getActive();
-        const realVoter = voterName ? String(voterName).trim() : "An    nimo";
+        const realVoter = voterName ? String(voterName).trim() : "Anónimo";
 
-        // 1. COMPROBAR SI YA VOT      (Backend check, imposible de burlar)
+        // 1. COMPROBAR SI YA VOTÓ (Backend check, imposible de burlar)
         let recordsSheet = ss.getSheetByName('PICKEMS_RECORDS');
         if (!recordsSheet) {
             recordsSheet = ss.insertSheet('PICKEMS_RECORDS');
@@ -18355,7 +18806,7 @@ function castVoteBackend(matchId, teamIndex, voterName) {
             votesSheet.appendRow([matchId, vA, vB]);
         }
 
-        // 3. GUARDAR EL REGISTRO DE QUI     N VOT     
+        // 3. GUARDAR EL REGISTRO DE QUIÉN VOTÓ
         let teamVoted = teamIndex === 0 ? "Equipo A" : "Equipo B";
         const mSheet = ss.getSheetByName('TOURNAMENT_MATCHES');
         if (mSheet) {
@@ -18370,7 +18821,7 @@ function castVoteBackend(matchId, teamIndex, voterName) {
         }
 
         recordsSheet.appendRow([new Date(), realVoter, matchId, teamVoted]);
-        return { success: true, msg: `        Voto registrado correctamente para ${teamVoted}.` }; 
+        return { success: true, msg: `Voto registrado correctamente para ${teamVoted}.` }; 
 
     } catch(e) {
         return { success: false, msg: "Error de servidor: " + e.message };
@@ -18380,7 +18831,7 @@ function castVoteBackend(matchId, teamIndex, voterName) {
 }
 
 /* ==========================================================
-             SISTEMA DE TORNEOS: ARCHIVO HIST     RICO (SAL     N DE LA FAMA)
+             SISTEMA DE TORNEOS: ARCHIVO HISTÓRICO (SALÓN DE LA FAMA)
    ========================================================== */
 
 function resetTournamentData() {
@@ -18389,11 +18840,11 @@ function resetTournamentData() {
   const matchesSheet = ss.getSheetByName('TOURNAMENT_MATCHES');
   const teamsSheet = ss.getSheetByName('TOURNAMENT_TEAMS');
   
-  // 1. Crear la hoja del Archivo Hist    rico si no existe
+  // 1. Crear la hoja del Archivo Histórico si no existe
   let archiveSheet = ss.getSheetByName('TOURNAMENT_ARCHIVE');
   if (!archiveSheet) {
       archiveSheet = ss.insertSheet('TOURNAMENT_ARCHIVE');
-      archiveSheet.getRange('A1:D1').setValues([['Fecha', 'Formato', 'Campe    n', 'Detalles']]).setFontWeight('bold').setBackground('#f1c40f');
+      archiveSheet.getRange('A1:D1').setValues([['Fecha', 'Formato', 'Campeón', 'Detalles']]).setFontWeight('bold').setBackground('#f1c40f');
   }
 
   // 2. Intentar buscar al Ganador antes de borrar los datos
@@ -18431,7 +18882,7 @@ function resetTournamentData() {
               archiveSheet.appendRow([new Date(), format, winnerName, details]);
           }
       } catch (e) {
-          Logger.log("Error guardando hist    rico: " + e.message);
+          Logger.log("Error guardando histórico: " + e.message);
       }
   }
 
@@ -18442,7 +18893,7 @@ function resetTournamentData() {
   try { ss.deleteSheet(ss.getSheetByName('TOURNAMENT_VOTES')); } catch(e){}
   try { ss.deleteSheet(ss.getSheetByName('PICKEMS_RECORDS')); } catch(e){}
   
-  return "Torneo finalizado. El Campe    n ha sido registrado en el Sal    n de la Fama y las urnas han sido limpiadas.";
+  return "Torneo finalizado. El Campeón ha sido registrado en el Salón de la Fama y las urnas han sido limpiadas.";
 }
 
 // Lector del Historial para la Web
@@ -18457,12 +18908,12 @@ function getTournamentArchive() {
       format: r[1],
       winner: r[2],
       details: r[3]
-  })).reverse(); // Del m    s reciente al m    s antiguo
+  })).reverse(); // Del más reciente al más antiguo
 }
 
 
 
-// Esta funci    n lee todos los partidos completados y reconstruye la clasificaci    n desde 0
+// Esta función lee todos los partidos completados y reconstruye la clasificación desde 0
 function recalculateStandings() {
   const ss = SpreadsheetApp.getActive();
   const teamsSheet = ss.getSheetByName('TOURNAMENT_TEAMS');
@@ -18474,16 +18925,19 @@ function recalculateStandings() {
   // 1. Crear un diccionario con todos los equipos a 0
   let stats = {};
   for (let i = 1; i < tData.length; i++) {
-    // Guardamos la fila para luego escribir los datos r    pido
+    // Guardamos la fila para luego escribir los datos rápido
     stats[tData[i][0]] = { w: 0, l: 0, d: 0, pts: 0, row: i + 1 };
   }
 
   // 2. Recorrer partidos y sumar victorias/derrotas/puntos (3 pts victoria, 1 pt empate)
   for (let i = 1; i < mData.length; i++) {
+    // Los partidos de playoffs (PO-<code>-<n>) NO cuentan para la clasificación de la fase regular.
+    if (String(mData[i][0]).indexOf('PO-') === 0) continue;
     if (mData[i][8] === 'COMPLETED') { //     ndice 8 es Status
        const tA = mData[i][3]; // ID Team A
        const tB = mData[i][4]; // ID Team B
        const winner = mData[i][7]; // Winner ID o 'DRAW'
+       if (!stats[tA] || !stats[tB]) continue; // equipo desconocido: ignorar en lugar de romper
 
        if (winner === tA) {
          stats[tA].w++; stats[tA].pts += 3;
@@ -18498,15 +18952,16 @@ function recalculateStandings() {
     }
   }
 
-  // 3. Volcar los nuevos n    meros a la hoja TOURNAMENT_TEAMS
-  for (let id in stats) {
-    let s = stats[id];
-    teamsSheet.getRange(s.row, 3).setValue(s.w);   // Wins
-    teamsSheet.getRange(s.row, 4).setValue(s.l);   // Losses
-    teamsSheet.getRange(s.row, 5).setValue(s.d);   // Draws
-    teamsSheet.getRange(s.row, 6).setValue(s.pts); // Points
+  // 3. Volcar los nuevos números a la hoja TOURNAMENT_TEAMS (un único setValues: columnas C-F)
+  if (tData.length > 1) {
+    const out = [];
+    for (let i = 1; i < tData.length; i++) {
+      const s = stats[tData[i][0]];
+      out.push([s.w, s.l, s.d, s.pts]); // Wins, Losses, Draws, Points
+    }
+    teamsSheet.getRange(2, 3, out.length, 4).setValues(out);
   }
-  
+
   SpreadsheetApp.flush();
 }
 
@@ -18524,7 +18979,7 @@ function generateTransferMarket() {
   const matchesSheet = ss.getSheetByName('MATCHES');
   
   if (!playersSheet || !rankingSheet || !matchesSheet) {
-    SpreadsheetApp.getUi().alert("       Error: Faltan las hojas PLAYERS, RANKING o MATCHES.");
+    SpreadsheetApp.getUi().alert("Error: Faltan las hojas PLAYERS, RANKING o MATCHES.");
     return;
   }
 
@@ -18575,12 +19030,12 @@ function generateTransferMarket() {
     }
   });
 
-  // B) C    LCULO DE ELO PURO
+  // B) CÁLCULO DE ELO PURO
   let marketData = [];
   playersList.forEach(p => {
     let rUp = p.rank.toUpperCase();
     let base = 5;
-    let step = 0; // Valor extra por cada divisi    n que suba (Ej: Plata 4 vs Plata 1)
+    let step = 0; // Valor extra por cada división que suba (Ej: Plata 4 vs Plata 1)
 
     if (rUp.includes("CHALLENGER")) { base = 110; }
     else if (rUp.includes("GRANDMASTER")) { base = 95; }
@@ -18604,7 +19059,7 @@ function generateTransferMarket() {
     if (finalValue < 1) finalValue = 1;
 
     // Determinar Roles
-    let topRoles = ["Comod    n", "-"];
+    let topRoles = ["Comodín", "-"];
     let sortedRoles = Object.keys(p.roles).sort((a, b) => p.roles[b] - p.roles[a]);
     if (sortedRoles.length > 0) topRoles[0] = roleNames[sortedRoles[0]] || sortedRoles[0];
     if (sortedRoles.length > 1) topRoles[1] = roleNames[sortedRoles[1]] || sortedRoles[1];
@@ -18621,7 +19076,7 @@ function generateTransferMarket() {
     ]);
   });
 
-  // Ordenar por Valor de Mercado final (Los m    s caros arriba)
+  // Ordenar por Valor de Mercado final (Los más caros arriba)
   marketData.sort((a, b) => b[5] - a[5]);
 
   // 6. CALCULAR PRESUPUESTO EQUILIBRADO PARA EL DRAFT
@@ -18642,13 +19097,13 @@ function generateTransferMarket() {
   }
 
   // Estilos de la Cabecera
-  marketSheet.getRange('A1:F1').merge().setValue('          MERCADO DE FICHAJES: WARGODS PREMIER').setFontSize(16).setFontWeight('bold').setHorizontalAlignment('center').setBackground('#0f172a').setFontColor('#fbbf24');
-  marketSheet.getRange('A2:B2').setValues([['          L    MITE SALARIAL POR EQUIPO:', `${recommendedBudget} Millones`]]).setFontWeight('bold').setBackground('#1e293b').setFontColor('#10b981').setFontSize(12);
+  marketSheet.getRange('A1:F1').merge().setValue('MERCADO DE FICHAJES: WARGODS PREMIER').setFontSize(16).setFontWeight('bold').setHorizontalAlignment('center').setBackground('#0f172a').setFontColor('#fbbf24');
+  marketSheet.getRange('A2:B2').setValues([['LÍMITE SALARIAL POR EQUIPO:', `${recommendedBudget} Millones`]]).setFontWeight('bold').setBackground('#1e293b').setFontColor('#10b981').setFontSize(12);
   
   marketSheet.getRange('A3:F3').merge().setValue(`Regla del Draft: La suma del Valor de Mercado de los 5 titulares de un equipo no puede superar los ${recommendedBudget} Millones.`).setFontStyle('italic').setFontColor('#64748b');
 
   // Cabeceras de la Tabla
-  marketSheet.getRange('A5:F5').setValues([['JUGADOR', 'ELO (RANK)', 'PUNTOS SOLOQ (BONUS)', 'L    NEA PRINCIPAL', 'L    NEA SECUNDARIA', 'VALOR DE MERCADO']])
+  marketSheet.getRange('A5:F5').setValues([['JUGADOR', 'ELO (RANK)', 'PUNTOS SOLOQ (BONUS)', 'LÍNEA PRINCIPAL', 'LÍNEA SECUNDARIA', 'VALOR DE MERCADO']])
     .setFontWeight('bold')
     .setBackground('#334155')
     .setFontColor('white')
@@ -18671,7 +19126,7 @@ function generateTransferMarket() {
   marketSheet.setColumnWidth(6, 170);
 
   SpreadsheetApp.flush();
-  SpreadsheetApp.getUi().alert(`          Mercado Generado!\n\nEl l    mite salarial recomendado para equilibrar a los capitanes es de ${recommendedBudget} Millones por equipo.\n\nRevisa la pesta    a TRANSFER_MARKET.`);
+  SpreadsheetApp.getUi().alert(`Mercado Generado!\n\nEl límite salarial recomendado para equilibrar a los capitanes es de ${recommendedBudget} Millones por equipo.\n\nRevisa la pestaña TRANSFER_MARKET.`);
 }
 
 
@@ -18698,17 +19153,17 @@ function announcePickemsToDiscord() {
     return SpreadsheetApp.getUi().alert("No hay partidos pendientes para anunciar.");
   }
 
-  //            PON TU WEBHOOK AQU               
+  // PON TU WEBHOOK AQUÍ
   const WEBHOOK_URL = "https://discord.com/api/webhooks/1499383638654193695/a8vQ-0XJ8C47AG-epHzkpi1ox6Ugdc189RnKJRtHkU1XhxuLHBbgqAu9JlCtGgDqT1ng"; 
   const webUrl = ScriptApp.getService().getUrl() + "?p=tournaments";
 
   const payload = {
-    content: "           **  LAS QUINIELAS EST    N ABIERTAS!**",
+    content: "           **  LAS QUINIELAS ESTÁN ABIERTAS!**",
     embeds: [{
-      title: "          PICK'EMS: PR     XIMOS PARTIDOS",
-      description: "Entra a la web oficial, analiza las estad    sticas (Scouting) y vota por los ganadores.\n\n" + 
+      title: "PICK'EMS: PRÓXIMOS PARTIDOS",
+      description: "Entra a la web oficial, analiza las estadísticas (Scouting) y vota por los ganadores.\n\n" + 
                    pendingMatches.join("\n\n") + 
-                   "\n\n           **[HAZ CLIC AQU     PARA VOTAR EN LA WEB](" + webUrl + ")**",
+                   "\n\n           **[HAZ CLIC AQUÍ PARA VOTAR EN LA WEB](" + webUrl + ")**",
       color: 16766720,
       image: { url: "https://images.contentstack.io/api/v1/assets/5931bc10-d8d5-4dc2-a720-032a84352a16/e4df94cc-19d1-41d8-a1fb-3b4ee3f7e5d8/Summoners_Rift_1.jpg" }
     }]
@@ -18720,7 +19175,7 @@ function announcePickemsToDiscord() {
       contentType: 'application/json',
       payload: JSON.stringify(payload)
     });
-    SpreadsheetApp.getUi().alert("        Quinielas anunciadas en Discord con     xito.");
+    SpreadsheetApp.getUi().alert("Quinielas anunciadas en Discord con éxito.");
   } catch(e) {
     SpreadsheetApp.getUi().alert("Error enviando a Discord: " + e.message);
   }
@@ -19219,6 +19674,370 @@ function repairTournamentSeriesScoreFromMatches_(tMatchId) {
   tm.getRange(row, 9).setValue('COMPLETED');
 }
 
+/**
+ * Versión en lote de repairTournamentSeriesScoreFromMatches_: trabaja sobre datos YA leídos
+ * (sin releer hojas por cada partida) y solo escribe las filas que cambian.
+ * Muta tmData en memoria para que el resto de getAllDashboardData vea los valores corregidos.
+ */
+function repairSeriesScoresBatch_(tMatchesSheet, tmData, tData, mData) {
+  if (!tMatchesSheet || !tmData || tmData.length < 2) return 0;
+
+  // Candidatas: series completadas con varios RiotIds
+  const candidates = [];
+  for (let i = 1; i < tmData.length; i++) {
+    const rid = String(tmData[i][10] || '').trim();
+    if (rid.indexOf(',') !== -1 && String(tmData[i][8]) === 'COMPLETED') candidates.push(i);
+  }
+  if (!candidates.length) return 0;
+
+  // Índice id de partida -> filas de MATCHES (solo de los ids necesarios)
+  const needed = {};
+  candidates.forEach(function(i) {
+    String(tmData[i][10]).split(',').forEach(function(g) { g = g.trim(); if (g) needed[g] = true; });
+  });
+  const rowsById = {};
+  for (let r = 1; r < mData.length; r++) {
+    const id = String(mData[r][0]).trim();
+    if (needed[id]) (rowsById[id] = rowsById[id] || []).push(mData[r]);
+  }
+
+  // Rosters normalizados por equipo (memoizado)
+  const rosterCache = {};
+  const rosterOf = function(teamId) {
+    const key = String(teamId);
+    if (rosterCache[key]) return rosterCache[key];
+    const set = {};
+    for (let i = 1; i < tData.length; i++) {
+      if (String(tData[i][0]) !== key) continue;
+      String(tData[i][8] || '').split(',').forEach(function(p) {
+        const clean = normalizeRosterNameForMatch_(p);
+        if (clean) set[clean] = true;
+      });
+      // También los jugadores que salieron por un cambio: sus partidas anteriores deben seguir contando para este equipo
+      _exPlayerNamesFromRow_(tData[i]).forEach(function(p) {
+        const clean = normalizeRosterNameForMatch_(p);
+        if (clean) set[clean] = true;
+      });
+      break;
+    }
+    return (rosterCache[key] = set);
+  };
+
+  let changed = 0;
+  candidates.forEach(function(i) {
+    const tA = String(tmData[i][3]), tB = String(tmData[i][4]);
+    const rosterA = rosterOf(tA), rosterB = rosterOf(tB);
+    let winsA = 0, winsB = 0;
+    String(tmData[i][10]).split(',').map(function(s) { return s.trim(); }).filter(Boolean).forEach(function(gid) {
+      let countA = 0, countB = 0;
+      (rowsById[gid] || []).forEach(function(row) {
+        if (!isMatchWinResult_(row[5])) return;
+        const n = normalizeRosterNameForMatch_(row[2]);
+        if (rosterA[n]) countA++;
+        else if (rosterB[n]) countB++;
+      });
+      if (countA >= countB) winsA++; else winsB++;
+    });
+
+    const curA = Number(tmData[i][5]) || 0, curB = Number(tmData[i][6]) || 0;
+    if (curA === winsA && curB === winsB) return;
+
+    const row = i + 1;
+    tMatchesSheet.getRange(row, 6, 1, 4).setValues([[winsA, winsB, winsA > winsB ? tA : (winsB > winsA ? tB : tmData[i][7]), 'COMPLETED']]);
+    tmData[i][5] = winsA; tmData[i][6] = winsB;
+    if (winsA > winsB) tmData[i][7] = tA; else if (winsB > winsA) tmData[i][7] = tB;
+    tmData[i][8] = 'COMPLETED';
+    changed++;
+  });
+  return changed;
+}
+
+/* ==========================================================
+   CACHÉ DEL DASHBOARD (CacheService)
+   - Solo se usa cuando el frontend lo pide (primera carga de la página).
+   - Valor comprimido (gzip+base64) y troceado en bloques < 100 KB.
+   - invalidateDashboardCache_() sube la versión: las entradas viejas dejan de leerse.
+   ========================================================== */
+var DASH_CACHE_TTL_SEC = 720; // 12 min: el activador warmDashboardCache la renueva cada 10 min y las acciones la invalidan
+var DASH_CACHE_CHUNK = 90000;
+
+function _dashCacheVersion_() {
+  try { return CacheService.getScriptCache().get('DASH_VER') || '0'; } catch (e) { return '0'; }
+}
+
+function invalidateDashboardCache_() {
+  try { CacheService.getScriptCache().put('DASH_VER', String(new Date().getTime()), 21600); } catch (e) {}
+}
+
+function _dashCacheGet_(key) {
+  try {
+    const cache = CacheService.getScriptCache();
+    const n = parseInt(cache.get(key + '|n'), 10);
+    if (!n) return null;
+    const keys = [];
+    for (let i = 0; i < n; i++) keys.push(key + '|' + i);
+    const parts = cache.getAll(keys);
+    let b64 = '';
+    for (let i = 0; i < n; i++) {
+      const p = parts[key + '|' + i];
+      if (p === undefined || p === null) return null; // trozo caducado: caché incompleta
+      b64 += p;
+    }
+    const json = Utilities.ungzip(Utilities.newBlob(Utilities.base64Decode(b64), 'application/x-gzip')).getDataAsString();
+    return JSON.parse(json);
+  } catch (e) { return null; }
+}
+
+function _dashCachePut_(key, obj) {
+  try {
+    const cache = CacheService.getScriptCache();
+    const gz = Utilities.gzip(Utilities.newBlob(JSON.stringify(obj), 'application/json'));
+    const b64 = Utilities.base64Encode(gz.getBytes());
+    const n = Math.ceil(b64.length / DASH_CACHE_CHUNK);
+    if (n > 40) return; // demasiado grande para cachear
+    const bundle = {};
+    for (let i = 0; i < n; i++) bundle[key + '|' + i] = b64.substring(i * DASH_CACHE_CHUNK, (i + 1) * DASH_CACHE_CHUNK);
+    bundle[key + '|n'] = String(n);
+    cache.putAll(bundle, DASH_CACHE_TTL_SEC);
+  } catch (e) { /* si falla la caché, simplemente no se cachea */ }
+}
+
+/* ==========================================================
+   MANTENIMIENTO / RENDIMIENTO (solo admin)
+   ========================================================== */
+
+/** Índice (0-based) de la columna de temporada en MATCHES: por cabecera, y si no, columna O (14). */
+function _matchesSeasonColIdx_(header) {
+  for (let c = 0; c < header.length; c++) {
+    const h = String(header[c] || '').trim().toLowerCase();
+    if (h === 'season' || h === 'temporada') return c;
+  }
+  return 14;
+}
+
+/**
+ * Diagnóstico de tamaño de hojas y tiempo de carga del dashboard.
+ * No modifica nada.
+ */
+function getPerformanceDiagnostics(adminKey) {
+  if (!isAdminKey_(adminKey)) return { success: false, error: '⛔ Acceso denegado. Solo administradores.' };
+  try {
+    const ss = SpreadsheetApp.getActive();
+    const names = ['MATCHES', 'MATCHES_ARCHIVE', 'TOURNAMENT_MATCHES', 'TOURNAMENT_TEAMS', 'LOGS', 'TRANSACTIONS',
+      'Liga_Bets', 'Liga_Wallets', 'TOURNAMENT_MVP_VOTES', 'PICKEMS_RECORDS', 'NET_WORTH_HISTORY', 'TRASH_TALK',
+      'Fantasy_Transactions', 'Fantasy_History', 'INVENTORY', 'MARKET_NEWS', 'SEASON_PODIUMS', 'SEASON_ALBUM', 'SEASON_BADGES'];
+    const sheets = [];
+    names.forEach(function(n) {
+      const sh = ss.getSheetByName(n);
+      if (sh) sheets.push({ name: n, rows: sh.getLastRow(), cols: sh.getLastColumn() });
+    });
+
+    // MATCHES: reparto por temporada y tamaño medio del JSON de la última columna
+    let seasons = {}, avgJsonChars = 0, currentSeason = 'S1';
+    const cfg = ss.getSheetByName('CONFIG');
+    if (cfg) { try { currentSeason = String(cfg.getRange('B2').getValue()); } catch (e) {} }
+    const ms = ss.getSheetByName('MATCHES');
+    if (ms && ms.getLastRow() > 1) {
+      const header = ms.getRange(1, 1, 1, ms.getLastColumn()).getValues()[0];
+      const sIdx = _matchesSeasonColIdx_(header);
+      const seasonCol = ms.getRange(2, sIdx + 1, ms.getLastRow() - 1, 1).getValues();
+      seasonCol.forEach(function(r) { const s = String(r[0] || '').trim() || '(vacía)'; seasons[s] = (seasons[s] || 0) + 1; });
+      // Muestra de hasta 200 filas para medir el JSON (última columna)
+      const sample = Math.min(200, ms.getLastRow() - 1);
+      const jsonCol = ms.getRange(ms.getLastRow() - sample + 1, ms.getLastColumn(), sample, 1).getValues();
+      let total = 0; jsonCol.forEach(function(r) { total += String(r[0] || '').length; });
+      avgJsonChars = sample ? Math.round(total / sample) : 0;
+    }
+
+    // Tiempo de una carga completa del dashboard SIN caché
+    const t0 = new Date().getTime();
+    const payload = getAllDashboardDataUncached_('ALL', 'ALL');
+    const dashMs = new Date().getTime() - t0;
+    let payloadKb = 0;
+    try { payloadKb = Math.round(JSON.stringify(payload).length / 1024); } catch (e) {}
+
+    return { success: true, currentSeason: currentSeason, sheets: sheets, matchesBySeason: seasons,
+      avgJsonCharsPerMatchRow: avgJsonChars, dashboardMs: dashMs, dashboardPayloadKb: payloadKb };
+  } catch (e) {
+    return { success: false, error: '❌ ' + e.message };
+  }
+}
+
+/**
+ * Mueve a MATCHES_ARCHIVE las filas de MATCHES de temporadas anteriores a CONFIG!B2.
+ * @param {string} adminKey
+ * @param {boolean} dryRun  true = solo cuenta, no mueve nada
+ * Nunca borra sin haber copiado y verificado antes en MATCHES_ARCHIVE. Las filas sin temporada se conservan.
+ */
+function archiveOldMatches(adminKey, dryRun) {
+  if (!isAdminKey_(adminKey)) return { success: false, error: '⛔ Acceso denegado. Solo administradores.' };
+  const lock = LockService.getScriptLock();
+  try { lock.waitLock(20000); } catch (e) { return { success: false, error: '⏳ Servidor ocupado, reintenta.' }; }
+  try {
+    const ss = SpreadsheetApp.getActive();
+    const ms = ss.getSheetByName('MATCHES');
+    if (!ms || ms.getLastRow() < 2) return { success: true, moved: 0, msg: 'MATCHES está vacía.' };
+
+    const cfg = ss.getSheetByName('CONFIG');
+    const currentSeason = cfg ? String(cfg.getRange('B2').getValue()).trim() : '';
+    if (!currentSeason) return { success: false, error: 'No se pudo leer la temporada actual (CONFIG!B2). No se mueve nada.' };
+
+    const lastCol = ms.getLastColumn();
+    const header = ms.getRange(1, 1, 1, lastCol).getValues()[0];
+    const sIdx = _matchesSeasonColIdx_(header);
+    const data = ms.getRange(2, 1, ms.getLastRow() - 1, lastCol).getValues();
+
+    const moveIdx = [];            // índices en `data`
+    const perSeason = {};
+    for (let i = 0; i < data.length; i++) {
+      const s = String(data[i][sIdx] || '').trim();
+      if (s && s !== currentSeason) { moveIdx.push(i); perSeason[s] = (perSeason[s] || 0) + 1; }
+    }
+    if (dryRun) {
+      return { success: true, dryRun: true, currentSeason: currentSeason, moved: moveIdx.length, bySeason: perSeason, total: data.length };
+    }
+    if (!moveIdx.length) return { success: true, moved: 0, msg: 'No hay filas de temporadas anteriores que mover.' };
+
+    // 1. Copiar a MATCHES_ARCHIVE (cabecera incluida si es nueva)
+    let arch = ss.getSheetByName('MATCHES_ARCHIVE');
+    if (!arch) { arch = ss.insertSheet('MATCHES_ARCHIVE'); arch.getRange(1, 1, 1, lastCol).setValues([header]); }
+    const before = arch.getLastRow();
+    const rows = moveIdx.map(function(i) { return data[i]; });
+    const pendingCounts = Object.create(null);
+    rows.forEach(function(row) {
+      const key = JSON.stringify(row);
+      pendingCounts[key] = (pendingCounts[key] || 0) + 1;
+    });
+    const CH = 500;
+    for (let start = 2; start <= before; start += CH) {
+      const count = Math.min(CH, before - start + 1);
+      arch.getRange(start, 1, count, lastCol).getValues().forEach(function(row) {
+        const key = JSON.stringify(row);
+        if (pendingCounts[key] > 0) pendingCounts[key]--;
+      });
+    }
+    const rowsToAppend = [];
+    rows.forEach(function(row) {
+      const key = JSON.stringify(row);
+      if (pendingCounts[key] > 0) {
+        rowsToAppend.push(row);
+        pendingCounts[key]--;
+      }
+    });
+    for (let s = 0; s < rowsToAppend.length; s += CH) {
+      const part = rowsToAppend.slice(s, s + CH);
+      arch.getRange(arch.getLastRow() + 1, 1, part.length, lastCol).setValues(part);
+    }
+    SpreadsheetApp.flush();
+    if (arch.getLastRow() - before !== rowsToAppend.length) {
+      return { success: false, error: '⛔ La copia al archivo no cuadra (' + (arch.getLastRow() - before) + ' de ' + rowsToAppend.length + '). No se ha borrado nada de MATCHES.' };
+    }
+
+    // 2. Limpiar MATCHES por bloques contiguos sin borrar filas de la hoja.
+    let end = moveIdx.length - 1;
+    while (end >= 0) {
+      let start = end;
+      while (start > 0 && moveIdx[start - 1] === moveIdx[start] - 1) start--;
+      ms.getRange(moveIdx[start] + 2, 1, end - start + 1, lastCol).clearContent(); // +2: cabecera + base 1
+      end = start - 1;
+    }
+    SpreadsheetApp.flush();
+    invalidateDashboardCache_();
+    return { success: true, moved: rows.length, bySeason: perSeason, currentSeason: currentSeason,
+      msg: '✅ ' + rows.length + ' filas movidas a MATCHES_ARCHIVE. MATCHES conserva solo la temporada ' + currentSeason + '.' };
+  } catch (e) {
+    return { success: false, error: '❌ ' + e.message };
+  } finally {
+    try { lock.releaseLock(); } catch (e2) {}
+  }
+}
+
+/* ==========================================================
+   PRECALENTADO DE LA CACHÉ + invalidación en los endpoints de escritura
+   ========================================================== */
+
+/**
+ * Recalcula el dashboard (ALL + cada división) y lo deja en caché, para que casi ningún visitante pague la carga lenta.
+ * Se ejecuta con un activador cada 10 minutos (ver installWarmCacheTrigger). No usa el bloqueo del script,
+ * así no frena las acciones de los usuarios; un flag en caché evita solapes.
+ */
+function warmDashboardCache() {
+  var cache = CacheService.getScriptCache();
+  if (cache.get('DASH_WARMING')) return;
+  cache.put('DASH_WARMING', '1', 330);
+  var t0 = new Date().getTime();
+  try {
+    var divs = ['ALL'];
+    try { (getAvailableDivisions().divisions || []).forEach(function(d) { divs.push(d); }); } catch (e) {}
+    for (var i = 0; i < divs.length; i++) {
+      if (new Date().getTime() - t0 > 270000) break; // margen frente al límite de 6 min
+      try { getAllDashboardData('ALL', divs[i], false); } catch (e) { Logger.log('warmDashboardCache ' + divs[i] + ': ' + e.message); }
+    }
+  } finally {
+    try { cache.remove('DASH_WARMING'); } catch (e2) {}
+  }
+}
+
+function _installWarmCacheTrigger_() {
+  ScriptApp.getProjectTriggers().forEach(function(t) {
+    if (t.getHandlerFunction() === 'warmDashboardCache') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('warmDashboardCache').timeBased().everyMinutes(10).create();
+}
+
+/** Activa (o repara) el precalentado automático cada 10 minutos. Solo admin. */
+function installWarmCacheTrigger(adminKey) {
+  if (!isAdminKey_(adminKey)) return { success: false, error: '⛔ Acceso denegado. Solo administradores.' };
+  try {
+    _installWarmCacheTrigger_();
+    warmDashboardCache();
+    return { success: true, msg: '⚡ Precalentado activado: la caché se renueva cada 10 minutos.' };
+  } catch (e) {
+    return { success: false, error: '❌ ' + e.message };
+  }
+}
+
+function removeWarmCacheTrigger(adminKey) {
+  if (!isAdminKey_(adminKey)) return { success: false, error: '⛔ Acceso denegado. Solo administradores.' };
+  var n = 0;
+  ScriptApp.getProjectTriggers().forEach(function(t) {
+    if (t.getHandlerFunction() === 'warmDashboardCache') { ScriptApp.deleteTrigger(t); n++; }
+  });
+  return { success: true, msg: 'Precalentado desactivado (' + n + ' activador/es eliminados).' };
+}
+
+function isWarmCacheActive(adminKey) {
+  if (!isAdminKey_(adminKey)) return { success: false, error: '⛔ Acceso denegado.' };
+  return { success: true, active: ScriptApp.getProjectTriggers().some(function(t) { return t.getHandlerFunction() === 'warmDashboardCache'; }) };
+}
+
+// Los endpoints que cambian datos visibles en el dashboard invalidan la caché al terminar
+// (aunque terminen con error), para que nadie vea datos antiguos durante minutos.
+function handleMatchNegotiation(action, matchId, teamId, pin, dateStr, notesStr) {
+  try { return handleMatchNegotiation_(action, matchId, teamId, pin, dateStr, notesStr === undefined ? "" : notesStr); }
+  finally { invalidateDashboardCache_(); }
+}
+function proposeMatchResultAndRofl(matchId, roflJsonString, pin) {
+  try { return proposeMatchResultAndRofl_(matchId, roflJsonString, pin); }
+  finally { invalidateDashboardCache_(); }
+}
+function confirmMatchResult(matchId, pin) {
+  try { return confirmMatchResult_(matchId, pin); }
+  finally { invalidateDashboardCache_(); }
+}
+function saveMyAvailability(matchId, pin, slots) {
+  try { return saveMyAvailability_(matchId, pin, slots); }
+  finally { invalidateDashboardCache_(); }
+}
+function processRoflJsonBackend(jsonStr, adminKey) {
+  try { return processRoflJsonBackend_(jsonStr, adminKey); }
+  finally { invalidateDashboardCache_(); }
+}
+function processRoflJsonForPlayer(jsonStr, matchId, callerNick, skipRosterCheck) {
+  try { return processRoflJsonForPlayer_(jsonStr, matchId, callerNick, skipRosterCheck === true); }
+  finally { invalidateDashboardCache_(); }
+}
+
 function parseSingleGameLobby_(data, gameId, currentMatchVotes) {
   let winners = [];
   let losers = [];
@@ -19231,9 +20050,10 @@ function parseSingleGameLobby_(data, gameId, currentMatchVotes) {
   for (let i = 1; i < data.length; i++) {
     if (String(data[i][0]).trim() !== String(gameId).trim()) continue;
     const pName = String(data[i][2]).trim();
-    let cs = '0.0', csTotal = 0, cs15 = 0, neutralCs = 0, plates = 0;
-    let gpm = '0', gold = 0, tank = '-', vspm = '0.00', visionScore = 0;
+    let cs = '0.0', csTotal = 0, cs15 = null, neutralCs = 0, plates = 0;
+    let gpm = '0', gold = 0, tank = '-', damageTaken = null, damageMitigated = null, vspm = '0.00', visionScore = 0;
     let items = [], spells = [], dmgObj = 0, dmgTurrets = 0, turretKills = 0;
+    let jungleCs = null, jungleCsAt15 = null, playerRawStats = null;
     let jsonDmg = 0;
     const rawJson = data[i][15];
 
@@ -19249,12 +20069,17 @@ function parseSingleGameLobby_(data, gameId, currentMatchVotes) {
         else if (adv.MINIONS_KILLED) csTotal = Number(adv.MINIONS_KILLED);
         else if (adv.totalMinionsKilled) csTotal = Number(adv.totalMinionsKilled);
 
-        if (adv.cs15 !== undefined) cs15 = Number(adv.cs15);
+        if (adv.cs15 != null) cs15 = Number(adv.cs15);
         if (adv.plates !== undefined) plates = Number(adv.plates);
 
         // CS de jungla puro (para Jungle Share chart — distinto del CS total)
         if (adv.neutralCs != null) neutralCs = Number(adv.neutralCs);
         else if (adv.NEUTRAL_MINIONS_KILLED != null) neutralCs = Number(adv.NEUTRAL_MINIONS_KILLED);
+        if (adv.jungleCs != null) jungleCs = Number(adv.jungleCs);
+        else if (adv.NEUTRAL_MINIONS_KILLED_YOUR_JUNGLE != null || adv.NEUTRAL_MINIONS_KILLED_ENEMY_JUNGLE != null) {
+          jungleCs = Number(adv.NEUTRAL_MINIONS_KILLED_YOUR_JUNGLE || 0) + Number(adv.NEUTRAL_MINIONS_KILLED_ENEMY_JUNGLE || 0);
+        } else if (neutralCs > 0) jungleCs = neutralCs;
+        if (adv.jungleCsAt15 != null) jungleCsAt15 = Number(adv.jungleCsAt15);
         
         if (adv.gpm) gpm = Number(adv.gpm).toFixed(0);
         else if (adv.GOLD_EARNED || adv.goldEarned) gpm = (Number(adv.GOLD_EARNED || adv.goldEarned) / (tp/60)).toFixed(0);
@@ -19268,8 +20093,12 @@ function parseSingleGameLobby_(data, gameId, currentMatchVotes) {
         if (adv.visionScore) visionScore = Number(adv.visionScore);
         else if (adv.VISION_SCORE) visionScore = Number(adv.VISION_SCORE);
 
-        if (adv.dmgTakenPct) tank = Number(adv.dmgTakenPct).toFixed(0) + '%';
-        if (adv.dmgTaken || adv.TOTAL_DAMAGE_TAKEN || adv.damageTaken) tank = (Number(adv.dmgTaken || adv.TOTAL_DAMAGE_TAKEN || adv.damageTaken) / 1000).toFixed(1) + 'k';
+        if (adv.damageSelfMitigated != null) damageMitigated = Number(adv.damageSelfMitigated);
+        else if (adv.TOTAL_DAMAGE_SELF_MITIGATED != null) damageMitigated = Number(adv.TOTAL_DAMAGE_SELF_MITIGATED);
+        if (adv.dmgTaken != null) damageTaken = Number(adv.dmgTaken);
+        else if (adv.TOTAL_DAMAGE_TAKEN != null) damageTaken = Number(adv.TOTAL_DAMAGE_TAKEN);
+        else if (adv.damageTaken != null) damageTaken = Number(adv.damageTaken);
+        if (damageMitigated != null) tank = (damageMitigated / 1000).toFixed(1) + 'k';
         
         if (adv.items) items = adv.items;
         else {
@@ -19284,9 +20113,13 @@ function parseSingleGameLobby_(data, gameId, currentMatchVotes) {
         // FIX: usar != null en vez de || para no perder los 0 válidos (bug falsy)
         if (adv.dmgObj     != null) dmgObj     = Number(adv.dmgObj);
         else if (adv.TOTAL_DAMAGE_DEALT_TO_OBJECTIVES != null) dmgObj = Number(adv.TOTAL_DAMAGE_DEALT_TO_OBJECTIVES);
+        else if (adv.totalDamageDealtToObjectives != null) dmgObj = Number(adv.totalDamageDealtToObjectives);
+        else if (adv.damageDealtToObjectives != null) dmgObj = Number(adv.damageDealtToObjectives);
         if (adv.dmgTurrets != null) dmgTurrets = Number(adv.dmgTurrets);
         else if (adv.TOTAL_DAMAGE_DEALT_TO_TURRETS   != null) dmgTurrets = Number(adv.TOTAL_DAMAGE_DEALT_TO_TURRETS);
         else if (adv.TOTAL_DAMAGE_DEALT_TO_BUILDINGS != null) dmgTurrets = Number(adv.TOTAL_DAMAGE_DEALT_TO_BUILDINGS);
+        else if (adv.totalDamageDealtToTurrets != null) dmgTurrets = Number(adv.totalDamageDealtToTurrets);
+        else if (adv.damageDealtToTurrets != null) dmgTurrets = Number(adv.damageDealtToTurrets);
         if (adv.turretKills != null) turretKills = Number(adv.turretKills);
 
         jsonDmg = Number(adv.TOTAL_DAMAGE_DEALT_TO_CHAMPIONS || adv.totalDamageDealtToChampions || 0);
@@ -19300,6 +20133,7 @@ function parseSingleGameLobby_(data, gameId, currentMatchVotes) {
         if (adv.losStats) matchLosStats = adv.losStats;
         if (adv.eventsList) matchEvents = adv.eventsList;
         else if (adv.events) matchEvents = adv.events;
+        if (adv.roflRawStats && typeof adv.roflRawStats === 'object') playerRawStats = adv.roflRawStats;
         if (adv.isEstimated) matchIsEstimated = true;
       } catch (e) {}
     }
@@ -19322,9 +20156,11 @@ function parseSingleGameLobby_(data, gameId, currentMatchVotes) {
       k: Number(data[i][6] || 0), d: Number(data[i][7] || 0), a: Number(data[i][8] || 0),
       dmg: dDmg, kp: Number(data[i][10] || 0),
       points: Number(data[i][12] || 0).toFixed(1), votes: currentMatchVotes[pName] || 0,
-      cs: cs, csTotal: csTotal, cs15: cs15, neutralCs: neutralCs,
+      cs: cs, csTotal: csTotal, cs15: cs15, neutralCs: neutralCs, jungleCs: jungleCs, jungleCsAt15: jungleCsAt15,
       plates: plates, gpm: gpm, gold: gold,
-      tank: tank, vspm: vspm, visionScore: visionScore, items: items, spells: spells,
+      tank: tank, damageMitigated: damageMitigated, damageTaken: damageTaken,
+      vspm: vspm, visionScore: visionScore, items: items, spells: spells,
+      roflRawStats: playerRawStats,
       dmgObj: dmgObj, dmgTurrets: dmgTurrets, turretKills: turretKills
     };
     if (isWin) winners.push(pData);
@@ -19356,7 +20192,7 @@ function parseSingleGameLobby_(data, gameId, currentMatchVotes) {
   winners.sort(sortRoles);
   losers.sort(sortRoles);
 
-  // â”€â”€ Reconstruir goldTimeline si está a cero (partidas con bug Win) â”€â”€
+  // ── Reconstruir goldTimeline si está a cero (partidas con bug Win) ──
   if (!matchTimeline || !matchTimeline.some(function(v) { return Math.abs(v) > 500; })) {
     var _wG = winners.reduce(function(s, p) { return s + (p.gold || 0); }, 0);
     var _lG = losers.reduce(function(s, p) { return s + (p.gold || 0); }, 0);
@@ -19373,6 +20209,7 @@ function parseSingleGameLobby_(data, gameId, currentMatchVotes) {
       for (var _m = 0; _m <= _durMins; _m++) {
         matchTimeline.push(Math.round(_gDiff * Math.pow(_m / _durMins, 1.5)));
       }
+      matchIsEstimated = true;
     }
   }
 
@@ -19399,7 +20236,7 @@ function getPostGameLobbyData(matchId) {
   let officialAce = null;
   let isResolved = false;
 
-  //          A     ADIDO: Variables para guardar los datos globales del partido
+  //          AÑADIDO: Variables para guardar los datos globales del partido
   let matchWinStats = null;
   let matchLosStats = null;
   let matchTimeline = null;
@@ -19526,7 +20363,7 @@ function resolveMatchAwardsBackend(matchId) {
         if(finalAce) mvpSheet.appendRow([new Date(), 'SYSTEM_RESOLVED', matchId, finalAce, 'ACE']);
 
 
-        // 3.          L     GICA DEL CASINO: ENCONTRAR AL GANADOR DEL PARTIDO PARA PAGAR LAS APUESTAS
+        // 3.          LÓGICA DEL CASINO: ENCONTRAR AL GANADOR DEL PARTIDO PARA PAGAR LAS APUESTAS
         try {
             var matchSheet = ss.getSheetByName('TOURNAMENT_MATCHES');
             if (matchSheet) {
@@ -19544,7 +20381,7 @@ function resolveMatchAwardsBackend(matchId) {
                     }
                 }
                 
-                // Determinamos qui    n gan     (0 = Equipo A, 1 = Equipo B)
+                // Determinamos quión gan     (0 = Equipo A, 1 = Equipo B)
                 if (sA > sB) winnerIdx = 0;
                 else if (sB > sA) winnerIdx = 1;
                 
@@ -19562,9 +20399,9 @@ function resolveMatchAwardsBackend(matchId) {
         SpreadsheetApp.flush();
         
         let msg = "  Acta Cerrada Oficialmente!\n\n";
-        msg += "       MVP: " + (finalMvp || 'Nadie') + "\n";
-        msg += "                ACE: " + (finalAce || 'Nadie') + "\n";
-        msg += "          Apuestas del Casino resueltas y pagadas.";
+        msg += "MVP: " + (finalMvp || 'Nadie') + "\n";
+        msg += "ACE: " + (finalAce || 'Nadie') + "\n";
+        msg += "Apuestas del Casino resueltas y pagadas.";
         
         return {success: true, msg: msg};
         
@@ -19576,7 +20413,7 @@ function resolveMatchAwardsBackend(matchId) {
 }
 
 /* ==========================================================
-                   VOTACI     N DE MVP Y ACE (PERMITE 1 DE CADA POR PARTIDO)
+                   VOTACIÓN DE MVP Y ACE (PERMITE 1 DE CADA POR PARTIDO)
    ========================================================== */
 function castMvpVoteBackend(matchId, playerName, voterName, voteType) {
     const lock = LockService.getScriptLock();
@@ -19596,7 +20433,7 @@ function castMvpVoteBackend(matchId, playerName, voterName, voteType) {
         // 1. Comprobar si el partido ya ha sido cerrado oficialmente por el Admin
         for (let i = 1; i < data.length; i++) {
             if (String(data[i][2]) === String(matchId) && String(data[i][1]) === 'SYSTEM_RESOLVED') {
-                return { success: false, msg: "       Las votaciones para este partido ya están cerradas (Acta Oficial generada)." };
+                return { success: false, msg: "Las votaciones para este partido ya están cerradas (Acta Oficial generada)." };
             }
         }
         
@@ -19609,7 +20446,7 @@ function castMvpVoteBackend(matchId, playerName, voterName, voteType) {
             if (rowVoter === voterName && rowMatch === matchId && rowType === voteType.toUpperCase()) {
                 return { 
                     success: false, 
-                    msg: "       " + voterName + ", ya has emitido tu voto para el " + voteType + " de este partido." 
+                    msg: "🗳️ " + voterName + ", ya has emitido tu voto para el " + voteType + " de este partido." 
                 };
             }
         }
@@ -19619,7 +20456,7 @@ function castMvpVoteBackend(matchId, playerName, voterName, voteType) {
         
         return { 
             success: true, 
-            msg: "        Voto para " + voteType + " registrado a favor de " + playerName + "!" 
+            msg: "Voto para " + voteType + " registrado a favor de " + playerName + "!" 
         };
         
     } catch (e) {
@@ -19790,7 +20627,7 @@ function getTeamScoutingData(teamNameA, teamNameB) {
 }
 
 /* ==========================================================
-             ESTAD    STICAS AVANZADAS (PARA EL SAL     N DE LA FAMA Y FANTASY)
+             ESTADÍSTICAS AVANZADAS (PARA EL SALÓN DE LA FAMA Y FANTASY)
    ========================================================== */
 function getTournamentStatsForWeb(roundFilter) {
   roundFilter = roundFilter || 'ALL';
@@ -19801,18 +20638,29 @@ function getTournamentStatsForWeb(roundFilter) {
 
   if (!teamsSheet || !matchesSheet || !tMatchesSheet) return { stats: [], rounds: [] };
 
-  const normalizeName = (n) => String(n).split('#')[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s\xA0]/g, '').toLowerCase();
+  // Elimina caracteres Unicode problemáticos (BiDi controls, line separators, etc.)
+  // que pueden causar SyntaxError en el protocolo google.script.run
+  const sanitize = (s) => String(s === null || s === undefined ? '' : s)
+    .replace(/[\u2066\u2067\u2068\u2069\u202A\u202B\u202C\u202D\u202E\u200B\u200C\u200D\u200E\u200F\uFEFF\u2028\u2029]/g, '')
+    .trim();
+
+  const normalizeName = (n) => sanitize(n).split('#')[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s\xA0]/g, '').toLowerCase();
 
   const tData = teamsSheet.getDataRange().getValues();
   const playerTeamMap = {}; 
   for (let i = 1; i < tData.length; i++) {
-      const teamName = String(tData[i][1]).trim();
-      const rosterStr = String(tData[i][8] || ""); 
+      const teamName = sanitize(tData[i][1]);
+      const rosterStr = sanitize(tData[i][8] || ''); 
       if (rosterStr) {
           rosterStr.split(',').forEach(p => {
               if(p.trim()) playerTeamMap[normalizeName(p)] = teamName;
           });
       }
+  }
+  // Jugadores que salieron por un cambio: siguen atribuidos a su equipo si no están en otra plantilla actual
+  for (let i = 1; i < tData.length; i++) {
+      const teamName = sanitize(tData[i][1]);
+      _exPlayerNamesFromRow_(tData[i]).forEach(p => { const k = normalizeName(p); if (!playerTeamMap[k]) playerTeamMap[k] = teamName; });
   }
 
   const tmData = tMatchesSheet.getDataRange().getValues();
@@ -19823,8 +20671,8 @@ function getTournamentStatsForWeb(roundFilter) {
       const rId = String(tmData[i][10] || "").trim(); 
       const round = String(tmData[i][1] || "").trim();
       if (round && round !== 'Round' && round !== 'Ronda') availableRounds.add(round);
-      if (_rIdField && (roundFilter === 'ALL' || round === roundFilter)) {
-          _rIdField.split(',').forEach(function(_id) { var _t = _id.trim(); if (_t) validMatchIds.add(_t); });
+      if (rId && (roundFilter === 'ALL' || round === roundFilter)) {
+          rId.split(',').forEach(function(_id) { var _t = _id.trim(); if (_t) validMatchIds.add(_t); });
       }
   }
 
@@ -19851,7 +20699,7 @@ function getTournamentStatsForWeb(roundFilter) {
       const matchId = String(mData[i][0]).trim();
       
       if (validMatchIds.has(matchId) || matchId.toString().startsWith('ROFL_')) {
-          const pNameRaw = String(mData[i][2]).trim();
+          const pNameRaw = sanitize(mData[i][2]);
           const pNameLow = normalizeName(pNameRaw);
           const result = mData[i][5]; 
           let pTeam = playerTeamMap[pNameLow] || "Agente Libre";
@@ -19865,7 +20713,7 @@ function getTournamentStatsForWeb(roundFilter) {
                 form: [], 
                 dmgObjTotal: 0, 
                 dmgTurretsTotal: 0,
-                //          NUEVOS CONTADORES PARA EL SAL     N DE LA FAMA
+                //          NUEVOS CONTADORES PARA EL SALÓN DE LA FAMA
                 tankTotal: 0, 
                 pinksTotal: 0,
                 epicsTotal: 0,
@@ -19934,9 +20782,9 @@ function getTournamentStatsForWeb(roundFilter) {
               else if (s.form[0] === 'L' && s.form[1] === 'L') trend = 'COLD';
           }
 
-          //          AQU     EMPAQUETAMOS TODO PARA MANDARLO A LA WEB
+          //          AQUÍ EMPAQUETAMOS TODO PARA MANDARLO A LA WEB
           result.push({
-              name: s.name, team: s.team, role: Object.keys(s.rolesCount).reduce((a, b) => s.rolesCount[a] > s.rolesCount[b] ? a : b, "FILL"), games: s.games,
+              name: sanitize(s.name), team: sanitize(s.team), role: Object.keys(s.rolesCount).reduce((a, b) => s.rolesCount[a] > s.rolesCount[b] ? a : b, "FILL"), games: s.games,
               winrate: winrate, mvps: myVotes.mvps, aces: myVotes.aces,
               kp: avgKp, kdaNum: kdaNum, kdaText: (s.kills/s.games).toFixed(1) + '/' + (s.deaths/s.games).toFixed(1) + '/' + (s.assists/s.games).toFixed(1),
               avgDeaths: (s.deaths/s.games).toFixed(1), cs: avgCs, vspm: (s.vsTotal/s.games).toFixed(2), dpm: dpm, gpm: avgGpm, champs: Array.from(s.champs).join(', '),
@@ -19945,7 +20793,7 @@ function getTournamentStatsForWeb(roundFilter) {
               dmgTurrets: s.dmgTurretsTotal,  
               trend: trend,
               
-              //           ENVIAMOS LOS DATOS M    GICOS A LA WEB (Se env    an como totales acumulados)
+              //           ENVIAMOS LOS DATOS MÁGICOS A LA WEB (Se envían como totales acumulados)
               tank: s.tankTotal,
               pinks: s.pinksTotal,
               epicMonsters: s.epicsTotal,
@@ -20032,7 +20880,7 @@ function getNewsAndTrends() {
     });
   }
 
-  // 2. EL ANALISTA IA â€” PREDICCIÓN DEL PRÓXIMO PARTIDO (Híbrido IA + plantilla)
+  // 2. EL ANALISTA IA — PREDICCIÓN DEL PRÓXIMO PARTIDO (Híbrido IA + plantilla)
   if (pendingMatches.length > 0) {
     let nextMatch = pendingMatches.sort((a,b) => ((b.votesA||0)+(b.votesB||0)) - ((a.votesA||0)+(a.votesB||0)))[0];
     let names = String(nextMatch.names || '').split(' vs ');
@@ -20068,7 +20916,7 @@ function getNewsAndTrends() {
     }
   }
 
-  // 3. LÍDER Y COLISTA DE LA CLASIFICACIÓN (contexto de jornada)
+  // 3. LÍDER Y COLISTA DE LA CLASIFICACIÓN (contexto de jornada) + crónica seria de la tabla
   if (teams.length > 0) {
     let sorted = [...teams].sort((a,b) => (b.pts||0)-(a.pts||0) || (b.w||0)-(a.w||0));
     let leader = sorted[0];
@@ -20076,51 +20924,84 @@ function getNewsAndTrends() {
     if (leader && leader.name) {
       headlines.push({ type: 'CLASIFICACIÓN', text: pick([
         `**${leader.name}** manda en la tabla con ${leader.w||0}V-${leader.l||0}D. El trono tiene dueño... por ahora.`,
-        `Reinado de **${leader.name}**: lidera la Wargods Premier con ${leader.pts||0} puntos. ¿Alguien le toserá?`
+        `Reinado de **${leader.name}**: lidera la Wargods Premier con ${leader.pts||0} puntos. ¿Alguien le toserá?`,
+        `Que alguien avise al resto de la liga: **${leader.name}** va camino de adjudicarse el Split entero él solito.`
       ]), priority: 2 });
     }
     if (bottom && bottom.name && bottom.name !== (leader && leader.name)) {
       headlines.push({ type: 'CRISIS', text: pick([
         `Pánico en **${bottom.name}**: hundido en el fondo de la tabla (${bottom.w||0}V-${bottom.l||0}D). La directiva está que trina.`,
-        `**${bottom.name}** busca el botón de pánico. Colista con ${bottom.pts||0} puntos y la moral por los suelos.`
+        `**${bottom.name}** busca el botón de pánico. Colista con ${bottom.pts||0} puntos y la moral por los suelos.`,
+        `Se acabaron las excusas para **${bottom.name}**: farolillo rojo de la Wargods Premier y sin visos de mejorar.`
       ]), priority: 3 });
+    }
+    // Crónica seria y detallada: repaso analítico del top 3 de la tabla
+    if (sorted.length >= 3) {
+      let second = sorted[1], third = sorted[2];
+      let gapLeader = (leader.pts||0) - (second.pts||0);
+      let cronica = `CRÓNICA DE JORNADA: la clasificación sigue su curso con **${leader.name}** al frente (${leader.w||0}V-${leader.l||0}D, ${leader.pts||0} pts), ` +
+        (gapLeader <= 2
+          ? `escoltado muy de cerca por **${second.name}** (${second.pts||0} pts), a solo ${gapLeader} punto${gapLeader===1?'':'s'} de distancia — la pelea por el liderato sigue completamente abierta.`
+          : `con una renta de ${gapLeader} puntos sobre **${second.name}**, que de momento no logra recortar diferencias.`) +
+        ` Un peldaño más abajo, **${third.name}** (${third.pts||0} pts) se mantiene firme en la pelea por los puestos de cabeza. La consistencia semana a semana está marcando la diferencia en este tramo del Split.`;
+      headlines.push({ type: 'CRÓNICA', text: cronica, priority: 3 });
     }
   }
 
-  // 4. RACHAS DE EQUIPO REALES
-  let hotTeam = [...teams].filter(t => (t.streak||0) >= 2).sort((a,b)=>(b.streak||0)-(a.streak||0))[0];
-  let coldTeam = [...teams].filter(t => (t.streak||0) <= -2).sort((a,b)=>(a.streak||0)-(b.streak||0))[0];
-  if (hotTeam) {
-    headlines.push({ type: 'EN RACHA', text: `ðŸ”¥ **${hotTeam.name}** está IMPARABLE: ${hotTeam.streak} victorias seguidas. El rival de turno tiembla.`, priority: 2 });
-  }
-  if (coldTeam) {
-    headlines.push({ type: 'TILT ALERT', text: `â„ï¸ **${coldTeam.name}** en caída libre: ${Math.abs(coldTeam.streak)} derrotas consecutivas. ¿Tocan cambios?`, priority: 3 });
-  }
+  // 4. RACHAS DE EQUIPO REALES (varios equipos, no solo el más destacado)
+  let hotTeams = [...teams].filter(t => (t.streak||0) >= 2).sort((a,b)=>(b.streak||0)-(a.streak||0)).slice(0, 3);
+  let coldTeams = [...teams].filter(t => (t.streak||0) <= -2).sort((a,b)=>(a.streak||0)-(b.streak||0)).slice(0, 3);
+  hotTeams.forEach(function(hotTeam, idx) {
+    let plantillasHot = [
+      `🔥 **${hotTeam.name}** está IMPARABLE: ${hotTeam.streak} victorias seguidas. El rival de turno tiembla.`,
+      `**${hotTeam.name}** ha entrado en modo dios: ${hotTeam.streak} triunfos al hilo y una confianza que se palpa hasta desde la grada.`,
+      `Que alguien pare a **${hotTeam.name}**, por favor: llevan ${hotTeam.streak} victorias consecutivas y no dan síntomas de frenar.`
+    ];
+    headlines.push({ type: 'EN RACHA', text: pick(plantillasHot), priority: idx === 0 ? 2 : 3 });
+  });
+  coldTeams.forEach(function(coldTeam, idx) {
+    let plantillasCold = [
+      `❄️ **${coldTeam.name}** en caída libre: ${Math.abs(coldTeam.streak)} derrotas consecutivas. ¿Tocan cambios?`,
+      `Se acumulan los nubarrones sobre **${coldTeam.name}**: ${Math.abs(coldTeam.streak)} derrotas seguidas y la paciencia de la afición se agota.`,
+      `**${coldTeam.name}** necesita un golpe de timón urgente tras encadenar ${Math.abs(coldTeam.streak)} derrotas al hilo.`
+    ];
+    headlines.push({ type: 'TILT ALERT', text: pick(plantillasCold), priority: idx === 0 ? 3 : 4 });
+  });
 
-  // 5. JUGADORES "ON FIRE"
-  const onFirePlayers = players.filter(p => p.trend === 'ON_FIRE');
-  if (onFirePlayers.length > 0) {
-      let pFire = onFirePlayers[Math.floor(Math.random() * onFirePlayers.length)];
-      headlines.push({ type: 'HOT', text: pick([
-        `Estado de gracia: **${pFire.name}** está ON FIRE. Sus rivales deberían banear sus mejores campeones ya.`,
-        `**${pFire.name}** no falla una. La liga entera está avisada: cuidado con este ${pFire.role || 'crack'}.`
-      ]), priority: 2 });
-  }
+  // 5. JUGADORES "ON FIRE" (hasta 3, no solo uno al azar)
+  const onFirePlayers = [...players].filter(p => p.trend === 'ON_FIRE').sort((a,b)=>(b.points||0)-(a.points||0)).slice(0, 3);
+  onFirePlayers.forEach(function(pFire, idx) {
+    headlines.push({ type: 'HOT', text: pick([
+      `Estado de gracia: **${pFire.name}** está ON FIRE. Sus rivales deberían banear sus mejores campeones ya.`,
+      `**${pFire.name}** no falla una. La liga entera está avisada: cuidado con este ${pFire.role || 'crack'}.`,
+      `**${pFire.name}** está jugando en otro nivel ahora mismo. Si sigue así, va a acabar con nombre y apellidos en el Salón de la Fama.`
+    ]), priority: idx === 0 ? 2 : 3 });
+  });
 
-  // 6. ALERTA DE TILT INDIVIDUAL
-  const coldPlayers = players.filter(p => p.trend === 'COLD');
-  if (coldPlayers.length > 0) {
-      let pCold = coldPlayers[Math.floor(Math.random() * coldPlayers.length)];
-      headlines.push({ type: 'TILT ALERT', text: pick([
-        `Alarma roja para **${pCold.name}**, en plena racha de derrotas. ¿Romperá la maldición?`,
-        `**${pCold.name}** necesita un respiro. La presión puede con el rendimiento.`
-      ]), priority: 3 });
-  }
+  // 6. ALERTA DE TILT INDIVIDUAL (hasta 3, no solo uno al azar)
+  const coldPlayers = [...players].filter(p => p.trend === 'COLD').sort((a,b)=>(a.points||0)-(b.points||0)).slice(0, 3);
+  coldPlayers.forEach(function(pCold, idx) {
+    headlines.push({ type: 'TILT ALERT', text: pick([
+      `Alarma roja para **${pCold.name}**, en plena racha de derrotas. ¿Romperá la maldición?`,
+      `**${pCold.name}** necesita un respiro. La presión puede con el rendimiento.`,
+      `Momento complicado para **${pCold.name}**: los números no acompañan y el equipo lo está notando.`
+    ]), priority: idx === 0 ? 3 : 4 });
+  });
 
   // 7. RACHA DE MVPs
   players.forEach(p => {
     if (p.mvps >= 2) headlines.push({ type: 'ALERTA', text: '¡Incontrolable! **' + p.name + '** encadena ' + p.mvps + ' MVPs y es el terror de la liga.', priority: 3 });
   });
+
+  // 7b. EL FAROLILLO ROJO INDIVIDUAL (roast gracioso al peor KDA de la jornada, con datos suficientes)
+  const roastCandidates = players.filter(p => (p.games||0) >= 2 && (p.kdaNum||0) > 0 && p.kdaNum < 1.5);
+  if (roastCandidates.length > 0) {
+    let pRoast = roastCandidates.sort((a,b)=>(a.kdaNum||0)-(b.kdaNum||0))[0];
+    headlines.push({ type: 'CHISME', text: pick([
+      `Zona de confesionario: **${pRoast.name}** arrastra un KDA de ${pRoast.kdaText || pRoast.kdaNum.toFixed(1)} esta temporada. En el Discord ya hay memes preparados.`,
+      `Alguien tiene que decírselo con cariño a **${pRoast.name}**: con un KDA de ${pRoast.kdaText || pRoast.kdaNum.toFixed(1)}, toca revisar replays cuanto antes.`
+    ]), priority: 4 });
+  }
 
   // 8. REY DEL DAÑO (DPM)
   const topDpmPlayer = [...players].sort((a,b) => b.dpm - a.dpm)[0];
@@ -20134,10 +21015,28 @@ function getNewsAndTrends() {
     headlines.push({ type: 'REPORTE', text: 'Cirugía en la Grieta: **' + topKdaPlayer.name + '** mantiene un KDA de ' + (topKdaPlayer.kdaText || topKdaPlayer.kdaNum.toFixed(1)) + '. Pura clase.', priority: 4 });
   }
 
-  // 10. ÚLTIMA GACETA (Chiringuito) â€” mención especial si existe
+  // 10. ÚLTIMA GACETA (Chiringuito) — mención especial si existe
   let gazette = getLatestGazette();
   if (gazette) {
-    headlines.push({ type: 'ðŸ—žï¸ GACETA', text: `¡Nueva edición del CHIRINGUITO PREMIER disponible! Pulsa para leer el análisis más caliente de la liga.`, priority: 0 });
+    headlines.push({ type: '🗞️ GACETA', text: `¡Nueva edición del CHIRINGUITO PREMIER disponible! Pulsa para leer el análisis más caliente de la liga.`, priority: 0 });
+  }
+
+  // 10b. CHISME DE VESTUARIO (humor puro, con jugadores/equipos reales de contexto)
+  if (teams.length >= 2) {
+    let randPair = [...teams].sort(() => Math.random() - 0.5).slice(0, 2);
+    if (randPair.length === 2) {
+      headlines.push({ type: 'CHISME', text: pick([
+        `Se rumorea en Discord que en el vestuario de **${randPair[0].name}** ya se está preparando la ban list definitiva para el próximo cruce con **${randPair[1].name}**. Palomitas.`,
+        `Cuentan las malas lenguas de la liga que entre **${randPair[0].name}** y **${randPair[1].name}** hay más piques fuera de la Grieta que dentro. Aquí seguiremos informando.`,
+        `Un pajarito nos cuenta que en **${randPair[0].name}** están estudiando el draft de **${randPair[1].name}** con lupa de detective. La rivalidad crece.`
+      ]), priority: 5 });
+    }
+  }
+
+  // 10c. RÉCORD DE CONSTANCIA (jugador con más partidas, en tono de reconocimiento serio)
+  const mostGamesPlayer = [...players].filter(p => (p.games||0) >= 3).sort((a,b) => (b.games||0)-(a.games||0))[0];
+  if (mostGamesPlayer) {
+    headlines.push({ type: 'REPORTE', text: `Mención de constancia: **${mostGamesPlayer.name}** acumula ya ${mostGamesPlayer.games} partidas disputadas esta season, más que ningún otro jugador de la liga. El compromiso también se premia.`, priority: 4 });
   }
 
   // 11. FRASES DE AMBIENTE (relleno con sabor, solo si hay pocas noticias)
@@ -20156,12 +21055,12 @@ function getNewsAndTrends() {
 
   return {
     streamDate: streamDate,
-    headlines: headlines.slice(0, 12)
+    headlines: headlines.slice(0, 20)
   };
 }
 
 /* ==========================================================
-             R     CORDS Y OR    CULOS (FIX: C    LCULO EXACTO DEL COLOSO)
+             RÉCORDS Y ORÁCULOS (FIX: CÁLCULO EXACTO DEL COLOSO)
    ========================================================== */
 function getLeagueRecordsAndPickems(roundFilter) {
     roundFilter = roundFilter || 'ALL';
@@ -20232,7 +21131,7 @@ function getLeagueRecordsAndPickems(roundFilter) {
                     if (adv.tank !== undefined) pct = Number(adv.tank);
                     else if (adv.dmgTakenPct !== undefined) pct = Number(adv.dmgTakenPct);
                     
-                    // Si el n    mero viene como 0.27, lo pasamos a 27 para sacar la media entera
+                    // Si el número viene como 0.27, lo pasamos a 27 para sacar la media entera
                     if (pct > 0 && pct <= 1) {
                         pct = pct * 100;
                     }
@@ -20246,7 +21145,7 @@ function getLeagueRecordsAndPickems(roundFilter) {
             }
         }
         
-        // Calcular la media y ver qui    n es el Coloso absoluto
+        // Calcular la media y ver quión es el Coloso absoluto
         let bestTank = { player: '-', val: 0 };
         for (let p in playerTankAcc) {
             let avg = playerTankAcc[p].sum / playerTankAcc[p].count;
@@ -20279,22 +21178,24 @@ function getLeagueRecordsAndPickems(roundFilter) {
 
 
 /* ==========================================================
-   ESTAD    STICAS AVANZADAS DE EQUIPO (PARA EL PERFIL AL HACER CLIC)
+   ESTADÍSTICAS AVANZADAS DE EQUIPO (PARA EL PERFIL AL HACER CLIC)
    ========================================================== */
 function getTeamAdvancedStats(rosterStr) {
   const ss = SpreadsheetApp.getActive();
   const matchesSheet = ss.getSheetByName('MATCHES');
   if(!matchesSheet) return { error: true };
   
+  const _norm = (n) => String(n || '').split('#')[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s\xA0]/g, '').toLowerCase();
+
   // Limpiamos los nombres del roster
-  let players = rosterStr.split(',').map(p => p.trim().toLowerCase());
+  let players = rosterStr.split(',').map(p => _norm(p));
   let mData = matchesSheet.getDataRange().getValues();
   
   // Agrupamos por partida para sumar el total del equipo en cada mapa
   let teamMatches = {}; 
   
   for(let i = 1; i < mData.length; i++) {
-     let pNameRaw = String(mData[i][2]).trim().toLowerCase();
+     let pNameRaw = _norm(mData[i][2]);
      
      if (players.includes(pNameRaw)) {
         let mId = mData[i][0];
@@ -20311,7 +21212,7 @@ function getTeamAdvancedStats(rosterStr) {
         if(adv){
            try { 
                let j = JSON.parse(adv); 
-               // Intentamos sacar los pinks o wards, si no, multiplicamos la visi    n por minuto
+               // Intentamos sacar los pinks o wards, si no, multiplicamos la visión por minuto
                vision = j.pinks ? Number(j.pinks) : (Number(j.vspm || 0) * dur);
                gold = Number(j.gpm || 0) * dur;
            } catch(e) {}
@@ -20358,7 +21259,7 @@ function getTeamAdvancedStats(rosterStr) {
 }
 
 /* ==========================================================
-             ESC    NER MANUAL DE PARTIDAS DE TORNEO (CUSTOMS)
+             ESCÁNER MANUAL DE PARTIDAS DE TORNEO (CUSTOMS)
    ========================================================== */
 /* ==========================================================
            HELPER: OBTENER MATCH ID DESDE CÓDIGO DE TORNEO
@@ -20473,14 +21374,14 @@ function registerTournamentMatch(matchId, tournamentCodeOpt) {
       if (errCode === 404) {
         return {
           success: false,
-          msg: "âš ï¸ Riot devuelve 404: la partida aún no está en match-v5 (normal 3â€“15 min tras el game) o el ID no coincide. Verifica riot_region en CONFIG (EUW → europe). Si usas código de torneo, el API de torneos requiere clave de producción y permisos."
+          msg: "⚠️ Riot devuelve 404: la partida aún no está en match-v5 (normal 3–15 min tras el game) o el ID no coincide. Verifica riot_region en CONFIG (EUW → europe). Si usas código de torneo, el API de torneos requiere clave de producción y permisos."
         };
       }
-      return { success: false, msg: `âŒ Error ${errCode} de la API de Riot. Comprueba el Match ID y CONFIG.` };
+      return { success: false, msg: `❌ Error ${errCode} de la API de Riot. Comprueba el Match ID y CONFIG.` };
     }
 
     // =====================================================
-    //          NUEVO: EXTRAER OBJETIVOS Y L    NEA DE TIEMPO (ORO Y EVENTOS)
+    //          NUEVO: EXTRAER OBJETIVOS Y LÍNEA DE TIEMPO (ORO Y EVENTOS)
     // =====================================================
     const timelineUrl = `https://${region}.api.riotgames.com/lol/match/v5/matches/${matchId}/timeline`;
     const timelineData = riotFetchJson(timelineUrl);
@@ -20490,6 +21391,7 @@ function registerTournamentMatch(matchId, tournamentCodeOpt) {
     let goldTimeline = [];
     let eventsList = []; 
     let csAt15 = {}; // <--- NUEVO: Para guardar el farmeo exacto al min 15
+    let jungleCsAt15 = {};
     let matchBans = [];
 
     // EXTRAER BANS REALES DE LA PARTIDA (Independiente del Timeline)
@@ -20533,19 +21435,20 @@ function registerTournamentMatch(matchId, tournamentCodeOpt) {
             let firstBloodFound = false;
             let firstTowerFound = false;
 
-            //          EXTRAEMOS EL CS AL MINUTO 15 DESDE LA CACH     
-            // Si la partida dur     menos de 15 min, coge el     ltimo frame
-            let min15Frame = timelineData.info.frames[15] || timelineData.info.frames[timelineData.info.frames.length - 1]; 
+            // EXTRAEMOS EL CS AL MINUTO 15 DESDE LA CACHÉ
+            // Si la partida durará menos de 15 min, coge el último frame
+            let min15Frame = timelineData.info.frames[15] || null;
             if (min15Frame && min15Frame.participantFrames) {
                 for (let pId in min15Frame.participantFrames) {
                     let pf = min15Frame.participantFrames[pId];
                     csAt15[pf.participantId] = (pf.minionsKilled || 0) + (pf.jungleMinionsKilled || 0);
+                    jungleCsAt15[pf.participantId] = pf.jungleMinionsKilled || 0;
                 }
             }
 
 
 
-            //          L     GICA DE EVENTOS (AHORA BASADA EN GANADOR/PERDEDOR, NO EN AZUL/ROJO)
+            //          LÓGICA DE EVENTOS (AHORA BASADA EN GANADOR/PERDEDOR, NO EN AZUL/ROJO)
             timelineData.info.frames.forEach(frame => {
                 let wGold = 0, lGold = 0;
                 for (let pId in frame.participantFrames) {
@@ -20556,7 +21459,7 @@ function registerTournamentMatch(matchId, tournamentCodeOpt) {
                         else lGold += pf.totalGold;
                     }
                 }
-                // La gr    fica de oro siempre ser     Ganador - Perdedor
+                // La gráfica de oro siempre será Ganador - Perdedor
                 goldTimeline.push(wGold - lGold); 
 
                 if (frame.events) {
@@ -20605,6 +21508,7 @@ function registerTournamentMatch(matchId, tournamentCodeOpt) {
     matchData.customGoldTimeline = goldTimeline;
     matchData.customEventsList = eventsList; 
     matchData.customCsAt15 = csAt15;
+    matchData.customJungleCsAt15 = jungleCsAt15;
     matchData.customBans = matchBans; // <--- AÑADIDO: Guardar bans reales en cache
     // =====================================================
 
@@ -20637,17 +21541,17 @@ function registerTournamentMatch(matchId, tournamentCodeOpt) {
       }
     }
 
-    // ---          NUEVO: NOTIFICACI     N PARA EL FANTASY PREMIER ---
+    // ---          NUEVO: NOTIFICACIÓN PARA EL FANTASY PREMIER ---
     try {
-        var txSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Fantasy_Transactions");
+        var txSheet = FANTASY_ENABLED ? SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Fantasy_Transactions") : null;
         if (txSheet) {
-            // Buscamos los nombres de los equipos para la notificaci    n
+            // Buscamos los nombres de los equipos para la notificación
             var tA_Name = teamA_Db ? teamA_Db.name : "Equipo Azul";
             var tB_Name = teamB_Db ? teamB_Db.name : "Equipo Rojo";
             
             var matchMsg = "Se ha registrado el acta oficial de: " + tA_Name + " vs " + tB_Name;
             
-            // Lo a    adimos al historial de transacciones con el tipo MATCH
+            // Lo añadimos al historial de transacciones con el tipo MATCH
             txSheet.appendRow([new Date(), 'MATCH', 'LIGA', matchMsg, 0]);
         }
     } catch(e) {
@@ -20660,12 +21564,12 @@ function registerTournamentMatch(matchId, tournamentCodeOpt) {
         matchId: matchId,
         processedPlayers: processedCount
       });
-      return { success: true, msg: `          Partida Escaneada! Se han guardado las estad    sticas de ${processedCount} jugadores.` };
+      return { success: true, msg: `Partida Escaneada! Se han guardado las estadísticas de ${processedCount} jugadores.` };
     } else {
       logEvent("WARN", "MATCH_SCAN_NO_PLAYERS", "La partida existe, pero no hubo jugadores mapeados en PLAYERS.", {
         matchId: matchId
       });
-      return { success: false, msg: "             La partida existe, pero NINGUNO de los 10 jugadores est     en tu pesta    a PLAYERS." };
+      return { success: false, msg: "La partida existe, pero NINGUNO de los 10 jugadores está en tu pestaña PLAYERS." };
     }
 
   } catch (e) {
@@ -20687,7 +21591,7 @@ function autoResolveTournamentMatch(tMatchId, riotId, tournamentCode) {
 
       const codeResult = getMatchIdFromTournamentCode(tournamentCode);
       if (codeResult.error) {
-        return { success: false, msg: 'âš ï¸ ' + codeResult.msg };
+        return { success: false, msg: '⚠️ ' + codeResult.msg };
       }
       // Usamos el Match ID resuelto por el código de torneo
       riotId = codeResult.matchId;
@@ -20765,14 +21669,14 @@ function autoResolveTournamentMatch(tMatchId, riotId, tournamentCode) {
     if (matchedA > matchedB) { pointsA = 1; pointsB = 0; }
     else if (matchedB > matchedA) { pointsA = 0; pointsB = 1; }
     else {
-        return { success: false, msg: "âš ï¸ Partida escaneada y guardada, pero no pude deducir automáticamente quién ganó (los jugadores de la partida no coinciden con los Rosters). Pon el 1-0 manualmente y dale a GUARDAR." };
+        return { success: false, msg: "⚠️ Partida escaneada y guardada, pero no pude deducir automáticamente quién ganó (los jugadores de la partida no coinciden con los Rosters). Pon el 1-0 manualmente y dale a GUARDAR." };
     }
 
     // 7. Aplicar Resultado Oficial
     const updateRes = updateMatchResult(tMatchId, pointsA, pointsB, riotId);
     
     if (updateRes.success) {
-        return { success: true, msg: `âœ… ¡MAGIA PURA! La partida se ha descargado${tournamentCode ? ' (vía Código de Torneo)' : ''}, se detectó al ganador automáticamente y las stats están listas.` };
+        return { success: true, msg: `✅ ¡MAGIA PURA! La partida se ha descargado${tournamentCode ? ' (vía Código de Torneo)' : ''}, se detectó al ganador automáticamente y las stats están listas.` };
     } else {
         return { success: false, msg: "Fallo al guardar el resultado final en el cuadro." };
     }
@@ -20786,7 +21690,7 @@ function autoResolveTournamentMatch(tMatchId, riotId, tournamentCode) {
 //           ANUNCIAR STREAM EN DISCORD
 // ==========================================================
 function announceStreamBackend(streamUrl, matchInfo) {
-  const mensaje = "          **  ESTAMOS EN DIRECTO!**          \n\n                Arranca el casteo oficial del partido:\n              **" + matchInfo + "**\n\n           **ENTRA AL STREAM AQU    :** " + streamUrl;
+  const mensaje = "          **  ESTAMOS EN DIRECTO!**          \n\📺 Arranca el casteo oficial del partido:\n              **" + matchInfo + "**\n\n           **ENTRA AL STREAM AQU    :** " + streamUrl;
   sendDiscordAlert(mensaje); // Usa el webhook que ya configuramos antes
   return "  Alerta de Stream enviada a Discord!";
 }
@@ -20796,12 +21700,17 @@ function announceStreamBackend(streamUrl, matchInfo) {
 function setStreamDate(dateStr) {
   const ss = SpreadsheetApp.getActive();
   const infoSheet = ss.getSheetByName('TOURNAMENT_INFO');
-  infoSheet.getRange('B5').setValue(dateStr);
-  return "Stream programado: " + dateStr;
+  // Interpretamos SIEMPRE el texto como hora de Madrid (igual que el Cuadre de Horarios),
+  // sin depender de la zona horaria del navegador de quien lo programe ni de la del
+  // propio Google Sheet. Así el valor guardado es un instante correcto y sin ambigüedad.
+  const parsedDate = parseLeagueDateTime(dateStr);
+  if (!parsedDate) return "❌ Fecha u hora inválida.";
+  infoSheet.getRange('B5').setValue(parsedDate);
+  return "✅ Stream programado: " + formatLeagueDateTime(parsedDate) + " (hora España)";
 }
 
 /* ==========================================================
-            META SNAPSHOT (ESTAD    STICAS DE CAMPEONES)
+            META SNAPSHOT (ESTADÍSTICAS DE CAMPEONES)
    ========================================================== */
 function getMetaStats() {
   const ss = SpreadsheetApp.getActive();
@@ -20837,7 +21746,7 @@ function getMetaStats() {
       champStats[champ].picks++;
       if ((String(result) || '').includes('Win')) champStats[champ].wins++;
 
-      //           L     GICA DE BANS: Recoger del JSON de la columna P (15)
+      //           LÓGICA DE BANS: Recoger del JSON de la columna P (15)
       if (!processedMatchesBans.has(matchId)) {
           let jsonStr = mData[i][15]; 
           if (jsonStr && jsonStr.startsWith('{')) {
@@ -20871,19 +21780,41 @@ function getMetaStats() {
 }
 
 /* ==========================================================
-   ðŸš€ FUNCIÓN MAESTRA UNIFICADA - getAllDashboardData
+   🚀 FUNCIÓN MAESTRA UNIFICADA - getAllDashboardData
    Lee cada hoja UNA SOLA VEZ y devuelve todo lo necesario.
    Elimina ~17 lecturas redundantes por carga de página.
    ========================================================== */
-function getAllDashboardData(roundFilter, divisionFilter) {
+/**
+ * Punto de entrada del dashboard. Si useCache=true (primera carga de la página) sirve una copia
+ * de hasta DASH_CACHE_TTL_SEC segundos; las recargas tras una acción (useCache falsy) leen datos
+ * frescos y renuevan la caché para el resto de visitantes.
+ */
+function getAllDashboardData(roundFilter, divisionFilter, useCache) {
+  const rf = roundFilter || 'ALL';
+  const df = divisionFilter || 'ALL';
+  const key = 'DASH|' + _dashCacheVersion_() + '|' + rf + '|' + df;
+  if (useCache === true) {
+    const hit = _dashCacheGet_(key);
+    if (hit) return hit;
+  }
+  const res = getAllDashboardDataUncached_(roundFilter, divisionFilter);
+  if (res && !res.__error) _dashCachePut_(key, res);
+  return res;
+}
+
+function getAllDashboardDataUncached_(roundFilter, divisionFilter) {
   try {
+  // Elimina caracteres BiDi y de control que rompen google.script.run
+  const _san = (s) => String(s === null || s === undefined ? '' : s)
+    .replace(/[\u2066\u2067\u2068\u2069\u202A\u202B\u202C\u202D\u202E\u200B\u200C\u200D\u200E\u200F\uFEFF\u2028\u2029]/g, '')
+    .trim();
   Logger.log('[GDD] Inicio - roundFilter: ' + roundFilter + ' divisionFilter: ' + divisionFilter);
   roundFilter = roundFilter || 'ALL';
   divisionFilter = divisionFilter || 'ALL';
   const ss = SpreadsheetApp.getActive();
   Logger.log('[GDD] SpreadsheetApp OK');
 
-  // â”€â”€ 1. LEER CADA HOJA UNA SOLA VEZ â”€â”€
+  // ── 1. LEER CADA HOJA UNA SOLA VEZ ──
   const infoSheet = ss.getSheetByName('TOURNAMENT_INFO');
   const teamsSheet = ss.getSheetByName('TOURNAMENT_TEAMS');
   const tMatchesSheet = ss.getSheetByName('TOURNAMENT_MATCHES');
@@ -20900,16 +21831,31 @@ function getAllDashboardData(roundFilter, divisionFilter) {
   const tData = teamsSheet ? teamsSheet.getDataRange().getValues() : [];
   let tmData = tMatchesSheet ? tMatchesSheet.getDataRange().getValues() : [];
   const mData = matchesSheet ? matchesSheet.getDataRange().getValues() : [];
-
-  // Reparar marcadores BO3 antes de construir el objeto torneo
-  for (let ri = 1; ri < tmData.length; ri++) {
-    const mid = String(tmData[ri][0] || '').trim();
-    const rid = String(tmData[ri][10] || '');
-    if (mid && rid.indexOf(',') !== -1 && String(tmData[ri][8]) === 'COMPLETED') {
-      try { repairTournamentSeriesScoreFromMatches_(mid); } catch (e) {}
+  const poolOpggByTeamName = {};
+  const poolContactByTeamName = {};
+  const teamPoolSheet = ss.getSheetByName('TEAM_POOL');
+  if (teamPoolSheet && teamPoolSheet.getLastRow() > 1) {
+    const poolRows = teamPoolSheet.getDataRange().getValues();
+    const poolHeaders = poolRows[0].map(function (h) { return String(h || '').trim().toLowerCase(); });
+    const nameCol = poolHeaders.indexOf('name');
+    const opggCol = poolHeaders.indexOf('opgg');
+    const captainCol = poolHeaders.indexOf('captain');
+    const discordCol = poolHeaders.indexOf('discord');
+    if (nameCol !== -1) {
+      for (let i = 1; i < poolRows.length; i++) {
+        const teamName = String(poolRows[i][nameCol] || '').trim().toLowerCase();
+        if (!teamName) continue;
+        const opggUrl = opggCol === -1 ? '' : String(poolRows[i][opggCol] || '').trim();
+        const captain = captainCol === -1 ? '' : String(poolRows[i][captainCol] || '').trim();
+        const discord = discordCol === -1 ? '' : String(poolRows[i][discordCol] || '').trim();
+        if (opggUrl) poolOpggByTeamName[teamName] = opggUrl;
+        if (captain || discord) poolContactByTeamName[teamName] = { captain: captain, discord: discord };
+      }
     }
   }
-  if (tMatchesSheet) tmData = tMatchesSheet.getDataRange().getValues();
+
+  // Reparar marcadores BO3 antes de construir el objeto torneo (en lote, sin releer hojas)
+  try { repairSeriesScoresBatch_(tMatchesSheet, tmData, tData, mData); } catch (e) { Logger.log('repairSeriesScoresBatch_: ' + e.message); }
   const bData = betSheet && betSheet.getLastRow() > 1 ? betSheet.getDataRange().getValues() : [];
   const vData = votesSheet && votesSheet.getLastRow() > 1 ? votesSheet.getDataRange().getValues() : [];
   const mvpData = mvpSheet && mvpSheet.getLastRow() > 1 ? mvpSheet.getDataRange().getValues() : [];
@@ -20917,19 +21863,12 @@ function getAllDashboardData(roundFilter, divisionFilter) {
   const walletData = walletSheet && walletSheet.getLastRow() > 1 ? walletSheet.getDataRange().getValues() : [];
   const bpData = bpSheet && bpSheet.getLastRow() > 1 ? bpSheet.getDataRange().getValues() : [];
 
-  // â”€â”€ 2. TOURNAMENT DATA (antes getTournamentData) â”€â”€
+  // ── 2. TOURNAMENT DATA (antes getTournamentData) ──
   let tournament = { status: 'NONE' };
   if (infoSheet && infoSheet.getLastRow() >= 2) {
     const status = infoSheet.getRange('B4').getValue();
     if (status !== 'NONE') {
       const format = infoSheet.getRange('B2').getValue();
-      let teams = [];
-      for (let i = 1; i < tData.length; i++) {
-        let id = tData[i][0]; let name = tData[i][1];
-        if (!id || String(name).trim() === "") continue;
-        if (!_passesDivisionFilter_(_teamDivision_(tData[i]), divisionFilter)) continue;
-        teams.push({ id: id, name: name, w: tData[i][2], l: tData[i][3], d: tData[i][4], pts: tData[i][5], roster: String(tData[i][8] || ""), logo: String(tData[i][9] || ""), division: _teamDivision_(tData[i]), streak: 0 });
-      }
       let betsVolume = {};
       for (let i = 1; i < bData.length; i++) {
         let mId = String(bData[i][2]); let teamIdx = parseInt(bData[i][3]); let amount = parseFloat(bData[i][4]) || 0;
@@ -20938,12 +21877,18 @@ function getAllDashboardData(roundFilter, divisionFilter) {
       }
       let votesMap = {};
       for (let i = 1; i < vData.length; i++) { votesMap[vData[i][0]] = { a: vData[i][1], b: vData[i][2] }; }
+      
       let matches = []; let streaksTracker = {};
+      let participatingTeams = new Set();
       for (let i = 1; i < tmData.length; i++) {
         let mId = tmData[i][0]; let tA = tmData[i][3]; let tB = tmData[i][4];
         let sA = tmData[i][5]; let sB = tmData[i][6]; let mStatus = tmData[i][8];
         if (!mId) continue;
         if (!_passesDivisionFilter_(_matchDivision_(tmData[i]), divisionFilter)) continue;
+        
+        participatingTeams.add(String(tA).trim());
+        participatingTeams.add(String(tB).trim());
+        
         let vodUrl = "", matchDate = "", propDate = "", propBy = "", tCode = "";
         try {
           if (tmData[i].length > 11 && tmData[i][11]) vodUrl = String(tmData[i][11]).trim();
@@ -20959,20 +21904,58 @@ function getAllDashboardData(roundFilter, divisionFilter) {
           else if (sB > sA) { streaksTracker[tB] = cB > 0 ? cB + 1 : 1; streaksTracker[tA] = cA < 0 ? cA - 1 : -1; }
         }
       }
+
+      let teams = [];
+      for (let i = 1; i < tData.length; i++) {
+        let id = tData[i][0]; let name = tData[i][1];
+        if (!id || String(name).trim() === "") continue;
+        
+        let tDiv = _teamDivision_(tData[i]);
+        let passesDiv = _passesDivisionFilter_(tDiv, divisionFilter);
+        let participatesInDivision = participatingTeams.has(String(id).trim()) || participatingTeams.has(String(name).trim());
+        
+        if (!passesDiv && !participatesInDivision) continue;
+        
+        let finalDiv = passesDiv ? tDiv : (divisionFilter !== 'ALL' && divisionFilter ? divisionFilter : tDiv);
+        
+        const _prof = _teamProfileFromRow_(tData[i]);
+        const _poolContact = poolContactByTeamName[String(name).trim().toLowerCase()] || {};
+        teams.push({ id: id, name: _san(name), w: tData[i][2], l: tData[i][3], d: tData[i][4], pts: tData[i][5], roster: _san(tData[i][8] || ''), logo: String(tData[i][9] || ''), opgg: String(tData[i][TEAM_COL_OPGG] || poolOpggByTeamName[String(name).trim().toLowerCase()] || ''), division: finalDiv, streak: 0,
+          status: _prof.status, initialRoster: _prof.initialRoster.map(_san), changesLeft: _prof.changesLeft, changeLog: _prof.changeLog, droppedInfo: _prof.droppedInfo,
+          captain: _san(_prof.captain || _poolContact.captain), captainDiscord: _san(_prof.captainDiscord || _poolContact.discord) });
+      }
+      
       teams.forEach(t => { t.streak = streaksTracker[t.id] || 0; });
-      teams = sortTeamsHelper(teams, matches);
+      teams = sortTeamsHelper(teams, matches.filter(function(m) { return String(m.id).indexOf('PO-') !== 0; }));
       teams.forEach((t, idx) => t.pos = idx + 1);
-      tournament = { status: status, format: format, teams: teams, matches: matches };
+      var tournamentPhase = _getTournamentPhase_();
+      tournament = { status: status, phase: tournamentPhase, format: format, teams: teams, matches: tournamentPhase === 'PREPARATION' ? [] : matches };
     }
   }
 
-  // â”€â”€ 3. STATS (antes getTournamentStatsForWeb) â”€â”€
-  const normalizeName = (n) => String(n).split('#')[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s\xA0]/g, '').toLowerCase();
+  // ── 3. STATS (antes getTournamentStatsForWeb) ──
+  // Memoizados: MATCHES se recorre varias veces y estas dos operaciones eran lo m\u00e1s caro por fila.
+  const _nmCache = {};
+  const normalizeName = (n) => {
+    const k = String(n);
+    let v = _nmCache[k];
+    if (v === undefined) { v = k.split('#')[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s\xA0]/g, '').toLowerCase(); _nmCache[k] = v; }
+    return v;
+  };
+  const _jsonMemo = (function() {
+    const m = new Map();
+    return function(raw) { let v = m.get(raw); if (v === undefined) { v = JSON.parse(raw); m.set(raw, v); } return v; };
+  })();
   const playerTeamMap = {};
   for (let i = 1; i < tData.length; i++) {
     const teamName = String(tData[i][1]).trim();
     const rosterStr = String(tData[i][8] || "");
     if (rosterStr) { rosterStr.split(',').forEach(p => { if(p.trim()) playerTeamMap[normalizeName(p)] = teamName; }); }
+  }
+  // Jugadores que salieron por un cambio: siguen atribuidos a su equipo (sin pisar a quien ya esté en una plantilla actual)
+  for (let i = 1; i < tData.length; i++) {
+    const teamName = String(tData[i][1]).trim();
+    _exPlayerNamesFromRow_(tData[i]).forEach(p => { const k = normalizeName(p); if (!playerTeamMap[k]) playerTeamMap[k] = teamName; });
   }
   const idBundle = buildValidMatchIdsForStats_(tmData, roundFilter);
   const validMatchIds = idBundle.validMatchIds;
@@ -20998,10 +21981,15 @@ function getAllDashboardData(roundFilter, divisionFilter) {
   const pStats = {};
   for (let i = mData.length - 1; i >= 1; i--) {
     const matchId = String(mData[i][0]).trim();
-    if ((validMatchIds.has(matchId) || matchId.toString().startsWith('ROFL_')) && _inDivision(matchId)) {
-      const pNameRaw = String(mData[i][2]).trim(); const pNameLow = normalizeName(pNameRaw);
+    // El comodín "empieza por ROFL_" solo debe aplicar con roundFilter='ALL' (para pescar partidas
+    // importadas que aún no están enlazadas desde ninguna fila de TOURNAMENT_MATCHES). Si aplicaba
+    // siempre, el filtro por jornada no hacía nada: prácticamente TODAS las filas de MATCHES vienen
+    // de un .rofl y por tanto empiezan por "ROFL_", así que se colaban en cualquier jornada.
+    const passesRoundFilter = validMatchIds.has(matchId) || (roundFilter === 'ALL' && matchId.toString().startsWith('ROFL_'));
+    if (passesRoundFilter && _inDivision(matchId)) {
+      const pNameRaw = _san(mData[i][2]); const pNameLow = normalizeName(pNameRaw);
       const result = mData[i][5]; let pTeam = playerTeamMap[pNameLow] || "Agente Libre";
-      if (!pStats[pNameLow]) { pStats[pNameLow] = { name: pNameRaw, team: pTeam, games: 0, wins: 0, kills: 0, deaths: 0, assists: 0, dmg: 0, duration: 0, kpTotal: 0, csTotal: 0, vsTotal: 0, gpmTotal: 0, points: 0, champs: new Set(), rolesCount: {}, form: [], dmgObjTotal: 0, dmgTurretsTotal: 0, tankTotal: 0, pinksTotal: 0, epicsTotal: 0, pentasTotal: 0, totalHealTotal: 0, damageSelfMitigatedTotal: 0, timeCCingOthersTotal: 0, magicDamageTotal: 0, physicalDamageTotal: 0, trueDamageTotal: 0, firstBloodKills: 0, firstTowerKills: 0 }; }
+      if (!pStats[pNameLow]) { pStats[pNameLow] = { name: _san(pNameRaw), team: _san(pTeam), games: 0, wins: 0, kills: 0, deaths: 0, assists: 0, dmg: 0, duration: 0, kpTotal: 0, csTotal: 0, vsTotal: 0, gpmTotal: 0, points: 0, champs: new Set(), rolesCount: {}, form: [], dmgObjTotal: 0, dmgTurretsTotal: 0, tankTotal: 0, pinksTotal: 0, epicsTotal: 0, pentasTotal: 0, totalHealTotal: 0, damageSelfMitigatedTotal: 0, timeCCingOthersTotal: 0, magicDamageTotal: 0, physicalDamageTotal: 0, trueDamageTotal: 0, firstBloodKills: 0, firstTowerKills: 0 }; }
       let s = pStats[pNameLow]; s.games++; if ((String(result) || '').includes('Win')) s.wins++;
       s.form.push((String(result) || '').includes('Win') ? 'W' : 'L');
       s.kills += Number(mData[i][6]||0); s.deaths += Number(mData[i][7]||0); s.assists += Number(mData[i][8]||0);
@@ -21010,7 +21998,7 @@ function getAllDashboardData(roundFilter, divisionFilter) {
       const rawJson = mData[i][15];
       if (rawJson) { 
         try { 
-          let adv = JSON.parse(rawJson); 
+          let adv = _jsonMemo(rawJson); 
           s.csTotal += Number(adv.csMin||0); 
           s.vsTotal += Number(adv.vspm||0); 
           s.gpmTotal += Number(adv.gpm||0); 
@@ -21040,13 +22028,83 @@ function getAllDashboardData(roundFilter, divisionFilter) {
       if (s.form.length >= 2) { if (s.form[0]==='W'&&s.form[1]==='W') trend='ON_FIRE'; else if (s.form[0]==='L'&&s.form[1]==='L') trend='COLD'; }
       const myVotes = playerVotes[key] || { mvps: 0, aces: 0 };
       const domRole = Object.keys(s.rolesCount).reduce((a,b) => s.rolesCount[a] > s.rolesCount[b] ? a : b, "FILL");
-      statsResult.push({ name: s.name, team: s.team, role: exportRoleForWeb_(domRole), games: s.games, winrate: Math.round((s.wins/s.games)*100), mvps: myVotes.mvps, aces: myVotes.aces, kp: Math.round((s.kpTotal/s.games)*100), kdaNum: kdaNum, kdaText: (s.kills/s.games).toFixed(1)+'/'+(s.deaths/s.games).toFixed(1)+'/'+(s.assists/s.games).toFixed(1), avgDeaths: (s.deaths/s.games).toFixed(1), cs: Number((s.csTotal/s.games).toFixed(1)), vspm: (s.vsTotal/s.games).toFixed(2), dpm: s.duration > 0 ? Math.round(s.dmg/s.duration) : 0, gpm: Math.round(s.gpmTotal/s.games), champs: Array.from(s.champs).join(', '), points: Number((s.points/s.games).toFixed(1)), dmgObj: s.dmgObjTotal, dmgTurrets: s.dmgTurretsTotal, trend: trend, tank: s.tankTotal, pinks: s.pinksTotal, epicMonsters: s.epicsTotal, pentas: s.pentasTotal, advanced: { totalHealAvg: Math.round(s.totalHealTotal / s.games), damageSelfMitigatedAvg: Math.round(s.damageSelfMitigatedTotal / s.games), timeCCingOthersAvg: Math.round(s.timeCCingOthersTotal / s.games), magicDamageAvg: Math.round(s.magicDamageTotal / s.games), physicalDamageAvg: Math.round(s.physicalDamageTotal / s.games), trueDamageAvg: Math.round(s.trueDamageTotal / s.games), fbRate: Math.round((s.firstBloodKills / s.games) * 100), ftRate: Math.round((s.firstTowerKills / s.games) * 100) } });
+      statsResult.push({ name: _san(s.name), team: _san(s.team), role: exportRoleForWeb_(domRole), games: s.games, winrate: Math.round((s.wins/s.games)*100), mvps: myVotes.mvps, aces: myVotes.aces, kp: Math.round((s.kpTotal/s.games)*100), kdaNum: kdaNum, kdaText: (s.kills/s.games).toFixed(1)+'/'+(s.deaths/s.games).toFixed(1)+'/'+(s.assists/s.games).toFixed(1), avgDeaths: (s.deaths/s.games).toFixed(1), cs: Number((s.csTotal/s.games).toFixed(1)), vspm: (s.vsTotal/s.games).toFixed(2), dpm: s.duration > 0 ? Math.round(s.dmg/s.duration) : 0, gpm: Math.round(s.gpmTotal/s.games), champs: Array.from(s.champs).join(', '), points: Number((s.points/s.games).toFixed(1)), dmgObj: s.dmgObjTotal, dmgTurrets: s.dmgTurretsTotal, trend: trend, tank: s.tankTotal, pinks: s.pinksTotal, epicMonsters: s.epicsTotal, pentas: s.pentasTotal, advanced: { totalHealAvg: Math.round(s.totalHealTotal / s.games), damageSelfMitigatedAvg: Math.round(s.damageSelfMitigatedTotal / s.games), timeCCingOthersAvg: Math.round(s.timeCCingOthersTotal / s.games), magicDamageAvg: Math.round(s.magicDamageTotal / s.games), physicalDamageAvg: Math.round(s.physicalDamageTotal / s.games), trueDamageAvg: Math.round(s.trueDamageTotal / s.games), fbRate: Math.round((s.firstBloodKills / s.games) * 100), ftRate: Math.round((s.firstTowerKills / s.games) * 100) } });
     }
   }
   statsResult.sort((a, b) => b.points - a.points);
   const sortedRounds = Array.from(availableRounds).sort((a, b) => a.localeCompare(b, undefined, {numeric: true, sensitivity: 'base'}));
 
-  // â”€â”€ 4. META (antes getMetaStats) - reutiliza mData y tmData â”€â”€
+  // ── 3b. JORNADA ACTUAL Y ANTERIOR (por calendario, no por qué filas existan ya) ──
+  // La jornada "actual" antes se calculaba como la ÚLTIMA jornada con partidos programados en el
+  // Excel — pero como el calendario completo de la temporada se genera de golpe al crear el torneo,
+  // eso daba siempre la última jornada de la liga (o se quedaba clavado), no la de esta semana.
+  let maxJornadaNum = 0;
+  for (let i = 1; i < tmData.length; i++) {
+    const rMatch = String(tmData[i][1] || '').match(/^Jornada\s+(\d+)$/i);
+    if (rMatch) { const n = parseInt(rMatch[1], 10); if (n > maxJornadaNum) maxJornadaNum = n; }
+  }
+  const currentJornadaNum = getCurrentJornadaNumber_();
+  const currentJornada = currentJornadaNum ? ('Jornada ' + Math.min(currentJornadaNum, maxJornadaNum || currentJornadaNum)) : null;
+  const previousJornada = (currentJornadaNum && currentJornadaNum > 1) ? ('Jornada ' + (currentJornadaNum - 1)) : null;
+
+  // Mejor jugador/equipo de una jornada concreta: suma/media de MATCHES de las filas de esa
+  // jornada exclusivamente (vía TOURNAMENT_MATCHES → rId), no del acumulado de la temporada.
+  function computeJornadaAwards_(jornadaLabel) {
+    if (!jornadaLabel) return { bestTeam: null, bestPlayer: null };
+    const jIds = buildValidMatchIdsForStats_(tmData, jornadaLabel).validMatchIds;
+    const jTeamPoints = {};
+    const jpStats = {};
+    for (let i = 1; i < mData.length; i++) {
+      const matchId = String(mData[i][0]).trim();
+      if (!jIds.has(matchId)) continue;
+      if (!_inDivision(matchId)) continue;
+      const pNameRaw = _san(mData[i][2]);
+      const pNameLow = normalizeName(pNameRaw);
+      const pTeam = playerTeamMap[pNameLow];
+      const pts = Number(mData[i][12] || 0);
+      if (pTeam) jTeamPoints[pTeam] = (jTeamPoints[pTeam] || 0) + pts; // agentes libres no cuentan para "mejor equipo"
+
+      if (!jpStats[pNameLow]) jpStats[pNameLow] = { name: pNameRaw, team: pTeam || 'Agente Libre', games: 0, kills: 0, deaths: 0, assists: 0, points: 0, champs: [], rolesCount: {} };
+      const s = jpStats[pNameLow];
+      s.games++;
+      s.kills += Number(mData[i][6] || 0); s.deaths += Number(mData[i][7] || 0); s.assists += Number(mData[i][8] || 0);
+      s.points += pts;
+      if (mData[i][3] && s.champs.indexOf(mData[i][3]) === -1) s.champs.push(mData[i][3]);
+      let roleRaw = String(mData[i][4] || ''); let role = roleRaw.replace(/[^a-zA-Z]/g, '').toUpperCase().trim();
+      if (role === 'UTILITY' || role === 'SUPP') role = 'SUPPORT';
+      if (role === 'BOT' || role === 'ADC') role = 'BOTTOM';
+      if (role === 'MID') role = 'MIDDLE';
+      if (role === 'JNG' || role === 'JGL') role = 'JUNGLE';
+      s.rolesCount[role] = (s.rolesCount[role] || 0) + 1;
+    }
+
+    const jTeamEntries = Object.keys(jTeamPoints).map(function(t) { return { team: t, points: Number(jTeamPoints[t].toFixed(1)) }; }).sort(function(a, b) { return b.points - a.points; });
+    const bestTeam = jTeamEntries.length > 0 ? Object.assign({ jornada: jornadaLabel }, jTeamEntries[0]) : null;
+
+    const jpList = Object.keys(jpStats).map(function(k) { return jpStats[k]; }).filter(function(s) { return s.games > 0; }).map(function(s) {
+      const domRole = Object.keys(s.rolesCount).reduce(function(a, b) { return s.rolesCount[a] > s.rolesCount[b] ? a : b; }, 'FILL');
+      return {
+        // "points" es la media por partida, igual que en el resto de la web (statsResult) —
+        // normalmente coincide con el total porque en una jornada normal solo hay 1 partida.
+        name: _san(s.name), team: _san(s.team), role: exportRoleForWeb_(domRole),
+        points: Number((s.points / s.games).toFixed(1)),
+        kdaText: (s.kills / s.games).toFixed(1) + '/' + (s.deaths / s.games).toFixed(1) + '/' + (s.assists / s.games).toFixed(1),
+        champs: s.champs.join(', '), jornada: jornadaLabel
+      };
+    }).sort(function(a, b) { return b.points - a.points; });
+    const bestPlayer = jpList[0] || null;
+
+    return { bestTeam: bestTeam, bestPlayer: bestPlayer };
+  }
+
+  const currentAwards = computeJornadaAwards_(currentJornada);
+  const previousAwards = computeJornadaAwards_(previousJornada);
+  const bestTeamOfJornada = currentAwards.bestTeam;
+  const bestPlayerOfJornada = currentAwards.bestPlayer;
+  const bestTeamOfPreviousJornada = previousAwards.bestTeam;
+  const bestPlayerOfPreviousJornada = previousAwards.bestPlayer;
+
+  // ── 4. META (antes getMetaStats) - reutiliza mData y tmData ──
   const champStats = {}; const processedMatchesBans = new Set();
   const allValidIds = new Set();
   for (let i = 1; i < tmData.length; i++) { const rId = String(tmData[i][10]||"").trim(); if (rId) allValidIds.add(rId); }
@@ -21059,12 +22117,12 @@ function getAllDashboardData(roundFilter, divisionFilter) {
     champStats[champ].picks++; if ((String(result) || '').includes('Win')) champStats[champ].wins++;
     if (!processedMatchesBans.has(matchId)) {
       let jsonStr = mData[i][15];
-      if (jsonStr && String(jsonStr).startsWith('{')) { try { let st = JSON.parse(jsonStr); if (st.bans && Array.isArray(st.bans)) { st.bans.forEach(b => { if (!champStats[b]) champStats[b] = { champ: b, picks: 0, wins: 0, bans: 0 }; champStats[b].bans++; }); processedMatchesBans.add(matchId); } } catch(e) {} }
+      if (jsonStr && String(jsonStr).startsWith('{')) { try { let st = _jsonMemo(jsonStr); if (st.bans && Array.isArray(st.bans)) { st.bans.forEach(b => { if (!champStats[b]) champStats[b] = { champ: b, picks: 0, wins: 0, bans: 0 }; champStats[b].bans++; }); processedMatchesBans.add(matchId); } } catch(e) {} }
     }
   }
   const metaResult = Object.values(champStats).map(s => ({ champ: s.champ, picks: s.picks, wins: s.wins, bans: s.bans, winrate: Math.round((s.wins / Math.max(1, s.picks)) * 100) })).sort((a,b) => b.picks - a.picks || b.winrate - a.winrate);
 
-  // â”€â”€ 5. RECORDS (antes getLeagueRecordsAndPickems) - reutiliza todo â”€â”€
+  // ── 5. RECORDS (antes getLeagueRecordsAndPickems) - reutiliza todo ──
   const matchResultsMap = {};
   for (let i = 1; i < tmData.length; i++) {
     const mId = String(tmData[i][0]); const winnerId = String(tmData[i][7]); const st = String(tmData[i][8]);
@@ -21082,7 +22140,7 @@ function getAllDashboardData(roundFilter, divisionFilter) {
     if (k > records.bloodiest.val) records.bloodiest = { player: p, val: k, sub: 'Kills' };
     if ((String(result) || '').includes('Win') && dmg > 0 && dmg < records.pacifist.val) records.pacifist = { player: p, val: dmg, sub: 'Daño (Win)' };
     const rawJson = mData[i][15];
-    if (rawJson) { try { let adv = JSON.parse(rawJson); if (Number(adv.csMin||0) > records.farmer.val) records.farmer = { player: p, val: Number(adv.csMin).toFixed(1), sub: 'CS/M' }; let pct = 0; if (adv.tank !== undefined) pct = Number(adv.tank); else if (adv.dmgTakenPct !== undefined) pct = Number(adv.dmgTakenPct); if (pct > 0 && pct <= 1) pct = pct * 100; if (pct > 0) { if (!playerTankAcc[p]) playerTankAcc[p] = { sum: 0, count: 0 }; playerTankAcc[p].sum += pct; playerTankAcc[p].count++; } } catch(e) {} }
+    if (rawJson) { try { let adv = _jsonMemo(rawJson); if (Number(adv.csMin||0) > records.farmer.val) records.farmer = { player: p, val: Number(adv.csMin).toFixed(1), sub: 'CS/M' }; let pct = 0; if (adv.tank !== undefined) pct = Number(adv.tank); else if (adv.dmgTakenPct !== undefined) pct = Number(adv.dmgTakenPct); if (pct > 0 && pct <= 1) pct = pct * 100; if (pct > 0) { if (!playerTankAcc[p]) playerTankAcc[p] = { sum: 0, count: 0 }; playerTankAcc[p].sum += pct; playerTankAcc[p].count++; } } catch(e) {} }
   }
   let bestTank = { player: '-', val: 0 };
   for (let p in playerTankAcc) { let avg = playerTankAcc[p].sum / playerTankAcc[p].count; if (avg > bestTank.val) bestTank = { player: p, val: avg }; }
@@ -21096,38 +22154,138 @@ function getAllDashboardData(roundFilter, divisionFilter) {
   }
   let oraclesArr = Object.values(oracles).filter(o => o.correct > 0).sort((a,b) => b.correct - a.correct).slice(0, 5);
 
-  // â”€â”€ 6. NEWS (antes getNewsAndTrends) - reutiliza tournament y statsResult â”€â”€
+  // ── 6. NEWS (antes getNewsAndTrends) - reutiliza tournament y statsResult ──
   let streamDate = "";
   if (infoSheet) { let rawDate = infoSheet.getRange('B5').getValue(); if (rawDate instanceof Date) streamDate = rawDate.toISOString(); else if (typeof rawDate === 'string' && rawDate.trim() !== "") streamDate = rawDate.trim().replace(" ", "T"); }
   let headlines = [];
+  const _newsPick = function(arr) { return arr[Math.floor(Math.random() * arr.length)]; };
+
   if (manualNewsSheet && manualNewsSheet.getLastRow() > 1) {
     let mnData = manualNewsSheet.getRange(2, 1, Math.min(manualNewsSheet.getLastRow() - 1, 5), 3).getValues();
     mnData.forEach(row => { if (row[1]) headlines.push({ type: row[0] || 'ULTIMA HORA', text: row[1], priority: 0 }); });
   }
-  if (tournament.matches) {
-    let pending = tournament.matches.filter(m => m.status !== 'COMPLETED');
-    if (pending.length > 0) {
-      let nextMatch = pending.sort((a,b) => ((b.votesA||0)+(b.votesB||0)) - ((a.votesA||0)+(a.votesB||0)))[0];
+
+  // 6.1 RESULTADOS RECIENTES (lo más importante: lo que acaba de pasar)
+  let allMatches = tournament.matches || [];
+  let completed = allMatches.filter(m => m.status === 'COMPLETED');
+  let pending = allMatches.filter(m => m.status !== 'COMPLETED');
+  completed.slice(-3).reverse().forEach(function(m, idx) {
+    let names = String(m.names || '').split(' vs ');
+    let tA = (names[0] || 'Equipo A').trim(), tB = (names[1] || 'Equipo B').trim();
+    let sA = Number(m.sA || 0), sB = Number(m.sB || 0);
+    let winner = sA > sB ? tA : tB, loser = sA > sB ? tB : tA;
+    let diff = Math.abs(sA - sB);
+    let plantillasRes = (diff >= 2 || (sA + sB >= 2 && Math.min(sA, sB) === 0)) ? [
+      `¡PALIZA EN LA GRIETA! **${winner}** arrasa a **${loser}** (${sA}-${sB}) en un partido que se les hizo eterno a los derrotados.`,
+      `Sin piedad: **${winner}** firma un contundente ${sA}-${sB} ante **${loser}**. La afición pide explicaciones.`
+    ] : [
+      `¡INFARTO TOTAL! **${winner}** se impone a **${loser}** por un ajustadísimo ${sA}-${sB}. Se decidió en el último mapa.`,
+      `Partidazo de jornada: **${winner}** sufre pero gana (${sA}-${sB}) a un combativo **${loser}**.`
+    ];
+    headlines.push({ type: idx === 0 ? 'ULTIMA HORA' : 'RESULTADO', text: _newsPick(plantillasRes), priority: idx === 0 ? 0 : 1 });
+  });
+
+  // 6.2 PRÓXIMO PARTIDO (análisis del más votado + un segundo si lo hay)
+  if (pending.length > 0) {
+    let pendingSorted = pending.sort((a,b) => ((b.votesA||0)+(b.votesB||0)) - ((a.votesA||0)+(a.votesB||0)));
+    pendingSorted.slice(0, 2).forEach(function(nextMatch, idx) {
       let names = nextMatch.names.split(' vs '); let tA = names[0].trim(); let tB = names[1].trim();
       let bestA = statsResult.filter(p => p.team === tA).sort((a,b) => b.points - a.points)[0];
       let bestB = statsResult.filter(p => p.team === tB).sort((a,b) => b.points - a.points)[0];
-      if (bestA && bestB) headlines.push({ type: 'IA ANALYTICS', text: `Análisis del próximo duelo: ¿Podrá el poder ofensivo de **${bestA.name}** doblegar a la defensa liderada por **${bestB.name}**?`, priority: 1 });
-      else headlines.push({ type: 'IA ANALYTICS', text: `Tensión máxima en la Grieta: **${tA}** y **${tB}** calientan motores para un enfrentamiento decisivo.`, priority: 1 });
+      if (bestA && bestB) headlines.push({ type: 'IA ANALYTICS', text: `Análisis del próximo duelo: ¿Podrá el poder ofensivo de **${bestA.name}** doblegar a la defensa liderada por **${bestB.name}**?`, priority: idx === 0 ? 1 : 2 });
+      else headlines.push({ type: 'IA ANALYTICS', text: `Tensión máxima en la Grieta: **${tA}** y **${tB}** calientan motores para un enfrentamiento decisivo.`, priority: idx === 0 ? 1 : 2 });
+    });
+  }
+
+  // 6.3 LÍDER, COLISTA Y CRÓNICA SERIA DE LA TABLA
+  let allTeams = tournament.teams || [];
+  if (allTeams.length > 0) {
+    let sortedT = [...allTeams].sort((a,b) => (b.pts||0)-(a.pts||0) || (b.w||0)-(a.w||0));
+    let leader = sortedT[0], bottomT = sortedT[sortedT.length - 1];
+    if (leader && leader.name) headlines.push({ type: 'CLASIFICACIÓN', text: _newsPick([
+      `**${leader.name}** manda en la tabla con ${leader.w||0}V-${leader.l||0}D. El trono tiene dueño... por ahora.`,
+      `Reinado de **${leader.name}**: lidera la Wargods Premier con ${leader.pts||0} puntos. ¿Alguien le toserá?`
+    ]), priority: 2 });
+    if (bottomT && bottomT.name && bottomT.name !== (leader && leader.name)) headlines.push({ type: 'CRISIS', text: _newsPick([
+      `Pánico en **${bottomT.name}**: hundido en el fondo de la tabla (${bottomT.w||0}V-${bottomT.l||0}D). La directiva está que trina.`,
+      `**${bottomT.name}** busca el botón de pánico. Colista con ${bottomT.pts||0} puntos y la moral por los suelos.`
+    ]), priority: 3 });
+    if (sortedT.length >= 3) {
+      let second = sortedT[1], third = sortedT[2];
+      let gapLeader = (leader.pts||0) - (second.pts||0);
+      headlines.push({ type: 'CRÓNICA', text:
+        `CRÓNICA DE JORNADA: la clasificación sigue su curso con **${leader.name}** al frente (${leader.w||0}V-${leader.l||0}D, ${leader.pts||0} pts), ` +
+        (gapLeader <= 2
+          ? `escoltado muy de cerca por **${second.name}** (${second.pts||0} pts), a solo ${gapLeader} punto${gapLeader===1?'':'s'} de distancia — la pelea por el liderato sigue completamente abierta.`
+          : `con una renta de ${gapLeader} puntos sobre **${second.name}**, que de momento no logra recortar diferencias.`) +
+        ` Un peldaño más abajo, **${third.name}** (${third.pts||0} pts) se mantiene firme en la pelea por los puestos de cabeza.`,
+        priority: 3 });
     }
   }
-  const onFire = statsResult.filter(p => p.trend === 'ON_FIRE');
-  if (onFire.length > 0) { let pf = onFire[Math.floor(Math.random() * onFire.length)]; headlines.push({ type: 'HOT', text: `Estado de gracia: **${pf.name}** está ON FIRE. Sus rivales deberían plantearse banear sus mejores campeones en el próximo draft.`, priority: 2 }); }
-  const cold = statsResult.filter(p => p.trend === 'COLD');
-  if (cold.length > 0) { let pc = cold[Math.floor(Math.random() * cold.length)]; headlines.push({ type: 'TILT ALERT', text: `Alarma roja para **${pc.name}**, que atraviesa una racha de derrotas. ¿Podrá romper la maldición en su próximo partido?`, priority: 2 }); }
+
+  // 6.4 RACHAS DE EQUIPO (varios, no solo el más destacado)
+  [...allTeams].filter(t => (t.streak||0) >= 2).sort((a,b)=>(b.streak||0)-(a.streak||0)).slice(0, 3).forEach(function(hotTeam, idx) {
+    headlines.push({ type: 'EN RACHA', text: _newsPick([
+      `🔥 **${hotTeam.name}** está IMPARABLE: ${hotTeam.streak} victorias seguidas. El rival de turno tiembla.`,
+      `**${hotTeam.name}** ha entrado en modo dios: ${hotTeam.streak} triunfos al hilo y una confianza que se palpa hasta desde la grada.`
+    ]), priority: idx === 0 ? 2 : 3 });
+  });
+  [...allTeams].filter(t => (t.streak||0) <= -2).sort((a,b)=>(a.streak||0)-(b.streak||0)).slice(0, 3).forEach(function(coldTeam, idx) {
+    headlines.push({ type: 'TILT ALERT', text: _newsPick([
+      `❄️ **${coldTeam.name}** en caída libre: ${Math.abs(coldTeam.streak)} derrotas consecutivas. ¿Tocan cambios?`,
+      `Se acumulan los nubarrones sobre **${coldTeam.name}**: ${Math.abs(coldTeam.streak)} derrotas seguidas y la paciencia de la afición se agota.`
+    ]), priority: idx === 0 ? 3 : 4 });
+  });
+
+  // 6.5 JUGADORES ON FIRE / EN TILT (hasta 3 de cada, no solo uno al azar)
+  [...statsResult].filter(p => p.trend === 'ON_FIRE').sort((a,b)=>(b.points||0)-(a.points||0)).slice(0, 3).forEach(function(pf, idx) {
+    headlines.push({ type: 'HOT', text: _newsPick([
+      `Estado de gracia: **${pf.name}** está ON FIRE. Sus rivales deberían plantearse banear sus mejores campeones en el próximo draft.`,
+      `**${pf.name}** no falla una. La liga entera está avisada: cuidado con este ${pf.role || 'crack'}.`
+    ]), priority: idx === 0 ? 2 : 3 });
+  });
+  [...statsResult].filter(p => p.trend === 'COLD').sort((a,b)=>(a.points||0)-(b.points||0)).slice(0, 3).forEach(function(pc, idx) {
+    headlines.push({ type: 'TILT ALERT', text: _newsPick([
+      `Alarma roja para **${pc.name}**, que atraviesa una racha de derrotas. ¿Podrá romper la maldición en su próximo partido?`,
+      `**${pc.name}** necesita un respiro. La presión puede con el rendimiento.`
+    ]), priority: idx === 0 ? 3 : 4 });
+  });
+
   statsResult.forEach(p => { if (p.mvps >= 2) headlines.push({ type: 'ALERTA', text: '¡Incontrolable! **' + p.name + '** encadena ' + p.mvps + ' MVPs y es el terror de la liga.', priority: 3 }); });
+
+  // 6.6 RÉCORDS DE DPM Y KDA
   const topDpm = [...statsResult].sort((a,b) => b.dpm - a.dpm)[0];
   if (topDpm && topDpm.dpm > 800) headlines.push({ type: 'REPORTE', text: 'Poder destructivo: **' + topDpm.name + '** revienta los medidores con una media de DPM de ' + topDpm.dpm + '.', priority: 3 });
+  const topKda = [...statsResult].filter(p => (p.games||0) >= 2).sort((a,b) => (b.kdaNum||0)-(a.kdaNum||0))[0];
+  if (topKda && topKda.kdaNum > 4) headlines.push({ type: 'REPORTE', text: 'Cirugía en la Grieta: **' + topKda.name + '** mantiene un KDA de ' + (topKda.kdaText || topKda.kdaNum.toFixed(1)) + '. Pura clase.', priority: 4 });
+
+  // 6.7 FAROLILLO ROJO INDIVIDUAL (roast gracioso, solo con datos suficientes)
+  const roastCandidates = statsResult.filter(p => (p.games||0) >= 2 && (p.kdaNum||0) > 0 && p.kdaNum < 1.5);
+  if (roastCandidates.length > 0) {
+    let pRoast = roastCandidates.sort((a,b)=>(a.kdaNum||0)-(b.kdaNum||0))[0];
+    headlines.push({ type: 'CHISME', text: _newsPick([
+      `Zona de confesionario: **${pRoast.name}** arrastra un KDA de ${pRoast.kdaText || pRoast.kdaNum.toFixed(1)} esta temporada. En el Discord ya hay memes preparados.`,
+      `Alguien tiene que decírselo con cariño a **${pRoast.name}**: con un KDA de ${pRoast.kdaText || pRoast.kdaNum.toFixed(1)}, toca revisar replays cuanto antes.`
+    ]), priority: 4 });
+  }
+
+  // 6.8 CHISME DE VESTUARIO (humor puro) + récord de constancia (serio)
+  if (allTeams.length >= 2) {
+    let randPair = [...allTeams].sort(() => Math.random() - 0.5).slice(0, 2);
+    if (randPair.length === 2) headlines.push({ type: 'CHISME', text: _newsPick([
+      `Se rumorea en Discord que en el vestuario de **${randPair[0].name}** ya se está preparando la ban list definitiva para el próximo cruce con **${randPair[1].name}**. Palomitas.`,
+      `Cuentan las malas lenguas de la liga que entre **${randPair[0].name}** y **${randPair[1].name}** hay más piques fuera de la Grieta que dentro.`
+    ]), priority: 5 });
+  }
+  const mostGamesPlayer = [...statsResult].filter(p => (p.games||0) >= 3).sort((a,b) => (b.games||0)-(a.games||0))[0];
+  if (mostGamesPlayer) headlines.push({ type: 'REPORTE', text: `Mención de constancia: **${mostGamesPlayer.name}** acumula ya ${mostGamesPlayer.games} partidas disputadas esta season, más que ningún otro jugador de la liga.`, priority: 4 });
+
   let hasGazette = false;
-  if (gazetteSheet && gazetteSheet.getLastRow() >= 2) { hasGazette = true; headlines.push({ type: 'ðŸ—žï¸ GACETA', text: 'Nueva edición disponible: "La Gaceta de Wargods". ¡Haz click en el botón de la derecha para leerla!', priority: 0 }); }
+  if (gazetteSheet && gazetteSheet.getLastRow() >= 2) { hasGazette = true; headlines.push({ type: '🗞️ GACETA', text: 'Nueva edición disponible: "La Gaceta de Wargods". ¡Haz click en el botón de la derecha para leerla!', priority: 0 }); }
   if (headlines.length === 0) headlines.push({ type: 'INFO', text: "La liga está al rojo vivo. Analiza los scouting para preparar tus Pick'ems.", priority: 5 });
   headlines.sort((a, b) => (a.priority || 5) - (b.priority || 5));
 
-  // â”€â”€ 7. CASINO RANKING (antes getCasinoRanking) â”€â”€
+  // ── 7. CASINO RANKING (antes getCasinoRanking) ──
   let casinoRanking = [];
   try {
     let userStats = {};
@@ -21138,23 +22296,29 @@ function getAllDashboardData(roundFilter, divisionFilter) {
     casinoRanking = Object.keys(userStats).map(k => { let u = userStats[k]; u.winRate = u.betsResolved > 0 ? (u.betsWon / u.betsResolved) * 100 : 0; if (bpMap[k]) { u.title = bpMap[k].title; u.color = bpMap[k].color; } return u; });
   } catch(e) {}
 
-  // â”€â”€ 8. PLAYOFFS STATUS â”€â”€
-  let playoffsActive = false;
-  if (infoSheet) { try { playoffsActive = infoSheet.getRange('B6').getValue() === 'ACTIVE'; } catch(e) {} }
+  // ── 8. PLAYOFFS STATUS (por división, ver PLAYOFF_GROUPS) ──
+  let playoffGroupsStatus = { groups: {}, order: [], anyActive: false };
+  try { playoffGroupsStatus = getPlayoffGroupsStatus(); } catch(e) {}
+  const playoffsActive = !!playoffGroupsStatus.anyActive;
 
-  // â”€â”€ 9. DIVISIONES DISPONIBLES (para el selector del frontend) â”€â”€
+  // ── 9. DIVISIONES DISPONIBLES (para el selector del frontend) ──
   let divisionsInfo = { divisions: [], multiDivision: false, all: WPL_DIVISIONS.slice() };
   try { divisionsInfo = getAvailableDivisions(); } catch(e) {}
 
-  // â”€â”€ RETORNO UNIFICADO â”€â”€
+  // ── RETORNO UNIFICADO ──
   return {
     tournament: tournament,
-    statsPayload: { stats: statsResult, rounds: sortedRounds },
-    news: { streamDate: streamDate, headlines: headlines.slice(0, 10) },
+    statsPayload: {
+      stats: statsResult, rounds: sortedRounds,
+      currentJornada: currentJornada, bestTeamOfJornada: bestTeamOfJornada, bestPlayerOfJornada: bestPlayerOfJornada,
+      previousJornada: previousJornada, bestTeamOfPreviousJornada: bestTeamOfPreviousJornada, bestPlayerOfPreviousJornada: bestPlayerOfPreviousJornada
+    },
+    news: { streamDate: streamDate, headlines: headlines.slice(0, 20) },
     meta: metaResult,
     recordsPayload: { records: records, oracles: oraclesArr },
     casinoRanking: casinoRanking,
     playoffsActive: playoffsActive,
+    playoffGroupsStatus: playoffGroupsStatus,
     divisions: divisionsInfo,
     activeDivision: divisionFilter
   };
@@ -21165,175 +22329,448 @@ function getAllDashboardData(roundFilter, divisionFilter) {
 }
 
 /* ==========================================================
-             SISTEMA DE PLAYOFFS (BOT     N M    GICO)
+   SISTEMA DE PLAYOFFS · por división (PLAYOFF_GROUPS)
+   Sustituye al antiguo "botón mágico" global P1-P12.
+   Ver PLAYOFF_GROUPS / PLAYOFF_ADVANCE_DOUBLE6 / PLAYOFF_ADVANCE_SEMIS4
+   junto a WPL_DIVISIONS.
    ========================================================== */
-function getPlayoffsStatus() {
-  const ss = SpreadsheetApp.getActive();
-  let infoSheet = ss.getSheetByName('TOURNAMENT_INFO');
-  if (!infoSheet) return false;
-  // Usamos la celda B6 de TOURNAMENT_INFO para guardar si est     activo o no
-  const status = infoSheet.getRange('B6').getValue();
-  return status === 'ACTIVE';
+
+/** Fila cruda [MatchID,Round,Bracket,TeamA,TeamB,ScoreA,ScoreB,Winner,Status,Names] para el bracket DOUBLE6. */
+function _buildDouble6PlayoffRows_(code, m1, m2, m3Seed, m4Seed) {
+  const mk = (n) => 'PO-' + code + '-' + n;
+  const nm = (t) => (t ? t.name : 'TBD');
+  return [
+    [mk(1), 'Upper Ronda 1', 'Upper', m1[0].id, m1[1].id, 0, 0, '', 'PENDING', nm(m1[0]) + ' vs ' + nm(m1[1])],
+    [mk(2), 'Upper Ronda 1', 'Upper', m2[0].id, m2[1].id, 0, 0, '', 'PENDING', nm(m2[0]) + ' vs ' + nm(m2[1])],
+    [mk(3), 'Lower Ronda 1', 'Lower', m3Seed.id, '', 0, 0, '', 'LOCKED', nm(m3Seed) + ' vs Perdedor ' + mk(1)],
+    [mk(4), 'Lower Ronda 1', 'Lower', m4Seed.id, '', 0, 0, '', 'LOCKED', nm(m4Seed) + ' vs Perdedor ' + mk(2)],
+    [mk(5), 'Upper Final', 'Upper', '', '', 0, 0, '', 'LOCKED', 'Ganador ' + mk(1) + ' vs Ganador ' + mk(2)],
+    [mk(6), 'Lower Ronda 2', 'Lower', '', '', 0, 0, '', 'LOCKED', 'Ganador ' + mk(3) + ' vs Ganador ' + mk(4)],
+    [mk(7), 'Lower Final', 'Lower', '', '', 0, 0, '', 'LOCKED', 'Perdedor Upper Final vs Ganador ' + mk(6)],
+    [mk(8), 'Gran Final', 'Final', '', '', 0, 0, '', 'LOCKED', 'Ganador Upper vs Ganador Lower']
+  ];
 }
 
-function togglePlayoffsBackend(isActive, p1Opponent = null, p2Opponent = null) {
-  const ss = SpreadsheetApp.getActive();
-  let infoSheet = ss.getSheetByName('TOURNAMENT_INFO');
-  if (!infoSheet) infoSheet = ss.insertSheet('TOURNAMENT_INFO');
-  
-  infoSheet.getRange('B6').setValue(isActive ? 'ACTIVE' : 'INACTIVE');
+/** Fila cruda para el bracket SEMIS4 (semifinales + final + 3er puesto). */
+function _buildSemis4PlayoffRows_(code, m1, m2) {
+  const mk = (n) => 'PO-' + code + '-' + n;
+  const nm = (t) => (t ? t.name : 'TBD');
+  return [
+    [mk(1), 'Semifinal', 'Upper', m1[0].id, m1[1].id, 0, 0, '', 'PENDING', nm(m1[0]) + ' vs ' + nm(m1[1])],
+    [mk(2), 'Semifinal', 'Upper', m2[0].id, m2[1].id, 0, 0, '', 'PENDING', nm(m2[0]) + ' vs ' + nm(m2[1])],
+    [mk(3), 'Final', 'Final', '', '', 0, 0, '', 'LOCKED', 'Ganador Semi 1 vs Ganador Semi 2'],
+    [mk(4), '3er Puesto', 'Lower', '', '', 0, 0, '', 'LOCKED', 'Perdedor Semi 1 vs Perdedor Semi 2']
+  ];
+}
 
-  const matchesSheet = ss.getSheetByName('TOURNAMENT_MATCHES');
-  if (!matchesSheet) return { msg: "âŒ No se encontró la hoja TOURNAMENT_MATCHES." };
+/**
+ * Semillas (clasificación) de un grupo de playoffs.
+ * - Grupo de una sola división (Premier/Élite/Promesas/Academia) → { type:'single', seeds:[...] }
+ * - Grupo combinado (Aspirante = A+B) → { type:'grouped', groups:[{division,label,seeds:[top3]},...] }
+ */
+function getPlayoffSeeds(groupKey) {
+  const grp = _getPlayoffConfig_().groups[groupKey];
+  if (!grp) return { error: 'Grupo de playoffs desconocido: ' + groupKey };
 
-  if (isActive) {
-    // Comprobar si ya existen partidos de playoffs
-    const existingData = matchesSheet.getDataRange().getValues();
-    const hasPlayoffs = existingData.some(row => {
-      let round = String(row[1] || "").toLowerCase();
-      return round.includes('ub semi') || round.includes('play-in r1') || round.includes('lb r1') || round.includes('gran final');
-    });
-
-    if (hasPlayoffs) {
-      return { msg: "ðŸ† Playoffs ACTIVADOS. Los partidos ya existían, no se han duplicado." };
-    }
-
-    // Obtener clasificación actual ordenada por puntos y victorias
-    const teamsSheet = ss.getSheetByName('TOURNAMENT_TEAMS');
-    if (!teamsSheet) return { msg: "âŒ No se encontró la hoja TOURNAMENT_TEAMS." };
-    const tData = teamsSheet.getDataRange().getValues();
-    let teams = [];
-    for (let i = 1; i < tData.length; i++) {
-      let id = tData[i][0]; let name = tData[i][1];
-      if (!id || String(name).trim() === "") continue;
-      teams.push({ id: id, name: String(name).trim(), pts: Number(tData[i][5]) || 0, w: Number(tData[i][2]) || 0 });
-    }
-    
-    // Preparar partidos para el H2H
-    let matchesPlayoffs = [];
-    for (let i = 1; i < existingData.length; i++) {
-        if (existingData[i][8] === 'COMPLETED') {
-            matchesPlayoffs.push({ tA: existingData[i][3], tB: existingData[i][4], winner: existingData[i][7] });
-        }
-    }
-
-    // Ordenar por puntos desc, luego victorias desc, luego H2H
-    teams = sortTeamsHelper(teams, matchesPlayoffs);
-
-    if (teams.length < 10) {
-      return { msg: "âŒ Se necesitan al menos 10 equipos para generar playoffs. Tienes " + teams.length + "." };
-    }
-
-    // Seeds 1-10
-    let s = teams.slice(0, 10);
-    
-    let opp1 = s[3]; // Por defecto Seed 4
-    let opp2 = s[2]; // Por defecto Seed 3
-    
-    if (p1Opponent && p2Opponent) {
-      opp1 = s.find(t => t.id === p1Opponent) || s[3];
-      opp2 = s.find(t => t.id === p2Opponent) || s[2];
-    }
-
-    let nextRow = matchesSheet.getLastRow() + 1;
-
-    // Estructura: 12 partidos de doble eliminación para 10 equipos
-    let playoffRows = [
-      // Upper Bracket (Top 4)
-      ["P1", "UB Semi", "Upper", s[0].id, opp1.id, 0, 0, "", "PENDING", s[0].name + " vs " + opp1.name],
-      ["P2", "UB Semi", "Upper", s[1].id, opp2.id, 0, 0, "", "PENDING", s[1].name + " vs " + opp2.name],
-      ["P3", "UB Final", "Upper", "", "", 0, 0, "", "LOCKED", "Ganador UB Semi 1 vs Ganador UB Semi 2"],
-      // Play-In R1 (Seeds 7-10)
-      ["P4", "Play-In R1", "Lower", s[6].id, s[9].id, 0, 0, "", "PENDING", s[6].name + " vs " + s[9].name],
-      ["P5", "Play-In R1", "Lower", s[7].id, s[8].id, 0, 0, "", "PENDING", s[7].name + " vs " + s[8].name],
-      // Play-In R2 (Seeds 5-6 vs ganadores PI R1)
-      ["P6", "Play-In R2", "Lower", s[4].id, "", 0, 0, "", "LOCKED", s[4].name + " vs Ganador P4"],
-      ["P7", "Play-In R2", "Lower", s[5].id, "", 0, 0, "", "LOCKED", s[5].name + " vs Ganador P5"],
-      // LB R1 (Perdedores UB Semi vs supervivientes PI)
-      ["P8", "LB R1", "Lower", "", "", 0, 0, "", "LOCKED", "Perdedor UB Semi 1 vs Superviviente PI"],
-      ["P9", "LB R1", "Lower", "", "", 0, 0, "", "LOCKED", "Perdedor UB Semi 2 vs Superviviente PI"],
-      // LB Semi
-      ["P10", "LB Semi", "Lower", "", "", 0, 0, "", "LOCKED", "Ganador LB R1-A vs Ganador LB R1-B"],
-      // LB Final
-      ["P11", "LB Final", "Lower", "", "", 0, 0, "", "LOCKED", "Perdedor UB Final vs Ganador LB Semi"],
-      // Gran Final
-      ["P12", "Gran Final", "Final", "", "", 0, 0, "", "LOCKED", "Ganador Upper vs Ganador Lower"]
-    ];
-
-    matchesSheet.getRange(nextRow, 1, playoffRows.length, playoffRows[0].length).setValues(playoffRows);
-    Logger.log("Playoffs generados: " + playoffRows.length + " partidos añadidos a partir de fila " + nextRow);
-
-    return { msg: "ðŸ† ¡PLAYOFFS GENERADOS! 12 partidos creados con la estructura de 10 equipos (5 columnas). Seeds asignados según clasificación actual." };
-  } else {
-    // Al desactivar, eliminar filas de playoffs (MatchID empieza por P)
-    const allData = matchesSheet.getDataRange().getValues();
-    let rowsToDelete = [];
-    for (let i = allData.length - 1; i >= 1; i--) {
-      if (String(allData[i][0]).startsWith("P")) {
-        rowsToDelete.push(i + 1);
-      }
-    }
-    // Borrar de abajo a arriba para no desplazar índices
-    rowsToDelete.forEach(r => matchesSheet.deleteRow(r));
-
-    return { msg: "ðŸ”’ Playoffs OCULTOS. Se han eliminado " + rowsToDelete.length + " partidos de playoffs." };
+  if (grp.sourceDivisions.length === 1) {
+    return { type: 'single', seeds: _computeDivisionTopN_(grp.sourceDivisions[0], grp.size) };
   }
+
+  const perSub = grp.sourceDivisions.map(function(d, idx) {
+    return {
+      division: d,
+      label: String.fromCharCode(65 + idx), // 'A', 'B', ...
+      seeds: _computeDivisionTopN_(d, Math.floor(grp.size / grp.sourceDivisions.length))
+    };
+  });
+  return { type: 'grouped', groups: perSub };
+}
+
+/** Estado (activo/elegible) de los 5 grupos de playoffs, para pintar las pestañas del frontend. */
+function getPlayoffGroupsStatus() {
+  const ss = SpreadsheetApp.getActive();
+  const matchesSheet = ss.getSheetByName('TOURNAMENT_MATCHES');
+  const teamsSheet = ss.getSheetByName('TOURNAMENT_TEAMS');
+  const mData = matchesSheet ? matchesSheet.getDataRange().getValues() : [];
+  const tData = teamsSheet ? teamsSheet.getDataRange().getValues() : [];
+
+  const divCounts = {};
+  for (let i = 1; i < tData.length; i++) {
+    if (String(tData[i][7] || '').toUpperCase() === 'DROPPED') continue; // retirados no cuentan
+    const d = _teamDivision_(tData[i]);
+    if (d) divCounts[d] = (divCounts[d] || 0) + 1;
+  }
+
+  const groups = {};
+  _getPlayoffConfig_().order.forEach(function(groupKey) {
+    const grp = _getPlayoffConfig_().groups[groupKey];
+    const prefix = 'PO-' + grp.code + '-';
+    let active = false;
+    for (let i = 1; i < mData.length; i++) {
+      if (String(mData[i][0]).indexOf(prefix) === 0) { active = true; break; }
+    }
+    const teamsCount = grp.sourceDivisions.reduce(function(acc, d) { return acc + (divCounts[d] || 0); }, 0);
+    groups[groupKey] = {
+      code: grp.code, icon: grp.icon, type: grp.type, pickOpponent: grp.pickOpponent,
+      active: active, eligible: teamsCount >= grp.size, teamsCount: teamsCount, size: grp.size
+    };
+  });
+
+  return {
+    groups: groups,
+    order: _getPlayoffConfig_().order,
+    anyActive: _getPlayoffConfig_().order.some(function(k) { return groups[k].active; })
+  };
+}
+
+/** Partidos + semillas de un único grupo de playoffs, para renderizar su árbol bajo demanda. */
+function getPlayoffBracketData(groupKey) {
+  const grp = _getPlayoffConfig_().groups[groupKey];
+  if (!grp) return { error: 'Grupo de playoffs desconocido: ' + groupKey };
+
+  const ss = SpreadsheetApp.getActive();
+  const matchesSheet = ss.getSheetByName('TOURNAMENT_MATCHES');
+  const mData = matchesSheet ? matchesSheet.getDataRange().getValues() : [];
+  const prefix = 'PO-' + grp.code + '-';
+
+  const matches = [];
+  for (let i = 1; i < mData.length; i++) {
+    const mid = String(mData[i][0]);
+    if (mid.indexOf(prefix) !== 0) continue;
+    let vodUrl = '';
+    try { if (mData[i].length > 11 && mData[i][11]) vodUrl = String(mData[i][11]).trim(); } catch(e) {}
+    matches.push({
+      id: mid, round: mData[i][1], bracket: mData[i][2],
+      tA: mData[i][3], tB: mData[i][4], sA: mData[i][5], sB: mData[i][6],
+      winner: mData[i][7], status: mData[i][8], names: mData[i][9],
+      riotId: String(mData[i][10] || ''), vod: vodUrl
+    });
+  }
+
+  return {
+    groupKey: groupKey, code: grp.code, icon: grp.icon, type: grp.type, pickOpponent: grp.pickOpponent,
+    active: matches.length > 0, matches: matches, seeds: getPlayoffSeeds(groupKey)
+  };
+}
+
+/**
+ * Activa/desactiva los playoffs de UN grupo (Premier/Aspirante/Élite/Promesas/Academia).
+ * @param {string} groupKey - clave de PLAYOFF_GROUPS
+ * @param {boolean} isActive
+ * @param {string} opponentChoiceTeamId - TeamID elegido por el 1er clasificado (solo si grp.pickOpponent)
+ * @param {string} adminKey
+ */
+function togglePlayoffsForGroup(groupKey, isActive, opponentChoiceTeamId, adminKey) {
+  if (!checkAdminPassword(adminKey)) {
+    return { success: false, msg: '⛔ Acceso denegado. Solo administradores.' };
+  }
+  const grp = _getPlayoffConfig_().groups[groupKey];
+  if (!grp) return { success: false, msg: '❌ Grupo de playoffs desconocido: ' + groupKey };
+
+  const ss = SpreadsheetApp.getActive();
+  const matchesSheet = ss.getSheetByName('TOURNAMENT_MATCHES');
+  if (!matchesSheet) return { success: false, msg: '❌ No se encontró la hoja TOURNAMENT_MATCHES.' };
+
+  const prefix = 'PO-' + grp.code + '-';
+
+  if (!isActive) {
+    const allData = matchesSheet.getDataRange().getValues();
+    const rowsToDelete = [];
+    for (let i = allData.length - 1; i >= 1; i--) {
+      if (String(allData[i][0]).indexOf(prefix) === 0) rowsToDelete.push(i + 1);
+    }
+    rowsToDelete.forEach(function(r) { matchesSheet.deleteRow(r); });
+    invalidateDashboardCache_();
+    return { success: true, msg: '🔒 Playoffs de ' + groupKey + ' OCULTOS. Se han eliminado ' + rowsToDelete.length + ' partidos.' };
+  }
+
+  // Activar: si ya existen filas de este grupo, no duplicar
+  const existing = matchesSheet.getDataRange().getValues();
+  const hasExisting = existing.some(function(row) { return String(row[0]).indexOf(prefix) === 0; });
+  if (hasExisting) {
+    return { success: true, msg: '🏆 Playoffs de ' + groupKey + ' ya estaban activados. No se han duplicado.' };
+  }
+
+  const seedsData = getPlayoffSeeds(groupKey);
+  if (seedsData.error) return { success: false, msg: '❌ ' + seedsData.error };
+
+  let rows;
+  if (grp.type === 'DOUBLE6') {
+    let m1, m2, m3Seed, m4Seed;
+    if (seedsData.type === 'single') {
+      const s = seedsData.seeds;
+      if (s.length < grp.size) {
+        return { success: false, msg: '❌ Se necesitan ' + grp.size + ' equipos en ' + groupKey + '. Hay ' + s.length + '.' };
+      }
+      const opp = s.find(function(t) { return String(t.id) === String(opponentChoiceTeamId); }) || s[3];
+      const rest = [s[1], s[2], s[3]].filter(function(t) { return String(t.id) !== String(opp.id); });
+      m1 = [s[0], opp];
+      m2 = rest;
+      m3Seed = s[4];
+      m4Seed = s[5];
+    } else {
+      const gA = seedsData.groups[0].seeds, gB = seedsData.groups[1].seeds;
+      if (gA.length < 3 || gB.length < 3) {
+        return { success: false, msg: '❌ Se necesitan 3 equipos clasificados en cada grupo de ' + groupKey + '.' };
+      }
+      m1 = [gA[0], gB[1]];
+      m2 = [gA[1], gB[0]];
+      m3Seed = gA[2];
+      m4Seed = gB[2];
+    }
+    rows = _buildDouble6PlayoffRows_(grp.code, m1, m2, m3Seed, m4Seed);
+  } else {
+    const s4 = seedsData.seeds;
+    if (s4.length < grp.size) {
+      return { success: false, msg: '❌ Se necesitan ' + grp.size + ' equipos en ' + groupKey + '. Hay ' + s4.length + '.' };
+    }
+    const opp4 = s4.find(function(t) { return String(t.id) === String(opponentChoiceTeamId); }) || s4[3];
+    const rest4 = [s4[1], s4[2], s4[3]].filter(function(t) { return String(t.id) !== String(opp4.id); });
+    rows = _buildSemis4PlayoffRows_(grp.code, [s4[0], opp4], rest4);
+  }
+
+  const nextRow = matchesSheet.getLastRow() + 1;
+  matchesSheet.getRange(nextRow, 1, rows.length, rows[0].length).setValues(rows);
+  matchesSheet.getRange(nextRow, DIV_COL_MATCHES + 1, rows.length, 1).setValues(rows.map(function() { return [groupKey]; }));
+  SpreadsheetApp.flush();
+  invalidateDashboardCache_();
+
+  return { success: true, msg: '🏆 ¡Playoffs de ' + groupKey + ' generados! ' + rows.length + ' partidos creados.' };
 }
 
 function checkAdminPassword(inputPass) {
-  const REAL_PASSWORD = "admin"; // Pon aqu     la contrase    a que quieras
-  
-  if (inputPass === REAL_PASSWORD) {
-    return true;
-  } else {
-    return false;
+  const input = String(inputPass || '');
+  if (!input) return false;
+
+  const scriptPassword = PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD');
+  if (scriptPassword) return input === scriptPassword;
+
+  const config = SpreadsheetApp.getActive().getSheetByName('CONFIG');
+  if (config) {
+    const row = config.getDataRange().getValues().find(function (r) { return r[0] === 'admin_password'; });
+    if (row && String(row[1] || '').trim()) return input === String(row[1]).trim();
   }
+  return input === 'admin';
+}
+
+function changeAdminPassword(currentPassword, newPassword) {
+  if (!checkAdminPassword(currentPassword)) {
+    return { success: false, error: 'La contraseña actual no es correcta.' };
+  }
+  const next = String(newPassword || '');
+  if (next.length < 16) {
+    return { success: false, error: 'Usa una contraseña de al menos 16 caracteres.' };
+  }
+  if (next.trim() !== next) {
+    return { success: false, error: 'La contraseña no puede empezar ni terminar con espacios.' };
+  }
+  if (next === String(currentPassword || '')) {
+    return { success: false, error: 'La nueva contraseña debe ser distinta de la actual.' };
+  }
+  PropertiesService.getScriptProperties().setProperty('ADMIN_PASSWORD', next);
+  return { success: true, msg: 'Contraseña actualizada. Se aplicará a los próximos accesos de administrador.' };
 }
 
 function getPublicPlayerProfile(playerName) {
   try {
-    if (!playerName || playerName === "") {
-      return { error: "No se ha recibido ning    n nombre en la URL" };
+    if (!playerName || playerName === '') {
+      return { error: 'No se ha recibido ningun nombre en la URL' };
     }
 
-    var data = getTournamentStatsForWeb("ALL"); 
-    
-    if (!data) {
-      return { error: "La base de datos (data) no responde o est     vac    a" };
+    var data = getTournamentStatsForWeb('ALL');
+    if (!data || !data.stats || data.stats.length === 0) {
+      return { error: 'La base de datos no responde o esta vacia' };
     }
-    
-    if (!data.stats || data.stats.length === 0) {
-      return { error: "La pesta    a de estad    sticas (data.stats) est     vac    a" };
-    }
-    
+
     var searchName = String(playerName).toLowerCase().trim();
-    
     var player = data.stats.find(function(p) {
-      var dbName = String(p.name).toLowerCase().trim();
-      return dbName === searchName;
+      return String(p.name).toLowerCase().trim() === searchName;
     });
-    
+
     if (!player) {
-      return { error: "El jugador '" + searchName + "' no existe en la lista de " + data.stats.length + " jugadores registrados." };
+      return { error: "El jugador '" + searchName + "' no existe en la lista de " + data.stats.length + ' jugadores registrados.' };
     }
-    
+
+    // — Enrich: division + mainRole —
+    var ss = SpreadsheetApp.getActive();
+    var teamsSheet = ss.getSheetByName('TOURNAMENT_TEAMS');
+    player.mainRole = player.role;
+    player.division = '';
+    if (teamsSheet) {
+      var tData = teamsSheet.getDataRange().getValues();
+      var normN = function(n) {
+        return String(n).split('#')[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s\xA0]/g, '').toLowerCase();
+      };
+      var playerNorm = normN(player.name);
+      for (var t = 1; t < tData.length; t++) {
+        var roster = String(tData[t][8] || '');
+        if (roster.split(',').some(function(p) { return normN(p) === playerNorm; })) {
+          player.division = String(tData[t][12] || '');
+          player.teamLogo = String(tData[t][9] || '');
+          break;
+        }
+      }
+    }
+
+    // — Enrich: champDetails & recentMatches from MATCHES sheet —
+    var matchesSheet = ss.getSheetByName('MATCHES');
+    if (matchesSheet) {
+      var mData = matchesSheet.getDataRange().getValues();
+      var pLow = player.name.toLowerCase().trim();
+      var champMap = {};
+      var playerRows = [];
+
+      for (var m = 1; m < mData.length; m++) {
+        if (String(mData[m][2] || '').toLowerCase().trim() === pLow) playerRows.push(m);
+      }
+
+      // Per-champion aggregation
+      for (var ci = 0; ci < playerRows.length; ci++) {
+        var mi = playerRows[ci];
+        var champ = String(mData[mi][3] || '').trim();
+        var isWin = String(mData[mi][5] || '').includes('Win');
+        if (!champ) continue;
+        if (!champMap[champ]) champMap[champ] = { wins: 0, games: 0, k: 0, d: 0, a: 0, dmg: 0, dur: 0 };
+        champMap[champ].games++;
+        if (isWin) champMap[champ].wins++;
+        champMap[champ].k += Number(mData[mi][6] || 0);
+        champMap[champ].d += Number(mData[mi][7] || 0);
+        champMap[champ].a += Number(mData[mi][8] || 0);
+        champMap[champ].dmg += Number(mData[mi][9] || 0);
+        champMap[champ].dur += Number(mData[mi][11] || 1);
+      }
+
+      var champArr = [];
+      for (var cn in champMap) {
+        var cm = champMap[cn];
+        var kdaN = cm.d > 0 ? (cm.k + cm.a) / cm.d : cm.k + cm.a;
+        champArr.push({
+          name: cn, played: cm.games, wins: cm.wins,
+          wr: Math.round((cm.wins / cm.games) * 100),
+          kda: Number(kdaN.toFixed(2)),
+          avgK: Number((cm.k / cm.games).toFixed(1)),
+          avgD: Number((cm.d / cm.games).toFixed(1)),
+          avgA: Number((cm.a / cm.games).toFixed(1)),
+          dpm: cm.dur > 0 ? Math.round(cm.dmg / cm.dur) : 0
+        });
+      }
+      champArr.sort(function(a, b) { return b.played - a.played; });
+      player.champDetails = champArr.slice(0, 8);
+
+      // Recent matches (last 10, newest first)
+      var recent = [];
+      var startIdx2 = Math.max(0, playerRows.length - 10);
+      for (var ri = playerRows.length - 1; ri >= startIdx2; ri--) {
+        var rmi = playerRows[ri];
+        var rChamp = String(mData[rmi][3] || '').trim();
+        var rIsWin = String(mData[rmi][5] || '').includes('Win');
+        var rK = Number(mData[rmi][6] || 0);
+        var rD = Number(mData[rmi][7] || 0);
+        var rA = Number(mData[rmi][8] || 0);
+        var rDmg = Number(mData[rmi][9] || 0);
+        var rKp = Number(mData[rmi][10] || 0);
+        var rDur = Number(mData[rmi][11] || 1);
+        var rPts = Number(mData[rmi][12] || 0);
+        var rDate = '';
+        try {
+          var dv = mData[rmi][1];
+          if (dv) { var dt = new Date(dv); if (!isNaN(dt.getTime())) rDate = dt.getDate() + '/' + (dt.getMonth() + 1); }
+        } catch (e) {}
+        var rGpm = 0; var rCs = 0; var rVspm = 0;
+        try {
+          var rJ = JSON.parse(mData[rmi][15]);
+          if (rJ) { rGpm = rJ.gpm || 0; rCs = rJ.csMin || 0; rVspm = rJ.vspm || 0; }
+        } catch (e) {}
+        recent.push({
+          champion: rChamp, result: rIsWin ? 'Win' : 'Loss',
+          kda: rK + '/' + rD + '/' + rA,
+          kdaNum: rD > 0 ? Number(((rK + rA) / rD).toFixed(2)) : rK + rA,
+          kills: rK, deaths: rD, assists: rA,
+          dpm: rDur > 0 ? Math.round(rDmg / rDur) : 0,
+          gpm: rGpm, cs: rCs, vspm: rVspm,
+          kp: Math.round(rKp * 100),
+          points: Number(rPts.toFixed(1)),
+          date: rDate, duration: rDur
+        });
+      }
+      player.recentMatches = recent;
+
+      // Extra aggregated stats
+      var wardTotal = 0, firstBloods = 0, firstTowers = 0;
+      var magicDmgTotal = 0, physicalDmgTotal = 0, trueDmgTotal = 0;
+      for (var wp = 0; wp < playerRows.length; wp++) {
+        try {
+          var wJ = JSON.parse(mData[playerRows[wp]][15]);
+          if (wJ) {
+            wardTotal += Number(wJ.wardsPlaced || 0);
+            if (wJ.firstBloodKill) firstBloods++;
+            if (wJ.firstTowerKill) firstTowers++;
+            // Reparto de daño disponible en las estadísticas ROFL normalizadas.
+            magicDmgTotal    += Number(wJ.magicDamageDealtToChampions || 0);
+            physicalDmgTotal += Number(wJ.physicalDamageDealtToChampions || 0);
+            trueDmgTotal     += Number(wJ.trueDamageDealtToChampions || 0);
+          }
+        } catch (e) {}
+      }
+      player.wardsPerGame = player.games > 0 ? Number((wardTotal / player.games).toFixed(1)) : 0;
+      player.firstBloods = firstBloods;
+      player.firstTowers = firstTowers;
+      player.fbRate = player.games > 0 ? Math.round((firstBloods / player.games) * 100) : 0;
+      player.ftRate = player.games > 0 ? Math.round((firstTowers / player.games) * 100) : 0;
+      player.dmgSplit = {
+        magicAvg: player.games > 0 ? Math.round(magicDmgTotal / player.games) : 0,
+        physicalAvg: player.games > 0 ? Math.round(physicalDmgTotal / player.games) : 0,
+        trueAvg: player.games > 0 ? Math.round(trueDmgTotal / player.games) : 0
+      };
+
+      // Top 5 etiquetas positivas más repetidas (para el perfil de estilo de juego).
+      // Las etiquetas son texto libre generado por el motor de puntuación (ej. "Racha 3W (+5)",
+      // "Muerte Solitaria (...)"). No hay un valor numérico fiable para parsear en todas ellas,
+      // así que en vez de intentar sumar puntos exactos (poco fiable con texto libre tan variado),
+      // filtramos las etiquetas de penalización conocidas y nos quedamos con las 5 positivas
+      // más repetidas.
+      var PENALTY_TAG_HINTS = ['Partida desastrosa', 'Muerte Solitaria', 'OTP Gap', 'Carried', 'Pen x', 'fallido'];
+      var isPenaltyTag = function(fullTag, baseTag) {
+        return PENALTY_TAG_HINTS.some(function(hint) {
+          return baseTag.indexOf(hint) === 0 || fullTag.indexOf(hint) !== -1;
+        });
+      };
+      var tagFreq = {};
+      for (var tp = 0; tp < playerRows.length; tp++) {
+        var notesStr = String(mData[playerRows[tp]][13] || '');
+        if (!notesStr) continue;
+        notesStr.split(';').forEach(function(rawTag) {
+          var fullTag = rawTag.trim();
+          if (!fullTag) return;
+          var baseTag = fullTag.split('(')[0].trim();
+          if (!baseTag) return;
+          if (isPenaltyTag(fullTag, baseTag)) return;
+          tagFreq[baseTag] = (tagFreq[baseTag] || 0) + 1;
+        });
+      }
+      player.topTags = Object.keys(tagFreq)
+        .map(function(t) { return { tag: t, count: tagFreq[t] }; })
+        .sort(function(a, b) { return b.count - a.count; })
+        .slice(0, 5);
+    }
+
     return player;
-    
+
   } catch (e) {
-    return { error: "Fallo interno del servidor: " + e.toString() };
+    return { error: 'Fallo interno del servidor: ' + e.toString() };
   }
 }
 
 function getPublicPlayerUrl(playerName) {
   var url = ScriptApp.getService().getUrl();
-  // encodeURIComponent asegura que los espacios y s    mbolos raros viajen bien por la URL
+  // encodeURIComponent asegura que los espacios y símbolos raros viajen bien por la URL
   return url + "?player=" + encodeURIComponent(playerName);
 }
 
 
 
 // =========================================================================
-//          M     DULO FANTASY PREMIER - BACKEND UNIFICADO V4.1 (PRECIOS DIN    MICOS)
+//          MÓDULO FANTASY PREMIER - BACKEND UNIFICADO V4.1 (PRECIOS DINÁMICOS)
 // =========================================================================
 
 function setupFantasySheets() {
@@ -21355,7 +22792,7 @@ function setupFantasySheets() {
       sheet.getRange(1, 1, 1, sheetsConfig[name].length).setFontWeight("bold").setBackground("#1e293b").setFontColor("#ffffff");
     }
   }
-  SpreadsheetApp.getUi().alert("        Fantasy Premier configurado correctamente.");
+  SpreadsheetApp.getUi().alert("Fantasy Premier configurado correctamente.");
   return "OK";
 }
 
@@ -21363,14 +22800,14 @@ function loginManager(managerId, pin) {
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sheet = ss.getSheetByName("Fantasy_Managers");
-    if (!sheet) return { success: false, error: "Falta la pesta    a Fantasy_Managers." };
+    if (!sheet) return { success: false, error: "Falta la pestaña Fantasy_Managers." };
     var data = sheet.getDataRange().getValues();
     var searchId = String(managerId).trim().toLowerCase();
     for (var i = 1; i < data.length; i++) {
       if (data[i][0] && String(data[i][0]).trim().toLowerCase() === searchId) {
         if (String(data[i][1]).trim() === String(pin).trim()) {
           return { success: true, name: data[i][0], budget: data[i][2], points: data[i][3] };
-        } else return { success: false, error: "       PIN incorrecto." };
+        } else return { success: false, error: "PIN incorrecto." };
       }
     }
     return { success: false, error: "NOT_FOUND" };
@@ -21382,10 +22819,10 @@ function registerManager(managerId, pin) {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sheetManagers = ss.getSheetByName("Fantasy_Managers");
     var sheetRosters = ss.getSheetByName("Fantasy_Rosters");
-    if (!sheetManagers || !sheetRosters) return { success: false, error: "Faltan las pesta    as base." };
+    if (!sheetManagers || !sheetRosters) return { success: false, error: "Faltan las pestañas base." };
     
     var existingData = sheetManagers.getDataRange().getValues();
-    if (existingData.length > 15) return { success: false, error: "         Cupo máximo alcanzado." };
+    if (existingData.length > 15) return { success: false, error: "Cupo máximo alcanzado." };
 
     var cleanId = String(managerId).trim();
     var rostersData = sheetRosters.getDataRange().getValues();
@@ -21466,7 +22903,7 @@ function getFantasyInitData(managerId) {
     var result = {
       success: true, financials: { budget: 0, bids: 0 }, roster: null,
       ranking: [], activity: [], charts: { labels: [], points: [], budget: [] }, inventory: [],
-      allRosters: [] //          AQU     GUARDAMOS TODOS LOS EQUIPOS PARA EL LIVE SCORING
+      allRosters: [] //          AQUÍ GUARDAMOS TODOS LOS EQUIPOS PARA EL LIVE SCORING
     };
 
     var statsResponse = getTournamentStatsForWeb('ALL');
@@ -21547,11 +22984,54 @@ function getFantasyInitData(managerId) {
   } catch(e) { return { success: false, error: e.toString() }; }
 }
 
-function formatMoneyBack(num) {
-    return parseInt(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "        ";
+// Bundle unico para el arranque de Fantasy.html: agrupa las llamadas que antes
+// iban en cascada (stats globales, stats de la ronda activa, equipos y el init del manager).
+function getFantasyFullBundle(managerId, _reserved) {
+  try {
+    var ss = SpreadsheetApp.getActive();
+
+    var allStatsResponse = getTournamentStatsForWeb('ALL');
+    var statsAll = allStatsResponse.stats || [];
+    var rounds = allStatsResponse.rounds || [];
+    var activeRound = rounds.length > 0 ? rounds[rounds.length - 1] : 'ALL';
+    var statsLive = (activeRound !== 'ALL')
+      ? (getTournamentStatsForWeb(activeRound).stats || [])
+      : statsAll;
+
+    var teams = [];
+    var teamsSheet = ss.getSheetByName('TOURNAMENT_TEAMS');
+    if (teamsSheet) {
+      var tData = teamsSheet.getDataRange().getValues();
+      for (var i = 1; i < tData.length; i++) {
+        var id = tData[i][0]; var name = tData[i][1];
+        if (!id || String(name).trim() === '') continue;
+        teams.push({
+          id: id, name: name, w: tData[i][2], l: tData[i][3], d: tData[i][4], pts: tData[i][5],
+          roster: String(tData[i][8] || ''), logo: String(tData[i][9] || ''), streak: 0
+        });
+      }
+    }
+
+    var init = getFantasyInitData(managerId);
+
+    return {
+      success: true,
+      statsAll: statsAll,
+      statsLive: statsLive,
+      teams: teams,
+      activeRound: activeRound,
+      init: init
+    };
+  } catch (e) {
+    return { success: false, error: e.toString() };
+  }
 }
 
-//          NUEVA F     RMULA DE PRECIOS (JUSTICIA ABSOLUTA BASADA EN PUNTOS)
+function formatMoneyBack(num) {
+    return parseInt(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "€";
+}
+
+//          NUEVA FÓRMULA DE PRECIOS (JUSTICIA ABSOLUTA BASADA EN PUNTOS)
 function getFantasyPlayerPrice(p) {
     if (!p) return 500000;
     var ovr = calculatePlayerOVRBackend(p);
@@ -21563,10 +23043,10 @@ function getFantasyPlayerPrice(p) {
     
     // Base de 500k.
     // Sumamos +130.000        por cada punto que haya aportado.
-    // Sumamos +35.000        por cada punto de estad    stica global (OVR) por encima de 60.
+    // Sumamos +35.000        por cada punto de estadística global (OVR) por encima de 60.
     var price = 500000 + (Math.max(0, totalPts) * 130000) + ((ovr - 60) * 35000);
     
-    // L    mites del mercado
+    // Límites del mercado
     if (price < 500000) price = 500000;
     if (price > 18000000) price = 18000000; // Cap en 18 Millones
     
@@ -21659,7 +23139,7 @@ function generateDailyMarket() {
       var copies = 1;
       
       if (MARKET_PHASE === 1) { // Early Game
-          if (price <= 4000000) copies = 25; // 25x m    s probabilidades de salir
+          if (price <= 4000000) copies = 25; // 25x más probabilidades de salir
           else if (price <= 7500000) copies = 5;
           else copies = 1; // Raro que salgan caros
       } else if (MARKET_PHASE === 2) { // Mid Game
@@ -21717,7 +23197,7 @@ function placeBid(managerId, playerName, bidAmount) {
     if (mIndex === -1) return { success: false, error: "Manager no encontrado." };
     
     var numBid = parseFloat(bidAmount);
-    if (isNaN(numBid) || numBid <= 0) return { success: false, error: "Cantidad no v    lida." };
+    if (isNaN(numBid) || numBid <= 0) return { success: false, error: "Cantidad no válida." };
 
     var bIndex = -1, previousBid = 0;
     for (var j = 1; j < bData.length; j++) {
@@ -21750,7 +23230,7 @@ function lockFantasyTeam(managerId) {
             return { success: false, error: "Debes tener los 5 huecos titulares ocupados para confirmar." };
         }
         sheet.getRange(i + 1, 10).setValue(true);
-        return { success: true, msg: "Alineaci    n bloqueada para esta jornada." };
+        return { success: true, msg: "Alineación bloqueada para esta jornada." };
       }
     }
     return { success: false, error: "Roster no encontrado." };
@@ -21772,14 +23252,14 @@ function swapSub(managerId, roleKey) {
         var currentSub = data[i][subIdx - 1] || "";
         sheet.getRange(i + 1, roleIdx).setValue(currentSub);
         sheet.getRange(i + 1, subIdx).setValue(currentStarter);
-        return { success: true, msg: "Sustituci    n realizada con     xito." };
+        return { success: true, msg: "Sustitución realizada con éxito." };
       }
     }
-    return { success: false, error: "M    nager no encontrado." };
+    return { success: false, error: "Mánager no encontrado." };
   } catch (e) { return { success: false, error: e.message }; }
 }
 
-//          VENTA INSTANT    NEA AL SISTEMA (50% DEL VALOR)
+//          VENTA INSTANTÁNEA AL SISTEMA (50% DEL VALOR)
 function sellPlayerInstant(managerId, roleKey) {
   try {
     var ss = SpreadsheetApp.getActive();
@@ -21798,7 +23278,7 @@ function sellPlayerInstant(managerId, roleKey) {
         rRow = i + 1; playerName = rData[i][colIndex - 1]; break;
       }
     }
-    if (!playerName) return { success: false, error: "Slot vac    o." };
+    if (!playerName) return { success: false, error: "Slot vacío." };
 
     // Calculamos el 50% del valor real actual
     var stats = getTournamentStatsForWeb('ALL').stats || [];
@@ -21845,7 +23325,7 @@ function listPlayerOnMarket(managerId, roleKey, customPrice) {
     var roleLabel = "FLEX";
     for(var key in colMap){ if(colMap[key] === colIndex) roleLabel = key.toUpperCase(); }
 
-    // A    adir al mercado y quitar del roster
+    // Añadir al mercado y quitar del roster
     marketSheet.appendRow([playerName, roleLabel, customPrice, "Vendedor: " + managerId]);
     rostersSheet.getRange(rRow, colIndex).setValue("");
 
@@ -21861,7 +23341,7 @@ function setManagerCaptain(managerId, roleLabel) {
       if (String(data[i][0]).toLowerCase() === String(managerId).toLowerCase()) {
         if (data[i][9] === true || String(data[i][9]).toUpperCase() === "TRUE") return { success: false, error: "Equipo bloqueado." };
         sheet.getRange(i + 1, 7).setValue(roleLabel); 
-        return { success: true, msg: "Capit    n actualizado a " + roleLabel };
+        return { success: true, msg: "Capitán actualizado a " + roleLabel };
       }
     }
     return { success: false, error: "Tu equipo no existe." };
@@ -21906,7 +23386,7 @@ function payClause(buyerId, targetName) {
       }
       if(sellRow !== -1) break;
     }
-    if (sellRow === -1) return { success: false, error: "C    mpralo en el mercado normal." };
+    if (sellRow === -1) return { success: false, error: "Cómpralo en el mercado normal." };
     
     var buyerRosterRow = -1;
     for(var b=1; b<rData.length; b++) { if(String(rData[b][0]).trim().toLowerCase() === cBuy) { buyerRosterRow = b+1; break; } }
@@ -21915,7 +23395,7 @@ function payClause(buyerId, targetName) {
     rSheet.getRange(buyerRosterRow, sellCol).setValue(targetName);
     mSheet.getRange(buyRow, 3).setValue(buyBud - cost);
     
-    var comp = Math.round(basePrice * 1.2); // La v    ctima cobra un 120% del valor real (no el 150% para que duela robar)
+    var comp = Math.round(basePrice * 1.2); // La víctima cobra un 120% del valor real (no el 150% para que duela robar)
     for(var m=1; m<mData.length; m++) {
       if(String(mData[m][0]).trim().toLowerCase() === sellName.toLowerCase()) {
         mSheet.getRange(m+1, 3).setValue((parseFloat(mData[m][2])||0) + comp); break;
@@ -21941,24 +23421,24 @@ function buyGachaBox(managerId) {
   }
   if (budget < cost) return { success: false, error: "No tienes 500.000         para el sobre." };
   
-  //          LA NUEVA COLECCI     N DE CARTAS
+  //          LA NUEVA COLECCIÓN DE CARTAS
   var pool = [
-    // ECONOM    A
-    { name: "Bolsa de Monedas", desc: "Instant    nea: Al activarla recibes 250.000         directos a tu caja. (No ocupa hueco de carta)", rarity: "Com    n", weight: 60 },
-    { name: "Cofre de Oro", desc: "Instant    nea: Al activarla recibes 750.000         directos a tu caja. (No ocupa hueco de carta)", rarity: "Rara", weight: 30 },
-    { name: "Malet    n de Faker", desc: "Instant    nea: Al activarla recibes 2.000.000         directos a tu caja. (No ocupa hueco de carta)", rarity: "Legendaria", weight: 5 },
-    // BOOSTERS DE L    NEA
-    { name: "Entrenamiento de TOP", desc: "Equipable: Tu TOP punt    a un +20% adicional esta jornada.", rarity: "Com    n", weight: 40 },
-    { name: "Entrenamiento de JGL", desc: "Equipable: Tu JUNGLE punt    a un +20% adicional esta jornada.", rarity: "Com    n", weight: 40 },
-    { name: "Entrenamiento de MID", desc: "Equipable: Tu MIDDLE punt    a un +20% adicional esta jornada.", rarity: "Com    n", weight: 40 },
-    { name: "Entrenamiento de ADC", desc: "Equipable: Tu BOTTOM punt    a un +20% adicional esta jornada.", rarity: "Com    n", weight: 40 },
-    { name: "Entrenamiento de SUP", desc: "Equipable: Tu SUPPORT punt    a un +20% adicional esta jornada.", rarity: "Com    n", weight: 40 },
-    // MISIONES T    CTICAS
-    { name: "Misión: Muro de Escudos", desc: "Equipable: Si NING    N jugador de tu alineaci    n punt    a en negativo, ganas +15 Pts extra.", rarity: "     pica", weight: 20 },
-    { name: "Misión: El Dream Team", desc: "Equipable: Si tu equipo base supera los 80 puntos, ganas +25 Pts extra masivos.", rarity: "     pica", weight: 20 },
+    // ECONOMÍA
+    { name: "Bolsa de Monedas", desc: "Instantánea: Al activarla recibes 250.000         directos a tu caja. (No ocupa hueco de carta)", rarity: "Común", weight: 60 },
+    { name: "Cofre de Oro", desc: "Instantánea: Al activarla recibes 750.000         directos a tu caja. (No ocupa hueco de carta)", rarity: "Rara", weight: 30 },
+    { name: "Maletín de Faker", desc: "Instantánea: Al activarla recibes 2.000.000         directos a tu caja. (No ocupa hueco de carta)", rarity: "Legendaria", weight: 5 },
+    // BOOSTERS DE LÍNEA
+    { name: "Entrenamiento de TOP", desc: "Equipable: Tu TOP puntúa un +20% adicional esta jornada.", rarity: "Común", weight: 40 },
+    { name: "Entrenamiento de JGL", desc: "Equipable: Tu JUNGLE puntúa un +20% adicional esta jornada.", rarity: "Común", weight: 40 },
+    { name: "Entrenamiento de MID", desc: "Equipable: Tu MIDDLE puntúa un +20% adicional esta jornada.", rarity: "Común", weight: 40 },
+    { name: "Entrenamiento de ADC", desc: "Equipable: Tu BOTTOM puntúa un +20% adicional esta jornada.", rarity: "Común", weight: 40 },
+    { name: "Entrenamiento de SUP", desc: "Equipable: Tu SUPPORT puntúa un +20% adicional esta jornada.", rarity: "Común", weight: 40 },
+    // MISIONES TÁCTICAS
+    { name: "Misión: Muro de Escudos", desc: "Equipable: Si NINGÚN jugador de tu alineación puntúa en negativo, ganas +15 Pts extra.", rarity: "Épica", weight: 20 },
+    { name: "Misión: El Dream Team", desc: "Equipable: Si tu equipo base supera los 80 puntos, ganas +25 Pts extra masivos.", rarity: "Épica", weight: 20 },
     // LOCURAS LEGENDARIAS
-    { name: "Poci    n del Gigante", desc: "Equipable: Tu Capit    n punt    a x2.5 en lugar de x1.25 esta jornada.", rarity: "Legendaria", weight: 10 },
-    { name: "Contrato Bilateral", desc: "Equipable: Tu jugador con MENOS puntos esta jornada igualar     los puntos de tu Capit    n.", rarity: "Legendaria", weight: 5 }
+    { name: "Poción del Gigante", desc: "Equipable: Tu Capitán puntúa x2.5 en lugar de x1.25 esta jornada.", rarity: "Legendaria", weight: 10 },
+    { name: "Contrato Bilateral", desc: "Equipable: Tu jugador con MENOS puntos esta jornada igualará los puntos de tu Capitán.", rarity: "Legendaria", weight: 5 }
   ];
   
   var totalWeight = pool.reduce(function(sum, c) { return sum + c.weight; }, 0);
@@ -21988,8 +23468,8 @@ function activateFantasyCard(managerId, cardName) {
     }
     if (iRowNew === -1) return { success: false, error: "Carta no encontrada o ya usada." };
 
-    //          L     GICA DE CARTAS INSTANT    NEAS (DINERO)
-    var isInstant = cardName.includes("Bolsa de Monedas") || cardName.includes("Cofre de Oro") || cardName.includes("Malet    n de Faker");
+    //          LÓGICA DE CARTAS INSTANTÁNEAS (DINERO)
+    var isInstant = cardName.includes("Bolsa de Monedas") || cardName.includes("Cofre de Oro") || cardName.includes("Maletín de Faker");
     
     if (isInstant) {
         var mData = mSheet.getDataRange().getValues();
@@ -21999,30 +23479,30 @@ function activateFantasyCard(managerId, cardName) {
                 var reward = 0;
                 if (cardName === "Bolsa de Monedas") reward = 250000;
                 else if (cardName === "Cofre de Oro") reward = 750000;
-                else if (cardName === "Malet    n de Faker") reward = 2000000;
+                else if (cardName === "Maletín de Faker") reward = 2000000;
                 
                 mSheet.getRange(m + 1, 3).setValue(bud + reward);
                 iSheet.getRange(iRowNew, 5).setValue("CONSUMED"); // Desaparece del inventario
-                return { success: true, msg: "  Dinero inyectado! Has recibido " + parseInt(reward).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "        ." };
+                return { success: true, msg: "💰 Dinero inyectado! Has recibido " + parseInt(reward).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "€." };
             }
         }
     }
 
-    //          L     GICA DE CARTAS EQUIPABLES (EL RESTO)
+    //          LÓGICA DE CARTAS EQUIPABLES (EL RESTO)
     var rData = rSheet.getDataRange().getValues();
     var rRow = -1; var currentActiveCard = "";
     for (var i = 1; i < rData.length; i++) {
       if (String(rData[i][0]).toLowerCase() === String(managerId).toLowerCase()) {
         rRow = i + 1;
         if (rData[i][9] === true || String(rData[i][9]).toUpperCase() === "TRUE") {
-           return { success: false, error: "El equipo est     bloqueado. No puedes cambiar cartas." };
+           return { success: false, error: "El equipo está bloqueado. No puedes cambiar cartas." };
         }
         currentActiveCard = rData[i][10] || ""; break;
       }
     }
     if (rRow === -1) return { success: false, error: "Roster no encontrado." };
 
-    // Devolver la vieja al inventario si ya ten    a una
+    // Devolver la vieja al inventario si ya tenía una
     if (currentActiveCard) {
         for (var o = 1; o < iData.length; o++) {
             if (String(iData[o][0]).toLowerCase() === String(managerId).toLowerCase() && String(iData[o][1]) === currentActiveCard && String(iData[o][4]) === "ACTIVE") {
@@ -22049,7 +23529,7 @@ function unequipFantasyCard(managerId) {
     for (var i = 1; i < rData.length; i++) {
       if (String(rData[i][0]).toLowerCase() === String(managerId).toLowerCase()) {
         rRow = i + 1;
-        if (rData[i][9] === true || String(rData[i][9]).toUpperCase() === "TRUE") return { success: false, error: "El equipo est     bloqueado." };
+        if (rData[i][9] === true || String(rData[i][9]).toUpperCase() === "TRUE") return { success: false, error: "El equipo está bloqueado." };
         currentActiveCard = rData[i][10] || ""; break;
       }
     }
@@ -22087,7 +23567,7 @@ function autoLockTeamsWeekly() {
           if (!rData[i][c] || String(rData[i][c]).trim() === "") emptySlots++;
       }
       
-      var penalty = emptySlots * 15; // 15 puntos por cada hueco vac    o
+      var penalty = emptySlots * 15; // 15 puntos por cada hueco vacío
       if (penalty > 0) {
           for (var m = 1; m < mData.length; m++) {
               if (String(mData[m][0]).trim().toLowerCase() === managerId.toLowerCase()) {
@@ -22105,7 +23585,7 @@ function autoLockTeamsWeekly() {
   return "Todos los equipos bloqueados. Penalizaciones aplicadas.";
 }
 
-//        CONFIGURAR RELOJES AUTOM    TICOS DEL SERVIDOR
+//        CONFIGURAR RELOJES AUTOMÁTICOS DEL SERVIDOR
 function setupFantasyTriggers() {
   var triggers = ScriptApp.getProjectTriggers();
   for (var i = 0; i < triggers.length; i++) {
@@ -22114,7 +23594,7 @@ function setupFantasyTriggers() {
         ScriptApp.deleteTrigger(triggers[i]);
     }
   }
-  // Mercado a medianoche todos los d    as
+  // Mercado a medianoche todos los días
   ScriptApp.newTrigger('resolveMarketBids').timeBased().everyDays(1).atHour(0).nearMinute(5).create();
   
   // Bloquear equipos el Martes a las 08:00 AM
@@ -22123,7 +23603,7 @@ function setupFantasyTriggers() {
   // Pagar ronda y desbloquear equipos el Domingo a las 23:55 (casi Lunes)
   ScriptApp.newTrigger('payFantasyRound').timeBased().onWeekDay(ScriptApp.WeekDay.SUNDAY).atHour(23).nearMinute(55).create();
   
-  SpreadsheetApp.getUi().alert("        Temporizadores configurados: Cierre Martes 08:00 / Pagos Domingo 23:55");
+  SpreadsheetApp.getUi().alert("Temporizadores configurados: Cierre Martes 08:00 / Pagos Domingo 23:55");
 }
 
 function getManagerInventory(managerId) {
@@ -22147,6 +23627,7 @@ function getManagerInventory(managerId) {
 }
 
 function resolveMarketBids() {
+  if (typeof FANTASY_ENABLED !== 'undefined' && !FANTASY_ENABLED) return; // Fantasy desactivado
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var bidsSheet = ss.getSheetByName("Fantasy_Bids");
   var rostersSheet = ss.getSheetByName("Fantasy_Rosters");
@@ -22194,7 +23675,7 @@ function resolveMarketBids() {
     }
     
     if (rIndex !== -1) {
-      var targetCol = colMap[role] || 9; // Si el rol es rar    simo, lo manda al banquillo (9)
+      var targetCol = colMap[role] || 9; // Si el rol es rarísimo, lo manda al banquillo (9)
       var currentStarter = rostersSheet.getRange(rIndex, targetCol).getValue();
       
       if (currentStarter && currentStarter !== "") {
@@ -22229,6 +23710,7 @@ function resolveMarketBids() {
 }
 
 function payFantasyRound() {
+  if (typeof FANTASY_ENABLED !== 'undefined' && !FANTASY_ENABLED) return; // Fantasy desactivado
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var managersSheet = ss.getSheetByName("Fantasy_Managers");
   var rostersSheet = ss.getSheetByName("Fantasy_Rosters");
@@ -22248,7 +23730,7 @@ function payFantasyRound() {
   }
 
   var roundResults = [];
-  var moneyPerPoint = 25000; //           Valor del punto en        
+  var moneyPerPoint = 25000; // Valor del punto en €
 
   for (var i = 1; i < mData.length; i++) {
       var manager = String(mData[i][0]).trim();
@@ -22273,7 +23755,7 @@ function payFantasyRound() {
                   if (pName && playerPts[pName] !== undefined) {
                       var pts = playerPts[pName];
                       
-                      //          PENALIZACI     N FUERA DE POSICI     N (OOP)
+                      //          PENALIZACIÓN FUERA DE POSICIÓN (OOP)
                       var isOOP = false;
                       var slot = roleNames[r]; 
                       var statsResponse = getTournamentStatsForWeb('ALL');
@@ -22295,9 +23777,9 @@ function payFantasyRound() {
                       if (activeCard === "Entrenamiento de ADC" && slot === "ADC") pts *= 1.20;
                       if (activeCard === "Entrenamiento de SUP" && slot === "SUP") pts *= 1.20;
 
-                      //            MULTIPLICADOR DE CAPIT    N
+                      //            MULTIPLICADOR DE CAPITÁN
                       var capMult = 1.25;
-                      if (activeCard === "Poci    n del Gigante") capMult = 2.5; //          CARTA LEGENDARIA
+                      if (activeCard === "Poción del Gigante") capMult = 2.5; //          CARTA LEGENDARIA
 
                       if (slot === capRole) {
                           pts = pts > 0 ? pts * capMult : pts * 2.0; 
@@ -22310,7 +23792,7 @@ function payFantasyRound() {
                   }
               }
 
-              //          RESOLUCI     N DE MISIONES Y CARTAS ESPECIALES AL FINALIZAR LA SUMA
+              //          RESOLUCIÓN DE MISIONES Y CARTAS ESPECIALES AL FINALIZAR LA SUMA
               if (activeCard === "Misión: El Dream Team" && roundPoints >= 80) roundPoints += 25;
               if (activeCard === "Misión: Muro de Escudos" && noNegatives && teamPtsArr.length === 5) roundPoints += 15;
               
@@ -22318,7 +23800,7 @@ function payFantasyRound() {
                   teamPtsArr.sort(function(a,b) { return a.pts - b.pts; });
                   var lowest = teamPtsArr[0];
                   var diff = capPts - lowest.pts;
-                  if (diff > 0) roundPoints += diff; // El peor sube e iguala al capit    n
+                  if (diff > 0) roundPoints += diff; // El peor sube e iguala al capitán
               }
               
               // Quemar la carta activa del inventario y del roster
@@ -22357,6 +23839,7 @@ function payFantasyRound() {
 }
 
 function weeklyFantasyReset() {
+  if (typeof FANTASY_ENABLED !== 'undefined' && !FANTASY_ENABLED) return; // Fantasy desactivado
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var rostersSheet = ss.getSheetByName("Fantasy_Rosters");
@@ -22380,7 +23863,7 @@ function setupFantasyTriggers() {
   }
   ScriptApp.newTrigger('resolveMarketBids').timeBased().everyDays(1).atHour(0).nearMinute(5).create();
   ScriptApp.newTrigger('weeklyFantasyReset').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(1).create();
-  SpreadsheetApp.getUi().alert("        Triggers Fantasy configurados.");
+  SpreadsheetApp.getUi().alert("Triggers Fantasy configurados.");
 }
 
 //                 OBTENER ROSTER DE UN RIVAL (PARA EL RANKING)
@@ -22421,7 +23904,7 @@ function swapPlayers(managerId, roleA, roleB) {
         return { success: true, msg: "Posiciones intercambiadas." };
       }
     }
-    return { success: false, error: "M    nager no encontrado." };
+    return { success: false, error: "Mánager no encontrado." };
   } catch (e) { return { success: false, error: e.message }; }
 }
 
@@ -22463,7 +23946,7 @@ function autoLockTeamsWeekly() {
       // Bloqueamos el equipo
       rostersSheet.getRange(i+1, 10).setValue(true);
   }
-  return "Todos los equipos bloqueados. Se han restado 15 puntos por cada hueco vac    o.";
+  return "Todos los equipos bloqueados. Se han restado 15 puntos por cada hueco vacío.";
 }
 
 
@@ -22525,7 +24008,7 @@ function placeLeagueBet(summonerName, matchId, teamIndex, amount, odds) {
     // Registrar apuesta
     betSheet.appendRow([new Date(), summonerName, matchId, teamIndex, amount, odds, "PENDING"]);
     
-    return { success: true, newBalance: balance - amount, msg: "  Apuesta registrada! Posible ganancia: " + Math.floor(amount * odds) + "          " };
+    return { success: true, newBalance: balance - amount, msg: "🎰 Apuesta registrada! Posible ganancia: " + Math.floor(amount * odds) + " WG Coins" };
   } catch(e) { return { success: false, error: e.message }; }
 }
 
@@ -22568,7 +24051,7 @@ function getLatestGazette() {
 
 
 // ==========================================
-//           RANKING DEL CASINO (LOS M    S RICOS)
+//           RANKING DEL CASINO (LOS MÁS RICOS)
 // ==========================================
 function getCasinoRanking() {
   try {
@@ -22576,7 +24059,7 @@ function getCasinoRanking() {
     var walletSheet = ss.getSheetByName("Liga_Wallets");
     var betSheet = ss.getSheetByName("Liga_Bets");
     
-    if (!walletSheet) return []; // Si nadie ha entrado a    n al casino
+    if (!walletSheet) return []; // Si nadie ha entrado aún al casino
     
     var wallets = walletSheet.getDataRange().getValues();
     var bets = betSheet ? betSheet.getDataRange().getValues() : [];
@@ -22657,14 +24140,14 @@ function payoutLeagueBets(matchId, winningTeamIndex) {
     var bData = betSheet.getDataRange().getValues();
     var wData = walletSheet.getDataRange().getValues();
     
-    // Crear un mapa de las carteras para actualizar r    pido
+    // Crear un mapa de las carteras para actualizar rápido
     var wallets = {};
     for (var i = 1; i < wData.length; i++) {
       wallets[String(wData[i][0]).toLowerCase()] = { row: i + 1, balance: parseFloat(wData[i][1]) };
     }
 
     for (var j = 1; j < bData.length; j++) {
-      // Si la apuesta es de este partido y est     pendiente
+      // Si la apuesta es de este partido y está pendiente
       if (String(bData[j][2]) === String(matchId) && bData[j][6] === "PENDING") {
         var user = String(bData[j][1]).toLowerCase();
         var betTeamIndex = parseInt(bData[j][3]);
@@ -22680,7 +24163,7 @@ function payoutLeagueBets(matchId, winningTeamIndex) {
           }
           betSheet.getRange(j + 1, 7).setValue("WON");
         } else {
-          //        PERDI     
+          // PERDIDO
           betSheet.getRange(j + 1, 7).setValue("LOST");
         }
       }
@@ -22698,7 +24181,7 @@ function resolveWeeklyPickems(matchId, winningTeamIndex) {
     
     var data = sheet.getDataRange().getValues();
     for (var i = 1; i < data.length; i++) {
-      // Si el matchId coincide y a    n no ha sido resuelto (Columna 5 /    ndice 4 está vacía)
+      // Si el matchId coincide y aún no ha sido resuelto (Columna 5 /    ndice 4 está vacía)
       if (String(data[i][2]) === String(matchId) && (data[i][4] === "" || data[i][4] === null)) {
         var userPick = Number(data[i][3]);
         var isCorrect = (userPick === winningTeamIndex);
@@ -22711,11 +24194,20 @@ function resolveWeeklyPickems(matchId, winningTeamIndex) {
 }
 
 // ---------------------------------------------------------
-// 8. HELPERS B    SICOS HTML
+// 8. HELPERS BÁSICOS HTML
 // ---------------------------------------------------------
 function include(filename) {
   return HtmlService.createHtmlOutputFromFile(filename).getContent();
 }
+
+/**
+ * Interruptor del módulo Fantasy Premier. Con false (estado actual):
+ *  - LeagueMenu.html no incluye Fantasy.html (81 KB de HTML/JS que no se carga ni se evalúa) ni muestra su acceso,
+ *  - los activadores payFantasyRound / weeklyFantasyReset / resolveMarketBids salen sin hacer nada,
+ *  - la resolución de partidos no escribe notificaciones en Fantasy_Transactions.
+ * Para reactivarlo: cambiar a true y volver a desplegar.
+ */
+var FANTASY_ENABLED = false;
 
 // === FIN DEL ARCHIVO ===
 // ---------------------------------------------------------
@@ -22806,7 +24298,7 @@ function getNotificationsData() {
         let diff = mDate.getTime() - now.getTime();
         if (diff > 0 && diff < 86400000) {
           let hours = Math.floor(diff / 3600000);
-          notifs.push({ type: 'match', icon: 'âš”ï¸', text: m.names + ' en ' + hours + 'h', time: mDate.toISOString(), priority: 1 });
+          notifs.push({ type: 'match', icon: '⚔️', text: m.names + ' en ' + hours + 'h', time: mDate.toISOString(), priority: 1 });
         }
       }
     });
@@ -22817,19 +24309,19 @@ function getNotificationsData() {
       let tB = tData.teams.find(t => t.id == m.tB);
       let nameA = tA ? tA.name : '?'; let nameB = tB ? tB.name : '?';
       let result = parseInt(m.sA) > parseInt(m.sB) ? nameA + ' gana a ' + nameB : nameB + ' gana a ' + nameA;
-      notifs.push({ type: 'result', icon: 'ðŸ†', text: result + ' (' + m.sA + '-' + m.sB + ')', time: '', priority: 2 });
+      notifs.push({ type: 'result', icon: '🏆', text: result + ' (' + m.sA + '-' + m.sB + ')', time: '', priority: 2 });
     });
 
     // 3. Propuestas de negociación pendientes
     tData.matches.filter(m => m.proposedDate && m.status !== 'COMPLETED').forEach(m => {
-      notifs.push({ type: 'negotiate', icon: 'ðŸ¤', text: 'Propuesta pendiente: ' + m.names, time: m.proposedDate, priority: 1 });
+      notifs.push({ type: 'negotiate', icon: '🤝', text: 'Propuesta pendiente: ' + m.names, time: m.proposedDate, priority: 1 });
     });
   }
 
   // 4. Rachas de equipos
   if (tData && tData.teams) {
     tData.teams.filter(t => Math.abs(t.streak) >= 3).forEach(t => {
-      let emoji = t.streak > 0 ? 'ðŸ”¥' : 'ðŸ§Š';
+      let emoji = t.streak > 0 ? '🔥' : '🧊';
       let txt = t.streak > 0 ? t.name + ' lleva ' + t.streak + ' victorias seguidas!' : t.name + ' en mala racha (' + Math.abs(t.streak) + ' derrotas)';
       notifs.push({ type: 'streak', icon: emoji, text: txt, time: '', priority: 3 });
     });
@@ -22971,9 +24463,14 @@ function addWGCoins(summoner, amount) {
 
 
 // ==========================================================
-// 12. PERIÓDICO SEMANAL IA â€” "EL CHIRINGUITO PREMIER"
+// 12. PERIÓDICO SEMANAL IA — "EL CHIRINGUITO PREMIER"
 // ==========================================================
 function generateWeeklyGazette() {
+  // Antes, si getTournamentStatsForWeb/getTournamentData lanzaban una excepción (p.ej. una hoja
+  // ausente), esta función moría sin devolver nada — y como el botón "GENERAR NUEVO (IA)" del
+  // frontend no tenía withFailureHandler, el admin se quedaba mirando "JOSEP-BOT ESTÁ
+  // REDACTANDO..." para siempre, sin ningún error visible. Ahora SIEMPRE devuelve {success,msg}.
+  try {
   const ss = SpreadsheetApp.getActive();
   const statsData = getTournamentStatsForWeb('ALL');
   const players = statsData.stats || [];
@@ -23010,7 +24507,7 @@ function generateWeeklyGazette() {
   // Clasificación detallada
   let standingsStr = [...tData.teams]
     .sort((a, b) => (b.pts || 0) - (a.pts || 0))
-    .map((t, i) => `${i+1}Âº ${t.name} (${t.w || 0}V-${t.l || 0}D, ${t.pts || 0} pts, racha: ${t.streak || 0})`)
+    .map((t, i) => `${i+1}º ${t.name} (${t.w || 0}V-${t.l || 0}D, ${t.pts || 0} pts, racha: ${t.streak || 0})`)
     .join('\n  ');
 
   // Próximos partidos
@@ -23044,21 +24541,21 @@ Partidos jugados: ${completedMatches.length} | Pendientes: ${pendingMatches.leng
 === INSTRUCCIONES ===
 Genera una edición completa usando EXACTAMENTE estas secciones (mantén los emojis y los títulos en negrita):
 
-ðŸ“º **FLASH DE ÚLTIMA HORA**: [TITULAR impactante y sensacionalista basado en un resultado REAL, más una frase de intro dramática]
+📺 **FLASH DE ÚLTIMA HORA**: [TITULAR impactante y sensacionalista basado en un resultado REAL, más una frase de intro dramática]
 
-ðŸ”¥ **LA NOTICIA BOMBA**: [Destaca el resultado más sorprendente o la paliza de la jornada. Menciona el marcador y nombres reales]
+🔥 **LA NOTICIA BOMBA**: [Destaca el resultado más sorprendente o la paliza de la jornada. Menciona el marcador y nombres reales]
 
-ðŸ¥‡ **EL MEJOR DE LA SEMANA**: [Análisis de ${topScorer ? topScorer.name : 'el top jugador'} con sus estadísticas reales. Por qué es intocable]
+🥇 **EL MEJOR DE LA SEMANA**: [Análisis de ${topScorer ? topScorer.name : 'el top jugador'} con sus estadísticas reales. Por qué es intocable]
 
-ðŸ’« **EL JUGADOR A VIGILAR**: [Destaca a ${topDmg ? topDmg.name : 'el más dañino'} con su DPM real. ¿Por qué nadie le para?]
+💫 **EL JUGADOR A VIGILAR**: [Destaca a ${topDmg ? topDmg.name : 'el más dañino'} con su DPM real. ¿Por qué nadie le para?]
 
-ðŸ’€ **EL FUNERAL**: [Critica con estilo y humor al equipo que peor lo está haciendo: ${coldStreakTeam ? coldStreakTeam.name : (bottomTeam ? bottomTeam.name : 'el colista')}. Sin piedad]
+💀 **EL FUNERAL**: [Critica con estilo y humor al equipo que peor lo está haciendo: ${coldStreakTeam ? coldStreakTeam.name : (bottomTeam ? bottomTeam.name : 'el colista')}. Sin piedad]
 
-ðŸ¤« **EL RUMOR DEL VESTUARIO**: [Inventa un rumor gracioso y creíble: fichaje, rivalidad, conspiración táctica, etc.]
+🤫 **EL RUMOR DEL VESTUARIO**: [Inventa un rumor gracioso y creíble: fichaje, rivalidad, conspiración táctica, etc.]
 
-ðŸ”® **LA PREDICCIÓN DEL MAESTRO**: [Predicción arriesgada y específica sobre el próximo partido ${nextMatch ? '(' + nextMatch.names + ')' : 'importante'}. Da un % de victoria]
+🔮 **LA PREDICCIÓN DEL MAESTRO**: [Predicción arriesgada y específica sobre el próximo partido ${nextMatch ? '(' + nextMatch.names + ')' : 'importante'}. Da un % de victoria]
 
-ðŸŽª **CIERRE DE PROGRAMA**: [Frase final lapidaria al estilo Pedrerol que resuma el estado de la liga]
+🎪 **CIERRE DE PROGRAMA**: [Frase final lapidaria al estilo Pedrerol que resuma el estado de la liga]
 
 REGLAS OBLIGATORIAS:
 - Usa nombres REALES de equipos y jugadores de los datos
@@ -23098,7 +24595,63 @@ REGLAS OBLIGATORIAS:
   }
   gazetteSheet.appendRow([new Date(), gazetteText]);
 
+  // Publicar el resumen semanal (mejores y peores equipos) en Discord
+  try {
+    postGazetteToDiscord_(gazetteText, {
+      topTeam: topTeam, bottomTeam: bottomTeam,
+      hotStreakTeam: hotStreakTeam, coldStreakTeam: coldStreakTeam,
+      topScorer: topScorer, topDmg: topDmg
+    });
+  } catch(e) { Logger.log('Discord Gazette error: ' + e.message); }
+
   return { success: true, content: gazetteText };
+  } catch (e) {
+    Logger.log('ERROR en generateWeeklyGazette: ' + e.message + '\n' + e.stack);
+    return { success: false, msg: 'Error generando el Chiringuito: ' + e.message };
+  }
+}
+
+// ==========================================================
+//  PUBLICACIÓN EN DISCORD DEL PERIÓDICO SEMANAL (CHIRINGUITO)
+//  Resumen de equipos destacados (mejor Y peor) + extracto +
+//  enlace a la web, donde la edición completa vive en
+//  "El Periódico de la Grieta" (misma fuente: AI_GAZETTE).
+// ==========================================================
+function postGazetteToDiscord_(gazetteText, d) {
+  const WEBHOOK = _getDiscordWebhook_('periodico');
+  const WEB_LINK = ScriptApp.getService().getUrl();
+  const COLOR_TEAL = 0x0AC8B9;
+
+  // Extracto: la primera sección del texto (separadas por línea en blanco) a modo de teaser.
+  let excerpt = String(gazetteText || '').split('\n\n')[0] || '';
+  if (excerpt.length > 350) excerpt = excerpt.slice(0, 347) + '…';
+
+  const worstTeam = d.coldStreakTeam || d.bottomTeam;
+  const fields = [];
+  if (d.topTeam) fields.push({ name: '🏆 Líder de la Semana', value: '**' + d.topTeam.name + '** (' + (d.topTeam.w||0) + 'V-' + (d.topTeam.l||0) + 'D, ' + (d.topTeam.pts||0) + ' pts)', inline: true });
+  if (worstTeam) {
+    const streakTxt = (d.coldStreakTeam && d.coldStreakTeam.streak) ? ' (' + Math.abs(d.coldStreakTeam.streak) + ' derrotas seguidas)' : '';
+    fields.push({ name: '💀 El Farolillo Rojo', value: '**' + worstTeam.name + '**' + streakTxt, inline: true });
+  }
+  if (d.hotStreakTeam) fields.push({ name: '🔥 Equipo en Racha', value: '**' + d.hotStreakTeam.name + '** (' + d.hotStreakTeam.streak + ' victorias seguidas)', inline: true });
+  if (d.topScorer) fields.push({ name: '🥇 Jugador de la Semana', value: '**' + d.topScorer.name + '** (' + (d.topScorer.team||'') + ', ' + (d.topScorer.points||0) + ' pts)', inline: true });
+  fields.push({ name: '📰 Edición completa', value: '[Léela en El Periódico de la Grieta](' + WEB_LINK + ')', inline: false });
+
+  const payload = {
+    username: '📰 Chiringuito Premier',
+    avatar_url: 'https://i.imgur.com/M0k3y3N.png',
+    content: '📰 **NUEVA EDICIÓN DEL CHIRINGUITO PREMIER** — el resumen semanal de la Grieta ya está aquí.',
+    embeds: [{
+      title: '📰 EL PERIÓDICO DE LA GRIETA — Resumen Semanal',
+      color: COLOR_TEAL,
+      description: excerpt,
+      fields: fields,
+      footer: { text: 'Wargods Premier League • Chiringuito Premier • IA Analytics' },
+      timestamp: new Date().toISOString()
+    }]
+  };
+
+  _discordPost_(WEBHOOK, payload);
 }
 
 // === PLANTILLA DE RESPALDO DEL CHIRINGUITO (sin IA) ===
@@ -23136,38 +24689,38 @@ function buildGazetteTemplate_(d) {
   }
 
   let secciones = [];
-  secciones.push(`ðŸ“º **FLASH DE ÚLTIMA HORA**\n${pick([
+  secciones.push(`📺 **FLASH DE ÚLTIMA HORA**\n${pick([
     `¡PARÓN GENERAL! **${lider}** ha puesto la liga patas arriba y nadie habla de otra cosa.`,
     `¡ATENCIÓN! Lo que ha pasado esta jornada en la Wargods Premier no estaba en el guion de nadie.`,
     `¡SE ROMPE LA GRIETA! **${lider}** manda, pero esto está más caliente que nunca.`
   ])}`);
 
-  secciones.push(`ðŸ”¥ **LA NOTICIA BOMBA**\n${bombazo}`);
+  secciones.push(`🔥 **LA NOTICIA BOMBA**\n${bombazo}`);
 
-  secciones.push(`ðŸ¥‡ **EL MEJOR DE LA SEMANA**\n${pick([
+  secciones.push(`🥇 **EL MEJOR DE LA SEMANA**\n${pick([
     `**${crack}** (${crackTeam}) es INTOCABLE. ${crackPts} puntos que lo colocan en otra dimensión. El resto, a verlo por la tele.`,
     `Quítense el sombrero ante **${crack}**. Con ${crackPts} puntos está jugando a un nivel que asusta. ${crackTeam} tiene un diamante.`
   ])}`);
 
-  secciones.push(`ðŸ’« **EL JUGADOR A VIGILAR**\n${pick([
+  secciones.push(`💫 **EL JUGADOR A VIGILAR**\n${pick([
     `**${bomber}** es una máquina de hacer daño: ${bomberDpm} DPM de media. Cuando se enciende, no hay tanque que lo aguante.`,
     `Ojo con **${bomber}** y sus ${bomberDpm} DPM. Si os toca enfrentaros a él, mejor banearle lo que más le guste.`
   ])}`);
 
-  secciones.push(`ðŸ’€ **EL FUNERAL**\n${pick([
+  secciones.push(`💀 **EL FUNERAL**\n${pick([
     `Y ahora, el drama: **${colista}**. Lo de este equipo es de psicólogo. ${d.coldStreakTeam ? Math.abs(d.coldStreakTeam.streak) + ' derrotas seguidas' : 'Sin rumbo'}. La afición ya pide explicaciones.`,
     `Pobre **${colista}**. Da penita verlos. Necesitan un milagro, un cambio de coach, o directamente un exorcismo. Sin acritud... bueno, con un poco.`
   ])}`);
 
-  secciones.push(`ðŸ¤« **EL RUMOR DEL VESTUARIO**\n${pick([
+  secciones.push(`🤫 **EL RUMOR DEL VESTUARIO**\n${pick([
     `Me llega que en **${lider}** no todo es tan bonito como parece. Dicen que el éxito ha subido egos. ¿Habrá guerra interna? El tiempo dirá...`,
     `Fuentes cercanas aseguran que **${crack}** está siendo tanteado por equipos rivales. ¿Bombazo de fichaje a la vista? Yo solo cuento lo que sé.`,
     `Se rumorea una rivalidad personal en el vestuario de **${colista}**. Cuando se pierde, los trapos sucios salen a la luz...`
   ])}`);
 
-  secciones.push(`ðŸ”® **LA PREDICCIÓN DEL MAESTRO**\n${prediccion}`);
+  secciones.push(`🔮 **LA PREDICCIÓN DEL MAESTRO**\n${prediccion}`);
 
-  secciones.push(`ðŸŽª **CIERRE DE PROGRAMA**\n${pick([
+  secciones.push(`🎪 **CIERRE DE PROGRAMA**\n${pick([
     `Esto es la Wargods Premier, donde un día eres leyenda y al siguiente, meme. ¡Hasta la próxima edición!`,
     `Y recuerden: en esta liga no se rinde NADIE hasta que el Nexo cae. Buenas noches y buena suerte.`,
     `La grieta nunca duerme, y este Chiringuito tampoco. ¡Nos vemos en la próxima jornada, campeones!`
@@ -23245,13 +24798,13 @@ function submitWeeklyPickem(summonerName, matchId, teamIdx) {
           // Actualizar en vez de duplicar
           sheet.getRange(i + 1, 4).setValue(teamIdx);
           sheet.getRange(i + 1, 1).setValue(new Date());
-          return { success: true, msg: 'âœ… Predicción actualizada!' };
+          return { success: true, msg: '✅ Predicción actualizada!' };
         }
       }
     }
 
     sheet.appendRow([new Date(), summonerName, matchId, teamIdx, '', 0]);
-    return { success: true, msg: 'âœ… ¡Predicción registrada! Buena suerte.' };
+    return { success: true, msg: '✅ ¡Predicción registrada! Buena suerte.' };
   } catch(e) { return { success: false, msg: 'Error: ' + e.message }; }
   finally { lock.releaseLock(); }
 }
@@ -23360,7 +24913,7 @@ function getPlayerComparison(playerA, playerB) {
 
 
 // ==========================================================
-// 15. MURO DE TRASH TALK â€” "EL VESTUARIO"
+// 15. MURO DE TRASH TALK — "EL VESTUARIO"
 // ==========================================================
 function getTrashTalkMessages() {
   const ss = SpreadsheetApp.getActive();
@@ -23428,11 +24981,11 @@ function postTrashTalkMessage(author, message) {
           if (now - ts < 3600000) recentCount++;
         }
       }
-      if (recentCount >= 3) return { success: false, msg: 'â³ Máximo 3 mensajes por hora. Espera un poco.' };
+      if (recentCount >= 3) return { success: false, msg: '⏳ Máximo 3 mensajes por hora. Espera un poco.' };
     }
 
     sheet.appendRow([new Date(), author, message]);
-    return { success: true, msg: 'ðŸ’¬ ¡Mensaje publicado en El Vestuario!' };
+    return { success: true, msg: '💬 ¡Mensaje publicado en El Vestuario!' };
   } catch(e) { return { success: false, msg: 'Error: ' + e.message }; }
   finally { lock.releaseLock(); }
 }
@@ -23449,7 +25002,7 @@ function addHighlight(data) {
     sheet.appendRow(['Fecha', 'MatchNames', 'Jugador', 'Tipo', 'Descripcion']);
   }
   sheet.appendRow([new Date(), data.matchNames || '', data.player || '', data.type || 'EPIC', data.desc || '']);
-  return { success: true, msg: 'ðŸŽ¬ Momento épico registrado!' };
+  return { success: true, msg: '🎬 Momento épico registrado!' };
 }
 
 function getHighlights() {
@@ -23588,16 +25141,16 @@ function getBattlePassRewards(currentLevel) {
   for (let lvl = 5; lvl <= 50; lvl += 5) {
     let unlocked = currentLevel >= lvl;
     let reward = { level: lvl, unlocked: unlocked };
-    if (lvl === 5) { reward.name = 'ðŸ¥‰ Bronce'; reward.desc = '250 WG Coins'; }
-    else if (lvl === 10) { reward.name = 'ðŸ¥ˆ Plata'; reward.desc = '500 WG Coins + Título "Veterano"'; }
-    else if (lvl === 15) { reward.name = 'ðŸ¥‡ Oro'; reward.desc = '750 WG Coins'; }
-    else if (lvl === 20) { reward.name = 'ðŸ’Ž Diamante'; reward.desc = '1000 WG Coins + Badge Exclusivo'; }
-    else if (lvl === 25) { reward.name = 'ðŸ‘‘ Rey'; reward.desc = '1500 WG Coins + Título "Leyenda"'; }
-    else if (lvl === 30) { reward.name = 'âš¡ Ascendido'; reward.desc = '2000 WG Coins'; }
-    else if (lvl === 35) { reward.name = 'ðŸŒŸ Estelar'; reward.desc = '2500 WG Coins + Borde Dorado'; }
-    else if (lvl === 40) { reward.name = 'ðŸ”¥ Infernal'; reward.desc = '3000 WG Coins'; }
-    else if (lvl === 45) { reward.name = 'ðŸŒ€ Dimensional'; reward.desc = '4000 WG Coins + Título "Dios"'; }
-    else if (lvl === 50) { reward.name = 'ðŸ† WARGOD'; reward.desc = '5000 WG Coins + Nombre Dorado'; }
+    if (lvl === 5) { reward.name = '🥉 Bronce'; reward.desc = '250 WG Coins'; }
+    else if (lvl === 10) { reward.name = '🥈 Plata'; reward.desc = '500 WG Coins + Título "Veterano"'; }
+    else if (lvl === 15) { reward.name = '🥇 Oro'; reward.desc = '750 WG Coins'; }
+    else if (lvl === 20) { reward.name = '💎 Diamante'; reward.desc = '1000 WG Coins + Badge Exclusivo'; }
+    else if (lvl === 25) { reward.name = '👑 Rey'; reward.desc = '1500 WG Coins + Título "Leyenda"'; }
+    else if (lvl === 30) { reward.name = '⚡ Ascendido'; reward.desc = '2000 WG Coins'; }
+    else if (lvl === 35) { reward.name = '🌟 Estelar'; reward.desc = '2500 WG Coins + Borde Dorado'; }
+    else if (lvl === 40) { reward.name = '🔥 Infernal'; reward.desc = '3000 WG Coins'; }
+    else if (lvl === 45) { reward.name = '🌀 Dimensional'; reward.desc = '4000 WG Coins + Título "Dios"'; }
+    else if (lvl === 50) { reward.name = '🏆 WARGOD'; reward.desc = '5000 WG Coins + Nombre Dorado'; }
     rewards.push(reward);
   }
   return rewards;
@@ -23633,6 +25186,59 @@ function importRoflJsonUI() {
     '<button onclick="google.script.run.withSuccessHandler(google.script.host.close).processRoflJson(document.getElementById(\'jsonInput\').value)">Importar</button>'
   ).setWidth(400).setHeight(250);
   SpreadsheetApp.getUi().showModalDialog(html, 'Importar ROFL JSON');
+}
+
+function _extractRoflRawStats_(participant) {
+  const excludedKeys = {
+    ID: true,
+    NAME: true,
+    PUUID: true,
+    RIOT_ID_GAME_NAME: true,
+    RIOT_ID_TAG_LINE: true,
+    SKIN: true,
+    SUMMONER_ID: true
+  };
+  const stats = {};
+  Object.keys(participant || {}).forEach(function(key) {
+    if (excludedKeys[key] || !/^(?:[A-Z][A-Z0-9_]*|Missions_[A-Za-z0-9_]+|20\d{2}_)/.test(key)) return;
+    const value = participant[key];
+    if (value === null || ['string', 'number', 'boolean'].indexOf(typeof value) !== -1) {
+      stats[key] = value;
+    }
+  });
+  return stats;
+}
+
+function _getRoflTeamInfo_(participants, teamId) {
+  const totals = {};
+  (participants || []).forEach(function(p) {
+    const id = String(p.teamId || p.TEAM || 0);
+    if (!totals[id]) totals[id] = { dragons: 0, barons: 0, heralds: 0, hordes: 0, towers: 0, inhibitors: 0, elders: 0 };
+    const t = totals[id];
+    t.dragons += Number(p.dragonKills || p.DRAGON_KILLS || 0);
+    t.barons += Number(p.baronKills || p.BARON_KILLS || 0);
+    t.heralds += Number(p.heraldKills || p.RIFT_HERALD_KILLS || 0);
+    t.hordes += Number(p.grubKills || p.HORDE_KILLS || 0);
+    t.towers += Number(p.turretKills || p.TURRETS_KILLED || 0);
+    t.inhibitors += Number(p.inhibKills || p.BARRACKS_KILLED || 0);
+    t.elders += Number(p.elderDragonKills || p.ELDER_DRAGON_KILLS || 0);
+  });
+  const mine = totals[String(teamId || 0)] || {};
+  const enemy = Object.keys(totals).find(function(id) { return id !== String(teamId || 0); });
+  const theirs = enemy ? totals[enemy] : {};
+  return {
+    dragonsCount: mine.dragons || 0,
+    baronCount: mine.barons || 0,
+    heraldCount: mine.heralds || 0,
+    hordeCount: mine.hordes || 0,
+    towerCount: mine.towers || 0,
+    inhibitorCount: mine.inhibitors || 0,
+    elderPresent: (mine.elders || 0) > 0,
+    enemyDragons: theirs.dragons || 0,
+    enemyBarons: theirs.barons || 0,
+    enemyHeralds: theirs.heralds || 0,
+    enemyHorde: theirs.hordes || 0
+  };
 }
 
 function processRoflJson(jsonStr) {
@@ -23689,11 +25295,7 @@ function processRoflJson(jsonStr) {
           }
         };
 
-        const teamInfo = {
-          dragonsCount: 0, baronCount: 0, heraldCount: 0, hordeCount: 0,
-          towerCount: 0, inhibitorCount: 0, elderPresent: false,
-          enemyDragons: 0, enemyBarons: 0, enemyHeralds: 0, enemyHorde: 0
-        };
+        const teamInfo = _getRoflTeamInfo_(data.participants, tid);
 
         const pointsObj = computePointsDetailed(
           mockP, data.participants, durationMin,
@@ -23716,7 +25318,15 @@ function processRoflJson(jsonStr) {
           totalDamageDealtToChampions: p.totalDamageDealtToChampions,
           goldEarned: p.goldEarned,
           visionScore: p.visionScore,
+          gameVersion: data.gameVersion || '',
           totalMinionsKilled: p.totalMinionsKilled,
+          laneCs: Number(p.laneCs || 0),
+          goldSpent: Number(p.goldSpent || p.GOLD_SPENT || 0),
+          totalDamageDealt: Number(p.totalDamageDealt || p.TOTAL_DAMAGE_DEALT || 0),
+          totalDamageDealtToEpicMonsters: Number(p.totalDamageDealtToEpicMonsters || p.TOTAL_DAMAGE_DEALT_TO_EPIC_MONSTERS || 0),
+          magicDamageDealtToChampions: Number(p.magicDamageDealtToChampions || p.MAGIC_DAMAGE_DEALT_TO_CHAMPIONS || 0),
+          physicalDamageDealtToChampions: Number(p.physicalDamageDealtToChampions || p.PHYSICAL_DAMAGE_DEALT_TO_CHAMPIONS || 0),
+          trueDamageDealtToChampions: Number(p.trueDamageDealtToChampions || p.TRUE_DAMAGE_DEALT_TO_CHAMPIONS || 0),
           // Estadísticas calculadas por minuto
           csMin: p.csMin || parseFloat((p.totalMinionsKilled / Math.max(1, durationMin)).toFixed(2)),
           gpm: p.gpm || Math.round(p.goldEarned / Math.max(1, durationMin)),
@@ -23727,15 +25337,41 @@ function processRoflJson(jsonStr) {
           dmgObj: parseInt(p.TOTAL_DAMAGE_DEALT_TO_OBJECTIVES || p.dmgObj || 0),
           dmgTurrets: parseInt(p.TOTAL_DAMAGE_DEALT_TO_TURRETS || p.TOTAL_DAMAGE_DEALT_TO_BUILDINGS || p.dmgTurrets || 0),
           dmgTaken: parseInt(p.TOTAL_DAMAGE_TAKEN || p.dmgTaken || p.totalDamageTaken || 0),
+          damageSelfMitigated: parseInt(p.TOTAL_DAMAGE_SELF_MITIGATED || p.damageSelfMitigated || 0),
+          totalHealsOnTeammates: parseInt(p.TOTAL_HEAL_ON_TEAMMATES || p.totalHealsOnTeammates || 0),
+          timeCCingOthers: parseInt(p.TIME_CCING_OTHERS || p.timeCCingOthers || 0),
+          neutralCs: parseInt(p.NEUTRAL_MINIONS_KILLED || p.neutralCs || 0),
+          jungleCs: p.jungleCs != null ? Number(p.jungleCs) : Number(p.NEUTRAL_MINIONS_KILLED_YOUR_JUNGLE || 0) + Number(p.NEUTRAL_MINIONS_KILLED_ENEMY_JUNGLE || 0),
+          plates: parseInt(p.Missions_TurretPlatesDestroyed || p.plates || 0),
+          firstBloodKill: p.firstBloodKill == null ? null : p.firstBloodKill === true,
+          firstTowerKill: p.firstTowerKill == null ? null : p.firstTowerKill === true,
+          totalHeal: Number(p.totalHeal || p.TOTAL_HEAL || 0),
           pinks: parseInt(p.VISION_WARDS_BOUGHT_IN_GAME || p.pinks || p.controlWards || 0),
           controlWards: parseInt(p.VISION_WARDS_BOUGHT_IN_GAME || p.controlWards || 0),
+          sightWardsBoughtInGame: Number(p.sightWardsBoughtInGame || p.SIGHT_WARDS_BOUGHT_IN_GAME || 0),
           wardsKilled: parseInt(p.WARD_KILLED || p.wardsKilled || 0),
           wardsPlaced: parseInt(p.WARD_PLACED || p.wardsPlaced || 0),
-          epicMonsters: parseInt(p.RIFT_HERALD_KILLS || 0) + parseInt(p.DRAGON_KILLS || 0) + parseInt(p.BARON_KILLS || 0),
+          timeSpentDead: Number(p.timeSpentDead || p.TOTAL_TIME_SPENT_DEAD || 0),
+          totalTimeCrowdControlDealt: Number(p.totalTimeCrowdControlDealt || p.TOTAL_TIME_CROWD_CONTROL_DEALT || 0),
+          totalTimeCrowdControlDealtToChampions: Number(p.totalTimeCrowdControlDealtToChampions || p.TOTAL_TIME_CROWD_CONTROL_DEALT_TO_CHAMPIONS || 0),
+          damageTakenFromChampions: Number(p.damageTakenFromChampions || p.TOTAL_DAMAGE_TAKEN_FROM_CHAMPIONS || 0),
+          damageTakenFromBuildings: Number(p.damageTakenFromBuildings || p.TOTAL_DAMAGE_TAKEN_FROM_BUILDINGS || 0),
+          totalDamageShieldedOnTeammates: Number(p.totalDamageShieldedOnTeammates || p.TOTAL_DAMAGE_SHIELDED_ON_TEAMMATES || 0),
+          roflRawStats: _extractRoflRawStats_(p),
+          epicMonsters: Number(p.epicMonsters || parseInt(p.RIFT_HERALD_KILLS || 0) + parseInt(p.DRAGON_KILLS || 0) + parseInt(p.BARON_KILLS || 0) + parseInt(p.HORDE_KILLS || 0)),
+          turretKills: Number(p.turretKills || p.TURRETS_KILLED || 0),
+          dragonKills: Number(p.dragonKills || p.DRAGON_KILLS || 0),
+          baronKills: Number(p.baronKills || p.BARON_KILLS || 0),
+          heraldKills: Number(p.heraldKills || p.RIFT_HERALD_KILLS || 0),
+          grubKills: Number(p.grubKills || p.HORDE_KILLS || 0),
+          inhibKills: Number(p.inhibKills || p.BARRACKS_KILLED || p.INHIBITORS_KILLED || 0),
           pentas: parseInt(p.PENTA_KILLS || p.pentaKills || 0),
+          doubleKills: Number(p.doubleKills || p.DOUBLE_KILLS || 0),
+          tripleKills: Number(p.tripleKills || p.TRIPLE_KILLS || 0),
+          quadKills: Number(p.quadKills || p.QUAD_KILLS || 0),
           // Items y hechizos
-          items: [p.ITEM0, p.ITEM1, p.ITEM2, p.ITEM3, p.ITEM4, p.ITEM5, p.ITEM6].filter(x => x).map(Number),
-          spells: [p.SUMMONER_SPELL_1, p.SUMMONER_SPELL_2].filter(x => x).map(Number)
+          items: [p.ITEM0, p.ITEM1, p.ITEM2, p.ITEM3, p.ITEM4, p.ITEM5, p.ITEM6].map(x => Number(x || 0)),
+          spells: [p.SUMMONER_SPELL_1, p.SUMMONER_SPELL_2].map(x => Number(x || 0))
         };
         
         const jsonStats = JSON.stringify(enrichedStats);
@@ -23769,7 +25405,7 @@ function processRoflJson(jsonStr) {
 }
 
 // ==========================================================
-// ðŸŽ² SISTEMA DE JUEGOS DE CASINO (WALL STREET)
+// 🎲 SISTEMA DE JUEGOS DE CASINO (WALL STREET)
 // ==========================================================
 
 function checkAndDeductBalance(summoner, amount, reason) {
@@ -23917,7 +25553,7 @@ function pokerStartGame() {
   } finally { lock.releaseLock(); }
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ SYSTEM TIE-BREAKER HELPER (v25.0) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ───────────────── SYSTEM TIE-BREAKER HELPER (v25.0) ───────────────── */
 function sortTeamsHelper(teams, matches) {
   if (!teams || teams.length <= 1) return teams;
   
@@ -24081,17 +25717,9 @@ function getPendingTournamentMatches(divisionFilter) {
 // processRoflJsonBackend: Processes ROFL JSON from the web portal modal
 // Works for both single game and Bo3 series
 // ---------------------------------------------------------------------------
-function processRoflJsonBackend(jsonStr, adminKey) {
-  try {
-    var _cfgSheet = SpreadsheetApp.getActive().getSheetByName('CONFIG');
-    var _cfgData = _cfgSheet ? _cfgSheet.getDataRange().getValues() : [];
-    var _adminRow = _cfgData.find(function(r) { return r[0] === 'admin_password'; });
-    var _adminPw = _adminRow ? String(_adminRow[1]).trim() : null;
-    if (!_adminPw || adminKey !== _adminPw) {
-      return { success: false, msg: 'â›” Acceso denegado. Solo el administrador puede importar archivos ROFL.' };
-    }
-  } catch(e) {
-    return { success: false, msg: 'â›” Error verificando permisos: ' + e.message };
+function processRoflJsonBackend_(jsonStr, adminKey) {
+  if (!checkAdminPassword(adminKey)) {
+    return { success: false, msg: '⛔ Acceso denegado. Solo el administrador puede importar archivos ROFL.' };
   }
   try {
     var data = JSON.parse(jsonStr);
@@ -24104,7 +25732,7 @@ function processRoflJsonBackend(jsonStr, adminKey) {
     var tTeamsSheet   = ss.getSheetByName('TOURNAMENT_TEAMS');
     var playersSheet  = ss.getSheetByName('PLAYERS');
 
-    // â”€â”€ SERIES MODE (Bo3) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── SERIES MODE (Bo3) ──────────────────────────────────────────────────────────
     if (data.seriesMode === true && Array.isArray(data.games) && data.games.length > 0) {
       var tMatchId = String(data.tournamentMatchId || '').trim();
       if (!tMatchId) return { success: false, msg: 'Falta el ID del partido de torneo.' };
@@ -24131,7 +25759,7 @@ function processRoflJsonBackend(jsonStr, adminKey) {
       }
     }
 
-    // â”€â”€ SINGLE GAME MODE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── SINGLE GAME MODE ──────────────────────────────────────────────
     var tMatchId = String(data.tournamentMatchId || '').trim();
     var gameMatchId = tMatchId ? ('ROFL_' + tMatchId + '_G1_' + Date.now().toString().slice(-4)) : ('ROFL_' + Date.now().toString().slice(-6));
     var result = processRoflSingleGame_(data, gameMatchId);
@@ -24155,7 +25783,7 @@ function processRoflJsonBackend(jsonStr, adminKey) {
 // processRoflJsonForPlayer: Permite a jugadores del roster importar su ROFL
 // sin contraseña admin — verifica que el nick está en el roster del partido
 // ---------------------------------------------------------------------------
-function processRoflJsonForPlayer(jsonStr, matchId, callerNick) {
+function processRoflJsonForPlayer_(jsonStr, matchId, callerNick, skipRosterCheck = false) {
   try {
     const ss   = SpreadsheetApp.getActive();
     const tMS  = ss.getSheetByName('TOURNAMENT_MATCHES');
@@ -24184,7 +25812,7 @@ function processRoflJsonForPlayer(jsonStr, matchId, callerNick) {
 
     const caller = String(callerNick || '').trim().toLowerCase().split('#')[0].trim();
     const isAllowed = caller && fullRoster.some(r => r === caller || caller.startsWith(r) || r.startsWith(caller));
-    if (!isAllowed) {
+    if (!skipRosterCheck && !isAllowed) {
       return { success: false, msg: '⛔ Tu nick "' + callerNick + '" no está en el roster de este partido.\nContacta con el admin si hay un error en el roster.' };
     }
 
@@ -24243,10 +25871,7 @@ function processRoflSingleGame_(data, overrideMatchId) {
     teamKills[tid] = (teamKills[tid] || 0) + (p.kills || 0);
   });
 
-  // â”€â”€ Datos a NIVEL DE PARTIDA (timeline y eventos vienen del parser ROFL) â”€â”€
-  // NOTA: un .rofl NO contiene datos minuto a minuto reales; el parser genera
-  // una ESTIMACIÓN a partir del oro final. Lo persistimos para que el acta
-  // pinte los gráficos, marcado como estimación (isEstimated).
+  // El oro minuto a minuto se estima desde los totales finales; el statsJson no incluye tiempos de eventos.
   var parts = data.participants || [];
   var gameGoldTimeline = null;
   var gameEventsList = null;
@@ -24261,18 +25886,21 @@ function processRoflSingleGame_(data, overrideMatchId) {
     var u = String(r || '').toUpperCase();
     if (u === 'MIDDLE' || u === 'MID') return 'MID';
     if (u === 'BOTTOM' || u === 'BOT' || u === 'ADC') return 'ADC';
-    if (u === 'UTILITY' || u === 'SUPPORT' || u === 'SUPP') return 'SUP';
+    if (u === 'UTILITY' || u === 'SUPPORT' || u === 'SUPP' || u === 'SUP') return 'SUP';
     if (u === 'JUNGLE' || u === 'JNG' || u === 'JGL') return 'JGL';
-    return 'TOP';
+    if (u === 'TOP') return 'TOP';
+    return '';
   };
   var gameWinStats = {
     gold: { TOP:0, JGL:0, MID:0, ADC:0, SUP:0 },
     dmg:  { TOP:0, JGL:0, MID:0, ADC:0, SUP:0 },
+    jungleCs: 0,
     towers: 0, dragons: 0, barons: 0, inhibs: 0
   };
   var gameLosStats = {
     gold: { TOP:0, JGL:0, MID:0, ADC:0, SUP:0 },
     dmg:  { TOP:0, JGL:0, MID:0, ADC:0, SUP:0 },
+    jungleCs: 0,
     towers: 0, dragons: 0, barons: 0, inhibs: 0
   };
   parts.forEach(function(p) {
@@ -24281,36 +25909,55 @@ function processRoflSingleGame_(data, overrideMatchId) {
     var bucket = isWin ? gameWinStats : gameLosStats;
     if (bucket.gold[rk] !== undefined) bucket.gold[rk] += Number(p.goldEarned || 0);
     if (bucket.dmg[rk]  !== undefined) bucket.dmg[rk]  += Number(p.totalDamageDealtToChampions || 0);
+    if (rk === 'JGL') bucket.jungleCs += Number(p.jungleCs != null ? p.jungleCs : (p.neutralCs || p.neutralMinionsKilled || 0));
     bucket.towers  += Number(p.turretKills  || p.TURRETS_KILLED  || 0);
     bucket.dragons += Number(p.dragonKills  || p.DRAGON_KILLS    || 0);
     bucket.barons  += Number(p.baronKills   || p.BARON_KILLS     || 0);
     bucket.inhibs  += Number(p.inhibKills   || p.BARRACKS_KILLED || p.INHIBITORS_KILLED || 0);
   });
 
+  var teamObjectiveInfo = {};
+  parts.forEach(function(p) {
+    var teamId = String(p.teamId || 0);
+    if (!teamObjectiveInfo[teamId]) teamObjectiveInfo[teamId] = _getRoflTeamInfo_(parts, teamId);
+  });
+
   var importedCount = 0;
   var winnerSide = null;
 
-  (data.participants || []).forEach(function(p) {
+  (data.participants || []).forEach(function(p, _pIdx) {
     try {
       var tid = p.teamId || 0;
       var totalTeamKills = teamKills[tid] || 1;
       var kpReal = ((p.kills + p.assists) / Math.max(1, totalTeamKills));
 
       var mockP = {
+        ...p,
         championName: p.championName, teamId: p.teamId, win: p.win,
         kills: p.kills, deaths: p.deaths, assists: p.assists,
         totalDamageDealtToChampions: p.totalDamageDealtToChampions,
         goldEarned: p.goldEarned, visionScore: p.visionScore,
+        totalDamageDealtToObjectives: p.dmgObj,
+        totalDamageDealtToTurrets: p.dmgTurrets,
+        totalDamageDealtToEpicMonsters: p.totalDamageDealtToEpicMonsters,
+        totalDamageTaken: p.dmgTaken,
+        damageSelfMitigated: p.damageSelfMitigated,
+        totalHeal: p.totalHeal,
+        totalHealsOnTeammates: p.totalHealsOnTeammates,
+        totalDamageShieldedOnTeammates: p.totalDamageShieldedOnTeammates,
+        timeCCingOthers: p.timeCCingOthers,
+        firstBloodKill: p.firstBloodKill,
+        firstTowerKill: p.firstTowerKill,
+        wardsPlaced: p.wardPlaced,
+        wardsKilled: p.wardKilled,
+        visionWardsBoughtInGame: p.pinks,
+        turretPlatesTaken: p.plates,
         challenges: {
           damagePerMinute: p.totalDamageDealtToChampions / Math.max(1, durationMin),
           killParticipation: kpReal, maxGoldDeficit: 0
         }
       };
-      var teamInfo = {
-        dragonsCount:0,baronCount:0,heraldCount:0,hordeCount:0,
-        towerCount:0,inhibitorCount:0,elderPresent:false,
-        enemyDragons:0,enemyBarons:0,enemyHeralds:0,enemyHorde:0
-      };
+      var teamInfo = teamObjectiveInfo[String(tid)] || _getRoflTeamInfo_(parts, tid);
 
       var pointsObj = computePointsDetailed(
         mockP, data.participants, durationMin,
@@ -24327,16 +25974,27 @@ function processRoflSingleGame_(data, overrideMatchId) {
         kills: p.kills, deaths: p.deaths, assists: p.assists,
         totalDamageDealtToChampions: p.totalDamageDealtToChampions,
         goldEarned: p.goldEarned, visionScore: p.visionScore,
+        gameVersion: data.gameVersion || '',
         totalMinionsKilled: p.totalMinionsKilled,
         neutralCs: Number(p.neutralCs || p.neutralMinionsKilled || 0),
+        jungleCs: Number(p.jungleCs != null ? p.jungleCs : (p.neutralCs || p.neutralMinionsKilled || 0)),
         laneCs:    Number(p.laneCs    || 0),
+        goldSpent: Number(p.goldSpent || p.GOLD_SPENT || 0),
+        totalDamageDealt: Number(p.totalDamageDealt || p.TOTAL_DAMAGE_DEALT || 0),
+        totalDamageDealtToEpicMonsters: Number(p.totalDamageDealtToEpicMonsters || p.TOTAL_DAMAGE_DEALT_TO_EPIC_MONSTERS || 0),
         epicMonsters: Number(p.epicMonsters || 0),
         totalHeal: Number(p.totalHeal || 0),
+        totalHealsOnTeammates: Number(p.totalHealsOnTeammates || p.TOTAL_HEAL_ON_TEAMMATES || 0),
         totalDamageShieldedOnTeammates: Number(p.totalDamageShieldedOnTeammates || 0),
-        damageSelfMitigated: Number(p.damageSelfMitigated || 0),
+        damageSelfMitigated: Number(p.damageSelfMitigated || p.TOTAL_DAMAGE_SELF_MITIGATED || 0),
         timeCCingOthers: Number(p.timeCCingOthers || 0),
-        firstBloodKill: p.firstBloodKill || false,
-        firstTowerKill: p.firstTowerKill || false,
+        firstBloodKill: p.firstBloodKill == null ? null : p.firstBloodKill === true,
+        firstTowerKill: p.firstTowerKill == null ? null : p.firstTowerKill === true,
+        timeSpentDead: Number(p.timeSpentDead || p.TOTAL_TIME_SPENT_DEAD || 0),
+        totalTimeCrowdControlDealt: Number(p.totalTimeCrowdControlDealt || p.TOTAL_TIME_CROWD_CONTROL_DEALT || 0),
+        totalTimeCrowdControlDealtToChampions: Number(p.totalTimeCrowdControlDealtToChampions || p.TOTAL_TIME_CROWD_CONTROL_DEALT_TO_CHAMPIONS || 0),
+        damageTakenFromChampions: Number(p.damageTakenFromChampions || p.TOTAL_DAMAGE_TAKEN_FROM_CHAMPIONS || 0),
+        damageTakenFromBuildings: Number(p.damageTakenFromBuildings || p.TOTAL_DAMAGE_TAKEN_FROM_BUILDINGS || 0),
         magicDamageDealtToChampions: Number(p.magicDamageDealtToChampions || 0),
         physicalDamageDealtToChampions: Number(p.physicalDamageDealtToChampions || 0),
         trueDamageDealtToChampions: Number(p.trueDamageDealtToChampions || 0),
@@ -24345,11 +26003,12 @@ function processRoflSingleGame_(data, overrideMatchId) {
         dpm:   p.dpm   || Math.round((p.totalDamageDealtToChampions||0) / Math.max(1, durationMin)),
         vspm:  p.vspm  || parseFloat(((p.visionScore||0) / Math.max(1, durationMin)).toFixed(2)),
         kp: parseFloat((kpReal * 100).toFixed(1)),
-        // â”€â”€ Datos avanzados del ROFL (ya traducidos a camelCase por el parser) â”€â”€
+        // ── Datos avanzados del ROFL (ya traducidos a camelCase por el parser) ──
         // Daño avanzado — Number() preserva los 0 válidos (fix bug falsy)
         dmgObj:     Number(p.dmgObj     || 0),
         dmgTurrets: Number(p.dmgTurrets || 0),
         dmgTaken:   Number(p.dmgTaken   || 0),
+        roflRawStats: _extractRoflRawStats_(p),
         // Objetivos individuales (necesarios para contar torres/dragones por equipo)
         turretKills: Number(p.turretKills || 0),
         dragonKills: Number(p.dragonKills || 0),
@@ -24360,8 +26019,10 @@ function processRoflSingleGame_(data, overrideMatchId) {
         // Visión
         pinks:        Number(p.pinks      || 0),
         controlWards: Number(p.pinks      || 0),
+        sightWardsBoughtInGame: Number(p.sightWardsBoughtInGame || p.SIGHT_WARDS_BOUGHT_IN_GAME || 0),
         wardsPlaced:  Number(p.wardPlaced || 0),
         wardsKilled:  Number(p.wardKilled || 0),
+        plates: Number(p.plates || p.turretPlatesTaken || 0),
         visionWardsBoughtInGame: Number(p.pinks || 0),
         // Multi-kills
         pentas:      Number(p.pentas      || p.pentaKills || 0),
@@ -24372,12 +26033,13 @@ function processRoflSingleGame_(data, overrideMatchId) {
         // Compatibilidad Salón de la Fama
         damageTaken:      Number(p.dmgTaken || 0),
         totalDamageTaken: Number(p.dmgTaken || 0),
-        items: p.items || [], spells: p.spells || [],
-        // â”€â”€ Datos a nivel de partida para los gráficos del acta (ESTIMADOS) â”€â”€
-        goldTimeline: gameGoldTimeline || null,
-        eventsList:   gameEventsList || null,
-        winStats:     gameWinStats,
-        losStats:     gameLosStats,
+        items: p.items || [0,1,2,3,4,5,6].map(function(i) { return Number(p['ITEM' + i] || 0); }),
+        spells: p.spells || [Number(p.SUMMONER_SPELL_1 || 0), Number(p.SUMMONER_SPELL_2 || 0)],
+        // ── Datos a nivel de partida para los gráficos del acta (ESTIMADOS) ──
+        goldTimeline: (_pIdx === 0 ? (gameGoldTimeline || null) : null), // datos de partida: solo en la 1ª fila (antes se repetían en las ~10 filas)
+        eventsList:   (_pIdx === 0 ? (gameEventsList || null) : null),
+        winStats:     (_pIdx === 0 ? gameWinStats : null),
+        losStats:     (_pIdx === 0 ? gameLosStats : null),
         isEstimated:  true
       };
 
@@ -24407,7 +26069,7 @@ function processRoflSingleGame_(data, overrideMatchId) {
 }
 
 // =========================================================
-// ðŸ§ª FUNCIÓN DE DIAGNÓSTICO
+// 🧪 FUNCIÓN DE DIAGNÓSTICO
 // =========================================================
 function pingServer() {
   try {
@@ -24420,7 +26082,7 @@ function pingServer() {
 }
 
 // =========================================================
-// ðŸŽ¯ SOLO-AGENT SYSTEM â€” MERCADO DE JUGADORES LFT
+// 🎯 SOLO-AGENT SYSTEM — MERCADO DE JUGADORES LFT
 // =========================================================
 
 /**
@@ -24487,8 +26149,10 @@ function registerSoloAgent(data) {
     return { ok: false, error: 'Servidor ocupado, reintenta en un momento.' };
   }
   try {
-    if (!data || !data.nickname || !data.role_main || !data.elo_current) {
-      return { ok: false, error: 'Faltan campos obligatorios (nickname, rol principal y elo actual).' };
+    // Coach/Analista son roles de "staff": no juegan bajo un elo de ranked, así que no lo exigimos.
+    const isStaffRole = ['COACH', 'ANALYST'].indexOf(String(data && data.role_main || '').toUpperCase()) !== -1;
+    if (!data || !data.nickname || !data.role_main || (!data.elo_current && !isStaffRole)) {
+      return { ok: false, error: 'Faltan campos obligatorios (nickname, rol principal' + (isStaffRole ? '' : ' y elo actual') + ').' };
     }
 
     const sheet = getSoloAgentSheet_();
@@ -24501,7 +26165,7 @@ function registerSoloAgent(data) {
         const active = existing[i][10];
         const isActive = !(active === false || active === 'false' || active === 0 || active === 'FALSE');
         if (isActive && String(existing[i][0]).trim().toLowerCase() === nickLower) {
-          return { ok: false, error: 'âš ï¸  Ya existe un perfil activo con ese nickname. Edítalo desde la web o pide ayuda a un admin.' };
+          return { ok: false, error: '⚠ï¸  Ya existe un perfil activo con ese nickname. Edítalo desde la web o pide ayuda a un admin.' };
         }
       }
     }
@@ -24521,9 +26185,9 @@ function registerSoloAgent(data) {
       true
     ]);
 
-    return { ok: true, msg: 'âœ… Perfil publicado. ¡Ya eres visible para todos los equipos!' };
+    return { ok: true, msg: '✅ Perfil publicado. ¡Ya eres visible para todos los equipos!' };
   } catch (e) {
-    return { ok: false, error: 'âŒ Error al guardar: ' + e.message };
+    return { ok: false, error: '❌ Error al guardar: ' + e.message };
   } finally {
     try { lock.releaseLock(); } catch (e) {}
   }
@@ -24542,7 +26206,7 @@ function deactivateSoloAgent(nickname) {
     for (let i = 0; i < data.length; i++) {
       if (String(data[i][0]).trim().toLowerCase() === nickLower) {
         sheet.getRange(i + 2, 11).setValue(false);
-        return { ok: true, msg: 'ðŸ—‘ï¸ Perfil eliminado del tablón.' };
+        return { ok: true, msg: '🗑️ Perfil eliminado del tablón.' };
       }
     }
     return { ok: false, error: 'No se encontró ese nickname.' };
@@ -24566,7 +26230,8 @@ function updateSoloAgent(data) {
     const sheet = getSoloAgentSheet_();
     const row = parseInt(data.rowIndex);
     if (!row || row < 2) return { ok: false, error: 'Indice de fila invalido.' };
-    if (!data.nickname || !data.role_main || !data.elo_current) {
+    const isStaffRole = ['COACH', 'ANALYST'].indexOf(String(data.role_main || '').toUpperCase()) !== -1;
+    if (!data.nickname || !data.role_main || (!data.elo_current && !isStaffRole)) {
       return { ok: false, error: 'Faltan campos obligatorios.' };
     }
     sheet.getRange(row, 1).setValue(String(data.nickname).trim().substring(0, 40));
@@ -24586,18 +26251,18 @@ function updateSoloAgent(data) {
 
 
 /* ==========================================================
-   MÓDULO DE RECLUTAMIENTO â€” BACKEND (Code.js)
+   MÓDULO DE RECLUTAMIENTO — BACKEND (Code.js)
    
    Añadir estas funciones a tu Code.js existente.
    Requiere crear las hojas:
-     Â· LFT_TEAMS      (A: timestamp, B: teamName, C: division, D: roles, E: eloMin, F: discord, G: desc)
-     Â· SCRIM_POOL     (A: timestamp, B: nick, C: division, D: roleMain, E: roleSec, F: timeSlot, G: discord, H: scrimDate)
-     Â· SCRIM_TEAMS    (A: timestamp, B: teamName, C: division, D: timeSlot, E: discord, F: players, G: scrimDate, H: boType)
+     · LFT_TEAMS      (A: timestamp, B: teamName, C: division, D: roles, E: eloMin, F: discord, G: desc)
+     · SCRIM_POOL     (A: timestamp, B: nick, C: division, D: roleMain, E: roleSec, F: timeSlot, G: discord, H: scrimDate)
+     · SCRIM_TEAMS    (A: timestamp, B: teamName, C: division, D: timeSlot, E: discord, F: players, G: scrimDate, H: boType)
    ========================================================== */
 
 
 /* ----------------------------------------------------------
-   LFT TEAMS â€” Equipos buscando jugadores
+   LFT TEAMS — Equipos buscando jugadores
 ---------------------------------------------------------- */
 
 /**
@@ -24673,7 +26338,7 @@ function getLftTeams() {
 
 
 /* ----------------------------------------------------------
-   SCRIM POOL â€” Jugadores individuales para inhouses
+   SCRIM POOL — Jugadores individuales para inhouses
 ---------------------------------------------------------- */
 
 /**
@@ -24784,7 +26449,7 @@ function getScrimPool() {
 
 
 /* ----------------------------------------------------------
-   SCRIM TEAMS â€” Equipos completos buscando rival (5v5)
+   SCRIM TEAMS — Equipos completos buscando rival (5v5)
 ---------------------------------------------------------- */
 
 /**
@@ -24896,8 +26561,8 @@ function setupReclutamientoSheets() {
   });
 
   const msg = created.length > 0
-    ? 'âœ… Hojas creadas: ' + created.join(', ')
-    : 'â„¹ï¸ Todas las hojas ya existían.';
+    ? '✅ Hojas creadas: ' + created.join(', ')
+    : 'ℹ️ Todas las hojas ya existían.';
 
   Logger.log(msg);
 
@@ -24906,7 +26571,7 @@ function setupReclutamientoSheets() {
   try {
     SpreadsheetApp.getUi().alert(msg);
   } catch (uiErr) {
-    // Contexto sin UI (trigger, web app, etc.) â€” el log es suficiente.
+    // Contexto sin UI (trigger, web app, etc.) — el log es suficiente.
     Logger.log('UI no disponible en este contexto: ' + uiErr.message);
   }
 
@@ -24918,15 +26583,16 @@ function setupReclutamientoSheets() {
    MÓDULO RECLUTAMIENTO — BORRADO DE POSTS
 ================================================================= */
 
+/**
+ * Comprobación única de clave de admin para que la clave de sesión funcione
+ * igual en todas las funciones administrativas.
+ */
+function isAdminKey_(adminKey) {
+  return !!adminKey && checkAdminPassword(adminKey);
+}
+
 function _checkAdminOrAuthor_(adminKey, requesterNick, storedValue) {
-  try {
-    const cfg = SpreadsheetApp.getActive().getSheetByName('CONFIG');
-    if (cfg) {
-      const cfgData = cfg.getDataRange().getValues();
-      const row = cfgData.find(r => r[0] === 'admin_password');
-      if (row && String(row[1]).trim() && adminKey === String(row[1]).trim()) return true;
-    }
-  } catch(e) {}
+  if (isAdminKey_(adminKey)) return true;
   if (requesterNick && storedValue &&
       String(requesterNick).trim().toLowerCase() === String(storedValue).trim().toLowerCase()) return true;
   return false;
@@ -25059,7 +26725,7 @@ function sendScrimDiscordNotification(type, data) {
    MÓDULO: BOLSA DE EQUIPOS — TEAM POOL
    Hoja requerida: TEAM_POOL
    Columnas: A=Timestamp  B=Name  C=Server  D=Division  E=AvgElo
-             F=Captain    G=Discord  H=Opgg  I=Logo  J=Desc  K=Active
+             F=Captain  G=Discord  H=Opgg  I=Logo  J=Desc  K=Active
 ================================================================= */
 
 /**
@@ -25190,29 +26856,21 @@ function getTeamPool() {
 }
 
 /**
- * Elimina (soft-delete) un equipo de la bolsa.
- * Solo el capitán (por Discord o nombre) o un admin pueden borrar.
+ * Elimina (soft-delete) un equipo de la bolsa. SOLO ADMIN.
  * Llamado desde: confirmDelete() en LeagueMenu.html cuando type==='team-pool'
  */
 function deleteTeamPool(data) {
   try {
+    if (!data || !isAdminKey_(data.adminKey)) {
+      return { success: false, error: '⛔ Acceso denegado. Solo administradores pueden borrar equipos de la bolsa.' };
+    }
+
     const ss = SpreadsheetApp.getActive();
     const sheet = ss.getSheetByName('TEAM_POOL');
     if (!sheet) return { success: false, error: 'Hoja no encontrada.' };
 
     const row = parseInt(data.rowIndex);
     if (!row || row < 2) return { success: false, error: 'Índice inválido.' };
-
-    const rowData = sheet.getRange(row, 1, 1, 11).getValues()[0];
-    const storedName    = String(rowData[1]  || '').trim();
-    const storedDiscord = String(rowData[6]  || '').trim();
-    const storedCaptain = String(rowData[5]  || '').trim();
-
-    const ok = _checkAdminOrAuthor_(data.adminKey, data.requesterNick, storedDiscord)
-            || _checkAdminOrAuthor_(data.adminKey, data.requesterNick, storedCaptain)
-            || _checkAdminOrAuthor_(data.adminKey, data.requesterNick, storedName);
-
-    if (!ok) return { success: false, error: 'No tienes permisos. Introduce el Discord del capitán, su nickname o el nombre del equipo exacto.' };
 
     // Soft-delete: marcar Active = false en columna K (índice 11)
     sheet.getRange(row, 11).setValue(false);
@@ -25230,7 +26888,7 @@ function deleteTeamPool(data) {
  */
 function updateTeamPool(data) {
   try {
-    if (!checkAdminPassword(data.adminKey)) {
+    if (!isAdminKey_(data.adminKey)) {
       return { success: false, error: '⛔ Acceso denegado. Clave de administrador incorrecta.' };
     }
 
@@ -25262,6 +26920,1112 @@ function updateTeamPool(data) {
   }
 }
 
+/* ==========================================================
+   LOGOS DE EQUIPO (solo admin) · subida a Google Drive
+   - El frontend redimensiona la imagen (≈256px) y la envía en base64.
+   - Se guarda en la carpeta Drive "WPL_Logos" (enlace público de solo lectura)
+     y en la hoja solo queda la URL.
+   - Requiere autorización de Drive: tras publicar, ejecutar cualquier función
+     una vez desde el editor y aceptar el permiso.
+   ========================================================== */
+var LOGO_FOLDER_NAME = 'WPL_Logos';
+var LOGO_MAX_BYTES = 400 * 1024;
+var LOGO_MIME_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+
+function authorizeTeamLogoDrive() {
+  _getLogoFolder_();
+}
+
+function _getLogoFolder_() {
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('LOGO_FOLDER_ID');
+  if (id) {
+    try { return DriveApp.getFolderById(id); } catch (e) { /* carpeta borrada: se recrea */ }
+  }
+  var it = DriveApp.getFoldersByName(LOGO_FOLDER_NAME);
+  var folder = it.hasNext() ? it.next() : DriveApp.createFolder(LOGO_FOLDER_NAME);
+  props.setProperty('LOGO_FOLDER_ID', folder.getId());
+  return folder;
+}
+
+/**
+ * Sube un logo a Drive y devuelve su URL pública.
+ * @param {string} adminKey
+ * @param {string} base64   contenido en base64 (admite prefijo "data:...;base64,")
+ * @param {string} mime     image/png | image/jpeg | image/webp
+ * @param {string} fileName nombre base (se sanea)
+ */
+function uploadTeamLogo(adminKey, base64, mime, fileName) {
+  if (!isAdminKey_(adminKey)) return { success: false, error: '⛔ Acceso denegado. Solo administradores.' };
+  try {
+    return _storeTeamLogo_(base64, mime, fileName);
+  } catch (e) {
+    return { success: false, error: '❌ Error al subir el logo: ' + e.message };
+  }
+}
+
+function _storeTeamLogo_(base64, mime, fileName) {
+  mime = String(mime || '').toLowerCase();
+  var ext = LOGO_MIME_EXT[mime];
+  if (!ext) return { success: false, error: 'Formato no permitido. Usa PNG, JPG o WEBP.' };
+
+  var b64 = String(base64 || '');
+  var comma = b64.indexOf(',');
+  if (b64.indexOf('data:') === 0 && comma !== -1) b64 = b64.substring(comma + 1);
+  if (!b64) return { success: false, error: 'Imagen vacía.' };
+  if (b64.length * 0.75 > LOGO_MAX_BYTES) return { success: false, error: 'La imagen supera 400 KB. Reduce su tamaño.' };
+
+  var safe = String(fileName || 'logo').replace(/\.[a-z0-9]+$/i, '').replace(/[^a-zA-Z0-9_-]+/g, '_').substring(0, 40) || 'logo';
+  var name = safe + '_' + new Date().getTime() + '.' + ext;
+  var blob = Utilities.newBlob(Utilities.base64Decode(b64), mime, name);
+
+  var file = _getLogoFolder_().createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  var id = file.getId();
+  return { success: true, fileId: id, url: 'https://drive.google.com/thumbnail?id=' + id + '&sz=w256' };
+}
+
+function uploadCaptainTeamLogo(teamId, pin, base64, mime, fileName) {
+  var found = _findTeamRow_(teamId);
+  if (!found) return { success: false, error: 'Equipo no encontrado.' };
+  var row = found.data[found.idx];
+  if (String(row[7] || '').toUpperCase() === 'DROPPED') return { success: false, error: 'El equipo está retirado.' };
+  if (!_isValidTeamPin_(pin) || _normalizeStoredTeamPin_(row[10]) !== String(pin).trim()) {
+    return { success: false, error: 'PIN incorrecto.' };
+  }
+  try {
+    return _storeTeamLogo_(base64, mime, fileName);
+  } catch (e) {
+    return { success: false, error: '❌ Error al subir el logo: ' + e.message };
+  }
+}
+
+/**
+ * Cambia el logo de un equipo YA creado en la liga (TOURNAMENT_TEAMS columna J).
+ * @param {string} adminKey
+ * @param {string} teamId
+ * @param {string} url     URL https del logo (p. ej. la devuelta por uploadTeamLogo)
+ */
+function setTournamentTeamLogo(adminKey, teamId, url) {
+  if (!isAdminKey_(adminKey)) return { success: false, error: '⛔ Acceso denegado. Solo administradores.' };
+  try {
+    url = String(url || '').trim();
+    if (url && !/^https:\/\//i.test(url)) return { success: false, error: 'La URL del logo debe empezar por https://' };
+    if (url.length > 400) return { success: false, error: 'URL demasiado larga.' };
+
+    var sheet = SpreadsheetApp.getActive().getSheetByName('TOURNAMENT_TEAMS');
+    if (!sheet) return { success: false, error: 'Hoja TOURNAMENT_TEAMS no encontrada.' };
+    var data = sheet.getDataRange().getValues();
+    for (var i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(teamId).trim()) {
+        sheet.getRange(i + 1, 10).setValue(url); // columna J = Logo
+        if (typeof invalidateDashboardCache_ === 'function') invalidateDashboardCache_();
+        return { success: true, msg: '✅ Logo actualizado.' };
+      }
+    }
+    return { success: false, error: 'Equipo no encontrado.' };
+  } catch (e) {
+    return { success: false, error: '❌ ' + e.message };
+  }
+}
+
+/* ==========================================================
+   PERFIL DE EQUIPO · edición, cambios de roster y baja (solo admin)
+   ========================================================== */
+
+/** Localiza la fila de un equipo en TOURNAMENT_TEAMS. Devuelve { sheet, data, idx } (idx = índice en data) o null. */
+function _findTeamRow_(teamId) {
+  var sheet = SpreadsheetApp.getActive().getSheetByName('TOURNAMENT_TEAMS');
+  if (!sheet || sheet.getLastRow() < 2) return null;
+  _ensureTeamProfileCols_(sheet);
+  var data = sheet.getDataRange().getValues();
+  for (var i = 1; i < data.length; i++) {
+    if (String(data[i][0]).trim() === String(teamId).trim()) return { sheet: sheet, data: data, idx: i };
+  }
+  return null;
+}
+
+function getPublicTeamCaptainProfile(teamId) {
+  try {
+    var found = _findTeamRow_(teamId);
+    if (!found) return { success: false, error: 'Equipo no encontrado.' };
+    var row = found.data[found.idx];
+    var headers = found.data[0].map(function (header) {
+      return String(header || '').toLowerCase().replace(/[^a-z]/g, '');
+    });
+    var captainCol = headers.indexOf('captain');
+    var discordCol = headers.indexOf('captaindiscord');
+    var profile = _teamProfileFromRow_(row);
+    var captain = String(captainCol >= 0 ? row[captainCol] || '' : profile.captain).trim();
+    var captainDiscord = String(discordCol >= 0 ? row[discordCol] || '' : profile.captainDiscord).trim();
+    if (!captain || !captainDiscord) {
+      var poolContact = _getTeamPoolContactByName_(row[1]);
+      captain = captain || poolContact.captain;
+      captainDiscord = captainDiscord || poolContact.discord;
+    }
+    return {
+      success: true,
+      captain: captain,
+      captainDiscord: captainDiscord
+    };
+  } catch (e) {
+    return { success: false, error: '❌ ' + e.message };
+  }
+}
+
+function _getTeamPoolContactByName_(teamName) {
+  var sheet = SpreadsheetApp.getActive().getSheetByName('TEAM_POOL');
+  if (!sheet || sheet.getLastRow() < 2) return { captain: '', discord: '' };
+  var rows = sheet.getDataRange().getValues();
+  var headers = rows[0].map(function (header) {
+    return String(header || '').toLowerCase().replace(/[^a-z]/g, '');
+  });
+  var nameCol = headers.indexOf('name');
+  var captainCol = headers.indexOf('captain');
+  var discordCol = headers.indexOf('discord');
+  if (nameCol < 0) return { captain: '', discord: '' };
+  var teamKey = _normDiv_(teamName);
+  for (var i = rows.length - 1; i > 0; i--) {
+    if (_normDiv_(rows[i][nameCol]) !== teamKey) continue;
+    var contact = {
+      captain: captainCol < 0 ? '' : String(rows[i][captainCol] || '').trim(),
+      discord: discordCol < 0 ? '' : String(rows[i][discordCol] || '').trim()
+    };
+    if (contact.captain || contact.discord) return contact;
+  }
+  return { captain: '', discord: '' };
+}
+
+function _getTournamentPhase_() {
+  var sheet = SpreadsheetApp.getActive().getSheetByName('TOURNAMENT_INFO');
+  if (!sheet || sheet.getLastRow() < 2) return 'COMPETITION';
+  var rows = sheet.getRange(1, 1, sheet.getLastRow(), 2).getValues();
+  for (var i = 0; i < rows.length; i++) {
+    if (String(rows[i][0]).trim() === 'Phase') {
+      var phase = String(rows[i][1] || '').trim().toUpperCase();
+      return phase === 'PREPARATION' ? 'PREPARATION' : 'COMPETITION';
+    }
+  }
+  return 'COMPETITION';
+}
+
+function _writeTournamentPhase_(phase) {
+  var sheet = SpreadsheetApp.getActive().getSheetByName('TOURNAMENT_INFO');
+  if (!sheet) throw new Error('Hoja TOURNAMENT_INFO no encontrada.');
+  var rows = sheet.getRange(1, 1, Math.max(sheet.getLastRow(), 1), 2).getValues();
+  for (var i = 0; i < rows.length; i++) {
+    if (String(rows[i][0]).trim() === 'Phase') {
+      sheet.getRange(i + 1, 2).setValue(phase);
+      return;
+    }
+  }
+  sheet.appendRow(['Phase', phase]);
+}
+
+function _normalizeStoredTeamPin_(value) {
+  var pin = String(value == null ? '' : value).trim();
+  if (!/^\d{1,4}$/.test(pin)) return '';
+  return pin.length === 4 ? pin : ('0000'.substring(0, 4 - pin.length) + pin);
+}
+
+function _isValidTeamPin_(pin) {
+  return /^\d{4}$/.test(String(pin == null ? '' : pin).trim());
+}
+
+function _ensureTeamProfileRequestsSheet_() {
+  var ss = SpreadsheetApp.getActive();
+  var sheet = ss.getSheetByName('TEAM_PROFILE_REQUESTS') || ss.insertSheet('TEAM_PROFILE_REQUESTS');
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, 8).setValues([[
+      'RequestID', 'CreatedAt', 'TeamID', 'TeamName', 'Payload', 'Status', 'DecisionAt', 'DecisionBy'
+    ]]).setFontWeight('bold');
+  }
+  return sheet;
+}
+
+function getTeamProfileEditAccess(teamId, pin) {
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(10000); }
+  catch (e) { return { success: false, error: '⏳ Servidor ocupado, reintenta.' }; }
+  try {
+    var found = _findTeamRow_(teamId);
+    if (!found) return { success: false, error: 'Equipo no encontrado.' };
+    var row = found.data[found.idx];
+    if (String(row[7] || '').toUpperCase() === 'DROPPED') return { success: false, error: 'El equipo está retirado.' };
+    var phase = _getTournamentPhase_();
+    var storedPin = _normalizeStoredTeamPin_(row[10]);
+    var suppliedPin = String(pin || '').trim();
+    var pinCreated = false;
+    if (!_isValidTeamPin_(suppliedPin)) return { success: false, error: 'El PIN debe tener exactamente 4 dígitos.' };
+    if (!storedPin) {
+      if (phase !== 'PREPARATION') return { success: false, error: 'El equipo aún no tiene PIN. Pide a un administrador que lo configure.' };
+      for (var i = 1; i < found.data.length; i++) {
+        if (i !== found.idx && _normalizeStoredTeamPin_(found.data[i][10]) === suppliedPin) {
+          return { success: false, error: 'Ese PIN ya está en uso por otro equipo.' };
+        }
+      }
+      found.sheet.getRange(found.idx + 1, 11).setNumberFormat('@').setValue(suppliedPin);
+      storedPin = suppliedPin;
+      pinCreated = true;
+    }
+    if (storedPin !== suppliedPin) return { success: false, error: 'PIN incorrecto.' };
+    var profile = _teamProfileFromRow_(row);
+    return {
+      success: true,
+      phase: phase,
+      pinCreated: pinCreated,
+      team: {
+        id: row[0],
+        name: String(row[1] || ''),
+        logo: String(row[9] || ''),
+        roster: String(row[8] || ''),
+        initialRoster: profile.initialRoster,
+        captain: profile.captain,
+        captainDiscord: profile.captainDiscord
+      }
+    };
+  } catch (e) {
+    return { success: false, error: '❌ ' + e.message };
+  } finally {
+    try { lock.releaseLock(); } catch (e2) {}
+  }
+}
+
+function updateTeamProfileByCaptain(teamId, pin, data) {
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(10000); }
+  catch (e) { return { success: false, error: '⏳ Servidor ocupado, reintenta.' }; }
+  try {
+    var found = _findTeamRow_(teamId);
+    if (!found) return { success: false, error: 'Equipo no encontrado.' };
+    var row = found.data[found.idx];
+    if (String(row[7] || '').toUpperCase() === 'DROPPED') return { success: false, error: 'El equipo está retirado.' };
+    if (_normalizeStoredTeamPin_(row[10]) !== String(pin || '').trim() || !_isValidTeamPin_(pin)) {
+      return { success: false, error: 'PIN incorrecto.' };
+    }
+    var changes = data || {};
+    var profileData = {};
+    ['name', 'logo', 'roster', 'initialRoster', 'captain', 'captainDiscord'].forEach(function (key) {
+      if (changes[key] !== undefined) profileData[key] = changes[key];
+    });
+    if (!Object.keys(profileData).length) return { success: false, error: 'No hay cambios para guardar.' };
+    if (profileData.name !== undefined) {
+      profileData.name = String(profileData.name).trim().substring(0, 40);
+      if (!profileData.name) return { success: false, error: 'El nombre no puede estar vacío.' };
+      for (var n = 1; n < found.data.length; n++) {
+        if (n !== found.idx && _normDiv_(found.data[n][1]) === _normDiv_(profileData.name)) {
+          return { success: false, error: 'Ya existe otro equipo con ese nombre.' };
+        }
+      }
+    }
+    if (profileData.logo !== undefined) {
+      profileData.logo = String(profileData.logo).trim();
+      if (profileData.logo && !/^https:\/\//i.test(profileData.logo)) return { success: false, error: 'La URL del logo debe empezar por https://' };
+      if (profileData.logo.length > 400) return { success: false, error: 'URL del logo demasiado larga.' };
+    }
+    var rosterKeys = ['roster', 'initialRoster'];
+    for (var k = 0; k < rosterKeys.length; k++) {
+      var key = rosterKeys[k];
+      if (profileData[key] === undefined) continue;
+      var players = Array.isArray(profileData[key])
+        ? profileData[key].map(function (player) { return String(player).trim(); }).filter(Boolean)
+        : _splitRoster_(profileData[key]);
+      if (players.length > TEAM_INITIAL_SIZE) {
+        return { success: false, error: 'Cada plantilla admite como máximo ' + TEAM_INITIAL_SIZE + ' jugadores.' };
+      }
+      profileData[key] = players;
+    }
+
+    var phase = _getTournamentPhase_();
+    if (phase === 'PREPARATION') {
+      var saved = _applyTeamProfileUpdate_(teamId, profileData);
+      if (saved.success) saved.msg = '✅ Perfil actualizado durante la preparación.';
+      return saved;
+    }
+
+    var requests = _ensureTeamProfileRequestsSheet_();
+    var requestRows = requests.getLastRow() > 1
+      ? requests.getRange(2, 1, requests.getLastRow() - 1, 8).getValues()
+      : [];
+    var requestId = '';
+    for (var i = 0; i < requestRows.length; i++) {
+      if (String(requestRows[i][2]) === String(teamId) && String(requestRows[i][5]) === 'PENDING') {
+        requestId = String(requestRows[i][0]);
+        requests.getRange(i + 2, 4, 1, 2).setValues([[String(row[1] || ''), JSON.stringify(profileData)]]);
+        break;
+      }
+    }
+    if (!requestId) {
+      requestId = Utilities.getUuid();
+      requests.appendRow([requestId, new Date(), teamId, String(row[1] || ''), JSON.stringify(profileData), 'PENDING', '', '']);
+    }
+    return { success: true, pending: true, msg: '✅ Solicitud enviada. Los cambios se aplicarán cuando un administrador los valide.' };
+  } catch (e) {
+    return { success: false, error: '❌ ' + e.message };
+  } finally {
+    try { lock.releaseLock(); } catch (e2) {}
+  }
+}
+
+function getTournamentPhaseStatus(adminKey) {
+  if (!isAdminKey_(adminKey)) return { success: false, error: '⛔ Acceso denegado.' };
+  var teams = SpreadsheetApp.getActive().getSheetByName('TOURNAMENT_TEAMS');
+  var rows = teams && teams.getLastRow() > 1 ? teams.getRange(2, 1, teams.getLastRow() - 1, 11).getValues() : [];
+  var count = 0, withPin = 0;
+  rows.forEach(function (row) {
+    if (!row[0] || !String(row[1] || '').trim()) return;
+    count++;
+    if (_normalizeStoredTeamPin_(row[10])) withPin++;
+  });
+  var requests = SpreadsheetApp.getActive().getSheetByName('TEAM_PROFILE_REQUESTS');
+  var pending = 0;
+  if (requests && requests.getLastRow() > 1) {
+    requests.getRange(2, 6, requests.getLastRow() - 1, 1).getValues().forEach(function (row) {
+      if (String(row[0]) === 'PENDING') pending++;
+    });
+  }
+  return { success: true, phase: _getTournamentPhase_(), teams: count, teamsWithPin: withPin, pending: pending };
+}
+
+function startTournamentCompetition(adminKey) {
+  if (!isAdminKey_(adminKey)) return { success: false, error: '⛔ Acceso denegado.' };
+  var status = getTournamentPhaseStatus(adminKey);
+  if (!status.success) return status;
+  if (status.phase !== 'PREPARATION') return { success: false, error: 'La competición ya está iniciada.' };
+  if (!status.teams || status.teamsWithPin !== status.teams) {
+    return { success: false, error: 'Todos los equipos deben configurar su PIN antes de iniciar la competición (' + status.teamsWithPin + '/' + status.teams + ').' };
+  }
+  _writeTournamentPhase_('COMPETITION');
+  invalidateDashboardCache_();
+  return { success: true, msg: '🏁 Competición iniciada. El calendario de enfrentamientos ya está activo.' };
+}
+
+function getPendingTeamProfileChanges(adminKey) {
+  if (!isAdminKey_(adminKey)) return { success: false, error: '⛔ Acceso denegado.' };
+  var sheet = _ensureTeamProfileRequestsSheet_();
+  var requests = [];
+  if (sheet.getLastRow() > 1) {
+    sheet.getRange(2, 1, sheet.getLastRow() - 1, 8).getValues().forEach(function (row) {
+      if (String(row[5]) !== 'PENDING') return;
+      requests.push({
+        id: String(row[0]),
+        createdAt: row[1] ? new Date(row[1]).toISOString() : '',
+        teamId: row[2],
+        teamName: String(row[3] || ''),
+        payload: _parseJsonSafe_(row[4], {}),
+        current: (function () {
+          var found = _findTeamRow_(row[2]);
+          if (!found) return null;
+          var team = found.data[found.idx];
+          var profile = _teamProfileFromRow_(team);
+          var poolContact = _getTeamPoolContactByName_(team[1]);
+          return {
+            name: String(team[1] || ''),
+            logo: String(team[9] || ''),
+            roster: profile.roster,
+            initialRoster: profile.initialRoster,
+            captain: profile.captain || poolContact.captain,
+            captainDiscord: profile.captainDiscord || poolContact.discord
+          };
+        })()
+      });
+    });
+  }
+  return { success: true, requests: requests };
+}
+
+function resolveTeamProfileChange(adminKey, requestId, approve) {
+  if (!isAdminKey_(adminKey)) return { success: false, error: '⛔ Acceso denegado.' };
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(10000); }
+  catch (e) { return { success: false, error: '⏳ Servidor ocupado, reintenta.' }; }
+  try {
+    var sheet = SpreadsheetApp.getActive().getSheetByName('TEAM_PROFILE_REQUESTS');
+    if (!sheet || sheet.getLastRow() < 2) return { success: false, error: 'No hay solicitudes pendientes.' };
+    var rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 8).getValues();
+    for (var i = 0; i < rows.length; i++) {
+      if (String(rows[i][0]) !== String(requestId) || String(rows[i][5]) !== 'PENDING') continue;
+      if (approve) {
+        var saved = _applyTeamProfileUpdate_(rows[i][2], _parseJsonSafe_(rows[i][4], {}));
+        if (!saved.success) return saved;
+      }
+      sheet.getRange(i + 2, 6, 1, 3).setValues([[
+        approve ? 'APPROVED' : 'REJECTED',
+        new Date(),
+        'admin'
+      ]]);
+      invalidateDashboardCache_();
+      return { success: true, msg: approve ? '✅ Cambios aprobados y aplicados.' : 'Solicitud rechazada.' };
+    }
+    return { success: false, error: 'Solicitud pendiente no encontrada.' };
+  } catch (e) {
+    return { success: false, error: '❌ ' + e.message };
+  } finally {
+    try { lock.releaseLock(); } catch (e2) {}
+  }
+}
+
+/**
+ * Edita los datos de un equipo de la liga. Solo se modifican los campos presentes en `data`:
+ *   name, logo (https o vacío), initialRoster (máx. 9, array o texto), roster (plantilla actual),
+ *   discordRole, pin, changesLeft (0-2), captain (Riot ID), captainDiscord.
+ * Si se cambia el nombre, se actualiza también la columna de nombres de TOURNAMENT_MATCHES.
+ */
+function updateTeamProfile(adminKey, teamId, data) {
+  if (!isAdminKey_(adminKey)) return { success: false, error: '⛔ Acceso denegado. Solo administradores.' };
+  return _applyTeamProfileUpdate_(teamId, data);
+}
+
+function _applyTeamProfileUpdate_(teamId, data) {
+  data = data || {};
+  try {
+    var found = _findTeamRow_(teamId);
+    if (!found) return { success: false, error: 'Equipo no encontrado.' };
+    var sheet = found.sheet, row = found.data[found.idx], r = found.idx + 1;
+    var profile = _teamProfileFromRow_(row);
+
+    if (data.name !== undefined) {
+      var newName = String(data.name).trim().substring(0, 40);
+      if (!newName) return { success: false, error: 'El nombre no puede estar vacío.' };
+      var oldName = String(row[1]).trim();
+      if (newName !== oldName) {
+        for (var i = 1; i < found.data.length; i++) {
+          if (i !== found.idx && _normDiv_(found.data[i][1]) === _normDiv_(newName)) {
+            return { success: false, error: 'Ya existe otro equipo con ese nombre.' };
+          }
+        }
+        sheet.getRange(r, 2).setValue(newName);
+        // Las etiquetas (SEASON_BADGES) van por nombre: que sigan al equipo tras el cambio
+        try {
+          var badgeSheet = SpreadsheetApp.getActive().getSheetByName('SEASON_BADGES');
+          if (badgeSheet && badgeSheet.getLastRow() > 1) {
+            var bnames = badgeSheet.getRange(2, 2, badgeSheet.getLastRow() - 1, 1).getValues();
+            var bchanged = false;
+            bnames.forEach(function(b) { if (_normDiv_(b[0]) === _normDiv_(oldName)) { b[0] = newName; bchanged = true; } });
+            if (bchanged) badgeSheet.getRange(2, 2, bnames.length, 1).setValues(bnames);
+          }
+        } catch (eb) { /* las etiquetas no deben bloquear el renombrado */ }
+        // Mantener coherente la columna TeamNames ("A vs B") de los partidos
+        var tm = SpreadsheetApp.getActive().getSheetByName('TOURNAMENT_MATCHES');
+        if (tm && tm.getLastRow() > 1) {
+          var md = tm.getRange(2, 1, tm.getLastRow() - 1, 10).getValues();
+          var upd = [], touched = false;
+          md.forEach(function(m) {
+            var names = String(m[9] || '').split(' vs ');
+            if (names.length === 2) {
+              if (String(m[3]).trim() === String(teamId).trim()) { names[0] = newName; touched = true; }
+              if (String(m[4]).trim() === String(teamId).trim()) { names[1] = newName; touched = true; }
+            }
+            upd.push([names.join(' vs ')]);
+          });
+          if (touched) tm.getRange(2, 10, upd.length, 1).setValues(upd);
+        }
+      }
+    }
+
+    if (data.logo !== undefined) {
+      var logo = String(data.logo).trim();
+      if (logo && !/^https:\/\//i.test(logo)) return { success: false, error: 'La URL del logo debe empezar por https://' };
+      if (logo.length > 400) return { success: false, error: 'URL del logo demasiado larga.' };
+      sheet.getRange(r, 10).setValue(logo);
+    }
+
+    if (data.initialRoster !== undefined) {
+      var init = Array.isArray(data.initialRoster) ? data.initialRoster.map(function(p) { return String(p).trim(); }).filter(Boolean) : _splitRoster_(data.initialRoster);
+      if (init.length > TEAM_INITIAL_SIZE) return { success: false, error: 'La plantilla inicial admite como máximo ' + TEAM_INITIAL_SIZE + ' jugadores.' };
+      sheet.getRange(r, TEAM_COL_INITIAL + 1).setValue(init.join(', '));
+      // Sin cambios registrados, la plantilla actual es la inicial
+      if (!profile.changeLog.length && data.roster === undefined) sheet.getRange(r, 9).setValue(init.join(', '));
+    }
+    if (data.roster !== undefined) {
+      var cur = Array.isArray(data.roster) ? data.roster.map(function(p) { return String(p).trim(); }).filter(Boolean) : _splitRoster_(data.roster);
+      if (cur.length > TEAM_INITIAL_SIZE) return { success: false, error: 'La plantilla actual admite como máximo ' + TEAM_INITIAL_SIZE + ' jugadores.' };
+      sheet.getRange(r, 9).setValue(cur.join(', '));
+    }
+    if (data.captain !== undefined) {
+      var captain = String(data.captain).trim().substring(0, 40);
+      sheet.getRange(r, TEAM_COL_CAPTAIN + 1).setNumberFormat('@').setValue(captain);
+    }
+    if (data.captainDiscord !== undefined) {
+      var captainDiscord = String(data.captainDiscord).trim().substring(0, 80);
+      sheet.getRange(r, TEAM_COL_CAPTAIN_DISCORD + 1).setNumberFormat('@').setValue(captainDiscord);
+    }
+    if (data.discordRole !== undefined) sheet.getRange(r, 12).setValue(String(data.discordRole).trim().substring(0, 40));
+    if (data.pin !== undefined) {
+      var pin = String(data.pin).trim();
+      if (pin !== '') {
+        if (!_isValidTeamPin_(pin)) return { success: false, error: 'El PIN debe tener exactamente 4 dígitos.' };
+        for (var p = 1; p < found.data.length; p++) {
+          if (p !== found.idx && _normalizeStoredTeamPin_(found.data[p][10]) === pin) {
+            return { success: false, error: 'Ese PIN ya está en uso por otro equipo.' };
+          }
+        }
+        sheet.getRange(r, 11).setNumberFormat('@').setValue(pin);
+      }
+    }
+    if (data.changesLeft !== undefined) {
+      var cl = Math.max(0, Math.min(TEAM_MAX_CHANGES, parseInt(data.changesLeft, 10)));
+      if (isNaN(cl)) return { success: false, error: 'Cambios disponibles no válido.' };
+      sheet.getRange(r, TEAM_COL_CHANGES + 1).setValue(cl);
+    }
+
+    invalidateDashboardCache_();
+    return { success: true, msg: '✅ Equipo actualizado.' };
+  } catch (e) {
+    return { success: false, error: '❌ ' + e.message };
+  }
+}
+
+/**
+ * Registra un cambio de jugador (sale `outName`, entra `inName`). Gasta 1 de los cambios disponibles (máx. 2).
+ * El jugador que sale queda en el historial y sus partidas siguen atribuidas al equipo.
+ */
+function registerRosterChange(adminKey, teamId, outName, inName) {
+  if (!isAdminKey_(adminKey)) return { success: false, error: '⛔ Acceso denegado. Solo administradores.' };
+  try {
+    outName = String(outName || '').trim(); inName = String(inName || '').trim();
+    if (!outName || !inName) return { success: false, error: 'Indica el jugador que sale y el que entra.' };
+    var found = _findTeamRow_(teamId);
+    if (!found) return { success: false, error: 'Equipo no encontrado.' };
+    var sheet = found.sheet, row = found.data[found.idx], r = found.idx + 1;
+    var p = _teamProfileFromRow_(row);
+    if (p.status === 'DROPPED') return { success: false, error: 'El equipo está retirado.' };
+    if (p.changesLeft <= 0) return { success: false, error: 'Este equipo no tiene cambios disponibles.' };
+
+    var outKey = _albumNormName_(outName), inKey = _albumNormName_(inName);
+    var pos = -1;
+    p.roster.forEach(function(n, i) { if (_albumNormName_(n) === outKey) pos = i; });
+    if (pos < 0) return { success: false, error: '"' + outName + '" no está en la plantilla actual.' };
+    if (p.roster.some(function(n) { return _albumNormName_(n) === inKey; })) return { success: false, error: '"' + inName + '" ya está en la plantilla.' };
+
+    var removed = p.roster[pos];
+    var newRoster = p.roster.slice(); newRoster[pos] = inName;
+    var log = p.changeLog.slice();
+    log.push({ date: new Date().toISOString(), out: removed, 'in': inName });
+
+    // Si aún no había plantilla inicial guardada, se conserva la de antes del cambio
+    if (!_splitRoster_(row.length > TEAM_COL_INITIAL ? row[TEAM_COL_INITIAL] : '').length) {
+      sheet.getRange(r, TEAM_COL_INITIAL + 1).setValue(p.roster.join(', '));
+    }
+    sheet.getRange(r, 9).setValue(newRoster.join(', '));
+    sheet.getRange(r, TEAM_COL_CHANGES + 1).setValue(p.changesLeft - 1);
+    sheet.getRange(r, TEAM_COL_LOG + 1).setValue(JSON.stringify(log));
+    invalidateDashboardCache_();
+    return { success: true, changesLeft: p.changesLeft - 1, msg: '✅ Cambio registrado: sale ' + removed + ', entra ' + inName + '. Cambios restantes: ' + (p.changesLeft - 1) + '.' };
+  } catch (e) {
+    return { success: false, error: '❌ ' + e.message };
+  }
+}
+
+/**
+ * Da de baja a un equipo que se retira. Estado 'DROPPED'.
+ * Derrota técnica: sus partidos PENDIENTES de liga se cierran con 2-0 para el rival (los ya jugados se mantienen).
+ * Los partidos de playoffs (PO-*) NO se tocan: se devuelven en `playoffMatches` para resolverlos a mano.
+ */
+function dropTournamentTeam(adminKey, teamId, reason) {
+  if (!isAdminKey_(adminKey)) return { success: false, error: '⛔ Acceso denegado. Solo administradores.' };
+  try {
+    var found = _findTeamRow_(teamId);
+    if (!found) return { success: false, error: 'Equipo no encontrado.' };
+    var row = found.data[found.idx], r = found.idx + 1;
+    if (String(row[7]).toUpperCase() === 'DROPPED') return { success: false, error: 'Este equipo ya estaba retirado.' };
+    var id = String(row[0]).trim();
+
+    // 1. Marcar como retirado
+    found.sheet.getRange(r, 8).setValue('DROPPED');
+    found.sheet.getRange(r, TEAM_COL_DROP + 1).setValue(JSON.stringify({ date: new Date().toISOString(), reason: String(reason || '').trim().substring(0, 200) }));
+    SpreadsheetApp.flush();
+
+    // 2. Derrota técnica en los partidos de liga pendientes
+    var droppedIds = {};
+    found.data.forEach(function(t, i) { if (i > 0 && String(t[7]).toUpperCase() === 'DROPPED') droppedIds[String(t[0]).trim()] = true; });
+    droppedIds[id] = true;
+
+    var tm = SpreadsheetApp.getActive().getSheetByName('TOURNAMENT_MATCHES');
+    var forfeited = [], skipped = [], playoffMatches = [];
+    if (tm && tm.getLastRow() > 1) {
+      var md = tm.getRange(2, 1, tm.getLastRow() - 1, 9).getValues();
+      md.forEach(function(m) {
+        var a = String(m[3]).trim(), b = String(m[4]).trim();
+        if (a !== id && b !== id) return;
+        var mid = String(m[0]);
+        var status = String(m[8]);
+        if (status === 'COMPLETED') return;
+        if (mid.indexOf('PO-') === 0) { playoffMatches.push(mid); return; }
+        if (droppedIds[a] && droppedIds[b]) { skipped.push(mid); return; } // ambos retirados: sin ganador
+        var res = updateMatchResult(m[0], a === id ? 0 : 2, a === id ? 2 : 0);
+        if (res && res.success) forfeited.push(mid); else skipped.push(mid);
+      });
+    }
+
+    invalidateDashboardCache_();
+    return { success: true, forfeited: forfeited, skipped: skipped, playoffMatches: playoffMatches,
+      msg: '🚪 Equipo retirado. Derrotas técnicas aplicadas: ' + forfeited.length +
+        (skipped.length ? ' · sin resolver (rival también retirado o error): ' + skipped.join(', ') : '') +
+        (playoffMatches.length ? '\n⚠️ Tiene partidos de playoffs pendientes que debes resolver a mano: ' + playoffMatches.join(', ') : '') };
+  } catch (e) {
+    return { success: false, error: '❌ ' + e.message };
+  }
+}
+
+/* ==========================================================
+   PANEL DE GESTIÓN PARA ADMINS
+   ========================================================== */
+
+/**
+ * Reactiva un equipo dado de baja (Status = ACTIVE). Las derrotas técnicas ya aplicadas NO se revierten:
+ * si hace falta, reabre esos partidos desde el Panel (Reabrir un partido jugado).
+ */
+function reinstateTournamentTeam(adminKey, teamId) {
+  if (!isAdminKey_(adminKey)) return { success: false, error: '⛔ Acceso denegado. Solo administradores.' };
+  try {
+    var found = _findTeamRow_(teamId);
+    if (!found) return { success: false, error: 'Equipo no encontrado.' };
+    var row = found.data[found.idx], r = found.idx + 1;
+    if (String(row[7]).toUpperCase() !== 'DROPPED') return { success: false, error: 'El equipo no está retirado.' };
+    found.sheet.getRange(r, 8).setValue('ACTIVE');
+    found.sheet.getRange(r, TEAM_COL_DROP + 1).setValue('');
+    invalidateDashboardCache_();
+    return { success: true, msg: '✅ Equipo reactivado. Las derrotas técnicas ya aplicadas se mantienen; reabre esos partidos desde el Panel si quieres rejugarlos.' };
+  } catch (e) {
+    return { success: false, error: '❌ ' + e.message };
+  }
+}
+
+/** Deshace el último cambio de jugador registrado: vuelve a entrar el que salió y se recupera 1 cambio. */
+function undoLastRosterChange(adminKey, teamId) {
+  if (!isAdminKey_(adminKey)) return { success: false, error: '⛔ Acceso denegado. Solo administradores.' };
+  try {
+    var found = _findTeamRow_(teamId);
+    if (!found) return { success: false, error: 'Equipo no encontrado.' };
+    var row = found.data[found.idx], r = found.idx + 1;
+    var p = _teamProfileFromRow_(row);
+    if (!p.changeLog.length) return { success: false, error: 'Este equipo no tiene cambios registrados.' };
+    var log = p.changeLog.slice();
+    var last = log.pop();
+    var inKey = _albumNormName_(last['in']);
+    var pos = -1;
+    p.roster.forEach(function(n, i) { if (_albumNormName_(n) === inKey) pos = i; });
+    if (pos < 0) return { success: false, error: '"' + last['in'] + '" ya no está en la plantilla actual. Corrige la plantilla a mano desde "Editar equipo".' };
+    var roster = p.roster.slice(); roster[pos] = last.out;
+    found.sheet.getRange(r, 9).setValue(roster.join(', '));
+    found.sheet.getRange(r, TEAM_COL_CHANGES + 1).setValue(Math.min(TEAM_MAX_CHANGES, p.changesLeft + 1));
+    found.sheet.getRange(r, TEAM_COL_LOG + 1).setValue(log.length ? JSON.stringify(log) : '');
+    invalidateDashboardCache_();
+    return { success: true, msg: '↩️ Cambio deshecho: vuelve ' + last.out + ' y sale ' + last['in'] + '. Cambios disponibles: ' + Math.min(TEAM_MAX_CHANGES, p.changesLeft + 1) + '.' };
+  } catch (e) {
+    return { success: false, error: '❌ ' + e.message };
+  }
+}
+
+/** Resumen de lo que requiere atención del admin: resultados por confirmar, partidos sin fecha, equipos incompletos… */
+function getAdminOverview(adminKey) {
+  if (!isAdminKey_(adminKey)) return { success: false, error: '⛔ Acceso denegado. Solo administradores.' };
+  try {
+    var ss = SpreadsheetApp.getActive();
+    var teamsSheet = ss.getSheetByName('TOURNAMENT_TEAMS');
+    var tmSheet = ss.getSheetByName('TOURNAMENT_MATCHES');
+    var tData = teamsSheet ? teamsSheet.getDataRange().getValues() : [];
+    var tmData = tmSheet ? tmSheet.getDataRange().getValues() : [];
+    var LIMIT = 25;
+
+    // Equipos
+    var teamTotal = 0, dropped = 0, incomplete = [], incompleteCount = 0;
+    for (var i = 1; i < tData.length; i++) {
+      var row = tData[i];
+      if (!String(row[0]).trim() || !String(row[1]).trim()) continue;
+      teamTotal++;
+      var p = _teamProfileFromRow_(row);
+      if (p.status === 'DROPPED') { dropped++; continue; }
+      var missing = [];
+      if (!p.roster.length) missing.push('plantilla');
+      else if (p.initialRoster.length < TEAM_INITIAL_SIZE) missing.push('plantilla inicial (' + p.initialRoster.length + '/' + TEAM_INITIAL_SIZE + ')');
+      if (!_normalizeStoredTeamPin_(row[10])) missing.push('PIN equipo/capitán');
+      if (!p.captain) missing.push('usuario del capitán');
+      if (!p.captainDiscord) missing.push('Discord del capitán');
+      if (!String(row[9] || '').trim()) missing.push('logo');
+      if (missing.length) {
+        incompleteCount++;
+        if (incomplete.length < LIMIT) incomplete.push({ id: String(row[0]).trim(), name: String(row[1]).trim(), division: _teamDivision_(row), missing: missing });
+      }
+    }
+
+    // Partidos
+    var total = 0, completed = 0, pending = 0;
+    var waiting = [], waitingCount = 0, noDate = [], noDateCount = 0, playoffOpen = 0;
+    for (var j = 1; j < tmData.length; j++) {
+      var m = tmData[j];
+      var id = String(m[0]).trim();
+      if (!id) continue;
+      total++;
+      var st = String(m[8] || '').trim();
+      var isPO = id.indexOf('PO-') === 0;
+      if (st === 'COMPLETED') { completed++; continue; }
+      pending++;
+      var info = { id: id, round: String(m[1] || ''), division: _matchDivision_(m), teams: String(m[9] || '') };
+      if (isPO) { if (st === 'PENDING') playoffOpen++; continue; }
+      if (st === 'WAITING_CONFIRMATION') {
+        waitingCount++;
+        if (waiting.length < LIMIT) waiting.push(info);
+      } else if (st === 'PENDING' && !String(m[12] || '').trim()) {
+        noDateCount++;
+        if (noDate.length < LIMIT) noDate.push(info);
+      }
+    }
+
+    var sheetRows = {};
+    ['MATCHES', 'LOGS', 'MATCHES_ARCHIVE'].forEach(function(n) {
+      var sh = ss.getSheetByName(n);
+      if (sh) sheetRows[n] = sh.getLastRow();
+    });
+
+    var playoffs = {};
+    try { playoffs = getPlayoffGroupsStatus(); } catch (e) {}
+
+    return {
+      success: true,
+      teams: { total: teamTotal, dropped: dropped, incompleteCount: incompleteCount, incomplete: incomplete },
+      matches: { total: total, completed: completed, pending: pending, playoffOpen: playoffOpen,
+        waitingCount: waitingCount, waiting: waiting, noDateCount: noDateCount, noDate: noDate },
+      playoffs: playoffs,
+      sheetRows: sheetRows
+    };
+  } catch (e) {
+    return { success: false, error: '❌ ' + e.message };
+  }
+}
+
+/**
+ * Reabre un partido de liga ya jugado (marcador 0-0, estado PENDING, sin propuesta de resultado) para corregir un error.
+ * No se permite en partidos de playoffs. Recalcula la clasificación.
+ * OJO: las apuestas y pickems ya pagados NO se revierten.
+ */
+function adminResetMatch(adminKey, matchId) {
+  if (!isAdminKey_(adminKey)) return { success: false, error: '⛔ Acceso denegado. Solo administradores.' };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) return { success: false, error: 'Servidor ocupado, reintenta.' };
+  try {
+    matchId = String(matchId || '').trim();
+    if (!matchId) return { success: false, error: 'Falta el ID del partido.' };
+    if (matchId.indexOf('PO-') === 0) return { success: false, error: 'Los partidos de playoffs no se pueden reabrir desde aquí (ya avanzaron el bracket).' };
+    var sheet = SpreadsheetApp.getActive().getSheetByName('TOURNAMENT_MATCHES');
+    if (!sheet) return { success: false, error: 'Hoja TOURNAMENT_MATCHES no encontrada.' };
+    var data = sheet.getDataRange().getValues();
+    for (var i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() !== matchId) continue;
+      var r = i + 1;
+      sheet.getRange(r, 6, 1, 4).setValues([[0, 0, '', 'PENDING']]); // ScoreA, ScoreB, Winner, Status
+      sheet.getRange(r, 16).setValue('');                           // Reserved: propuesta de resultado
+      SpreadsheetApp.flush();
+      recalculateStandings();
+      invalidateDashboardCache_();
+      return { success: true, msg: '↩️ Partido ' + matchId + ' reabierto (0-0, pendiente). Clasificación recalculada.\nLas apuestas y pickems ya pagados no se han revertido.' };
+    }
+    return { success: false, error: 'Partido no encontrado.' };
+  } catch (e) {
+    return { success: false, error: '❌ ' + e.message };
+  } finally {
+    try { lock.releaseLock(); } catch (e2) {}
+  }
+}
+
+/**
+ * Carga masiva de plantillas. Una línea por equipo:  Nombre del equipo: jugador1, jugador2, ... (máx. 9)
+ * Fija la plantilla inicial y la actual. Los equipos con cambios ya registrados solo actualizan la inicial.
+ * @param {boolean} preview true = no escribe nada, solo informa de qué haría
+ */
+function bulkSetRosters(adminKey, text, preview) {
+  if (!isAdminKey_(adminKey)) return { success: false, error: '⛔ Acceso denegado. Solo administradores.' };
+  try {
+    var sheet = SpreadsheetApp.getActive().getSheetByName('TOURNAMENT_TEAMS');
+    if (!sheet || sheet.getLastRow() < 2) return { success: false, error: 'No hay equipos en la liga.' };
+    _ensureTeamProfileCols_(sheet);
+    var data = sheet.getDataRange().getValues();
+    var byName = {};
+    for (var i = 1; i < data.length; i++) byName[_normDiv_(data[i][1])] = i;
+
+    var rosterCol = [], initCol = [];
+    for (var k = 1; k < data.length; k++) {
+      rosterCol.push([data[k][8]]);
+      initCol.push([data[k].length > TEAM_COL_INITIAL ? data[k][TEAM_COL_INITIAL] : '']);
+    }
+
+    var applied = [], unknown = [], errors = [], notes = [];
+    String(text || '').split(/\r?\n/).forEach(function(line) {
+      line = line.trim();
+      if (!line) return;
+      var pos = line.indexOf(':');
+      if (pos < 1) { errors.push('Línea sin ":" → ' + line.substring(0, 40)); return; }
+      var name = line.substring(0, pos).trim();
+      var players = line.substring(pos + 1).split(/[,;]/).map(function(p) { return p.trim(); }).filter(Boolean);
+      var idx = byName[_normDiv_(name)];
+      if (idx === undefined) { unknown.push(name); return; }
+      if (players.length > TEAM_INITIAL_SIZE) { errors.push(name + ': ' + players.length + ' jugadores (máx. ' + TEAM_INITIAL_SIZE + ')'); return; }
+      var dup = {}; var hasDup = false;
+      players.forEach(function(p) { var key = _albumNormName_(p); if (dup[key]) hasDup = true; dup[key] = true; });
+      if (hasDup) { errors.push(name + ': hay jugadores repetidos'); return; }
+      var prof = _teamProfileFromRow_(data[idx]);
+      initCol[idx - 1] = [players.join(', ')];
+      if (prof.changeLog.length) notes.push(name + ': tiene cambios registrados, solo se actualiza la plantilla inicial');
+      else rosterCol[idx - 1] = [players.join(', ')];
+      applied.push(name + ' (' + players.length + ')');
+    });
+
+    if (!preview && applied.length) {
+      sheet.getRange(2, 9, rosterCol.length, 1).setValues(rosterCol);
+      sheet.getRange(2, TEAM_COL_INITIAL + 1, initCol.length, 1).setValues(initCol);
+      invalidateDashboardCache_();
+    }
+    var verb = preview ? 'Se actualizarían' : 'Actualizados';
+    return { success: true, preview: !!preview, applied: applied, unknown: unknown, errors: errors, notes: notes,
+      msg: verb + ' ' + applied.length + ' equipos.' };
+  } catch (e) {
+    return { success: false, error: '❌ ' + e.message };
+  }
+}
+
+/* ==========================================================
+   CIERRE DE TEMPORADA (asistente del panel)
+   Orden recomendado: 1 revisar pendientes → 2 finalizar y crear álbum → 3 cerrar apuestas y votos
+   → 4 subir temporada → 5 archivar MATCHES de la temporada cerrada → 6 crear la liga nueva.
+   ========================================================== */
+
+var CLOSE_VOTE_SHEETS = ['TOURNAMENT_VOTES', 'PICKEMS_WEEKLY', 'TOURNAMENT_MVP_VOTES'];
+
+function _currentSeasonLabel_() {
+  var cfg = SpreadsheetApp.getActive().getSheetByName('CONFIG');
+  return cfg ? String(cfg.getRange('B2').getValue()).trim() : '';
+}
+
+/** 'S1' → 'S2', 'Season 3' → 'Season 4'; si no termina en número, añade ' 2'. */
+function _nextSeasonLabel_(label) {
+  var m = String(label || '').match(/^(.*?)(\d+)\s*$/);
+  return m ? (m[1] + (parseInt(m[2], 10) + 1)) : (String(label || 'S1') + ' 2');
+}
+
+/** Estado del cierre: temporada actual, apuestas abiertas, votos por archivar, álbumes ya guardados y pendientes. */
+function getCloseSeasonStatus(adminKey) {
+  if (!isAdminKey_(adminKey)) return { success: false, error: '⛔ Acceso denegado. Solo administradores.' };
+  try {
+    var ss = SpreadsheetApp.getActive();
+    var season = _currentSeasonLabel_();
+
+    var openBets = 0;
+    var bets = ss.getSheetByName('Liga_Bets');
+    if (bets && bets.getLastRow() > 1) {
+      bets.getRange(2, 7, bets.getLastRow() - 1, 1).getValues().forEach(function(r) { if (String(r[0]).trim().toUpperCase() === 'PENDING') openBets++; });
+    }
+
+    var voteRows = {};
+    CLOSE_VOTE_SHEETS.forEach(function(n) {
+      var sh = ss.getSheetByName(n);
+      voteRows[n] = sh ? Math.max(0, sh.getLastRow() - 1) : 0;
+    });
+
+    var albumSeasons = [];
+    var album = ss.getSheetByName('SEASON_ALBUM');
+    if (album && album.getLastRow() > 1) {
+      var seen = {};
+      album.getRange(2, 2, album.getLastRow() - 1, 1).getValues().forEach(function(r) {
+        var s = String(r[0]).trim(); if (s && !seen[s]) { seen[s] = true; albumSeasons.push(s); }
+      });
+    }
+
+    var ov = getAdminOverview(adminKey);
+    return { success: true, season: season, nextSeason: _nextSeasonLabel_(season), openBets: openBets, voteRows: voteRows,
+      albumSeasons: albumSeasons,
+      waitingCount: ov.success ? ov.matches.waitingCount : 0, noDateCount: ov.success ? ov.matches.noDateCount : 0,
+      playoffOpen: ov.success ? ov.matches.playoffOpen : 0 };
+  } catch (e) {
+    return { success: false, error: '❌ ' + e.message };
+  }
+}
+
+/** Copia las filas de una hoja a `<nombre>_ARCHIVE` (con la temporada) y deja solo la cabecera. */
+function _archiveAndClearSheet_(name, seasonLabel) {
+  var ss = SpreadsheetApp.getActive();
+  var sh = ss.getSheetByName(name);
+  if (!sh || sh.getLastRow() < 2) return 0;
+  var cols = sh.getLastColumn();
+  var n = sh.getLastRow() - 1;
+  var data = sh.getRange(2, 1, n, cols).getValues();
+
+  var arch = ss.getSheetByName(name + '_ARCHIVE');
+  if (!arch) {
+    arch = ss.insertSheet(name + '_ARCHIVE');
+    var header = sh.getRange(1, 1, 1, cols).getValues()[0];
+    header.push('ArchivedSeason');
+    arch.getRange(1, 1, 1, header.length).setValues([header]).setFontWeight('bold');
+  }
+  var before = arch.getLastRow();
+  var rows = data.map(function(r) { var c = r.slice(); c.push(seasonLabel); return c; });
+  var width = rows[0].length;
+  for (var s = 0; s < rows.length; s += 500) {
+    var part = rows.slice(s, s + 500);
+    arch.getRange(arch.getLastRow() + 1, 1, part.length, width).setValues(part);
+  }
+  SpreadsheetApp.flush();
+  if (arch.getLastRow() - before !== rows.length) throw new Error('La copia de ' + name + ' al archivo no cuadra; no se ha borrado nada de esa hoja.');
+  sh.deleteRows(2, n);
+  return n;
+}
+
+/**
+ * Paso 3 del cierre: devuelve las apuestas abiertas a sus carteras (estado REFUNDED) y archiva los votos
+ * de la temporada (pickems, votos de equipo, MVP) para que la liga nueva empiece limpia.
+ */
+function closeSeasonBetsAndVotes(adminKey) {
+  if (!isAdminKey_(adminKey)) return { success: false, error: '⛔ Acceso denegado. Solo administradores.' };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return { success: false, error: '⏳ Servidor ocupado, reintenta.' };
+  try {
+    var ss = SpreadsheetApp.getActive();
+    var season = _currentSeasonLabel_() || 'temporada';
+    var summary = [];
+
+    // 1. Devolver apuestas abiertas
+    var bets = ss.getSheetByName('Liga_Bets');
+    var wallets = ss.getSheetByName('Liga_Wallets');
+    var refunded = 0, refundedCoins = 0, missingWallet = 0;
+    if (bets && wallets && bets.getLastRow() > 1 && wallets.getLastRow() > 1) {
+      var bData = bets.getRange(2, 1, bets.getLastRow() - 1, 7).getValues();
+      var wData = wallets.getRange(2, 1, wallets.getLastRow() - 1, 2).getValues();
+      var walletIdx = {};
+      wData.forEach(function(r, i) { walletIdx[String(r[0]).trim().toLowerCase()] = i; });
+      var statusCol = [];
+      var changed = false;
+      bData.forEach(function(r) {
+        if (String(r[6]).trim().toUpperCase() !== 'PENDING') { statusCol.push([r[6]]); return; }
+        var amount = parseFloat(r[4]) || 0;
+        var wi = walletIdx[String(r[1]).trim().toLowerCase()];
+        if (wi === undefined) { missingWallet++; statusCol.push([r[6]]); return; }
+        wData[wi][1] = (parseFloat(wData[wi][1]) || 0) + amount;
+        refunded++; refundedCoins += amount; changed = true;
+        statusCol.push(['REFUNDED']);
+      });
+      if (changed) {
+        wallets.getRange(2, 2, wData.length, 1).setValues(wData.map(function(r) { return [r[1]]; }));
+        bets.getRange(2, 7, statusCol.length, 1).setValues(statusCol);
+      }
+    }
+    summary.push('💰 Apuestas devueltas: ' + refunded + ' (' + refundedCoins + ' WG Coins)' + (missingWallet ? ' · sin cartera: ' + missingWallet : ''));
+
+    // 2. Archivar votos
+    CLOSE_VOTE_SHEETS.forEach(function(n) {
+      var moved = _archiveAndClearSheet_(n, season);
+      summary.push('🗳️ ' + n + ': ' + moved + ' filas archivadas');
+    });
+
+    invalidateDashboardCache_();
+    return { success: true, msg: summary.join('\n') };
+  } catch (e) {
+    return { success: false, error: '❌ ' + e.message };
+  } finally {
+    try { lock.releaseLock(); } catch (e2) {}
+  }
+}
+
+/** Paso 4: cambia la temporada actual (CONFIG!B2). Si no se indica etiqueta, usa la siguiente (S1 → S2). */
+function bumpSeason(adminKey, newLabel) {
+  if (!isAdminKey_(adminKey)) return { success: false, error: '⛔ Acceso denegado. Solo administradores.' };
+  try {
+    var cfg = SpreadsheetApp.getActive().getSheetByName('CONFIG');
+    if (!cfg) return { success: false, error: 'No existe la hoja CONFIG.' };
+    var old = String(cfg.getRange('B2').getValue()).trim();
+    var next = String(newLabel || '').trim() || _nextSeasonLabel_(old);
+    if (next.length > 30) return { success: false, error: 'La etiqueta es demasiado larga.' };
+    if (next === old) return { success: false, error: 'La nueva temporada coincide con la actual.' };
+    cfg.getRange('B2').setValue(next);
+    invalidateDashboardCache_();
+    return { success: true, oldSeason: old, newSeason: next, msg: '🔁 Temporada actual: ' + old + ' → ' + next + '. Las partidas nuevas se etiquetarán como ' + next + '.' };
+  } catch (e) {
+    return { success: false, error: '❌ ' + e.message };
+  }
+}
+
+/**
+ * Adelgaza el JSON de MATCHES (última columna): los datos de partida (goldTimeline, eventsList, winStats, losStats)
+ * se repetían en las ~10 filas de cada partida. Se dejan SOLO en la primera fila de cada partida (el lector del acta
+ * toma cualquier fila que los tenga). No se pierde información.
+ * dryRun=true solo calcula. Trabaja por tandas (límite de tiempo): si queda trabajo, devuelve `remaining` y se vuelve a llamar.
+ */
+function slimMatchesJson(adminKey, dryRun) {
+  if (!isAdminKey_(adminKey)) return { success: false, error: '⛔ Acceso denegado. Solo administradores.' };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return { success: false, error: '⏳ Servidor ocupado, reintenta.' };
+  try {
+    var t0 = new Date().getTime();
+    var FIELDS = ['goldTimeline', 'eventsList', 'winStats', 'losStats'];
+    var ms = SpreadsheetApp.getActive().getSheetByName('MATCHES');
+    if (!ms || ms.getLastRow() < 2) return { success: true, changedRows: 0, remaining: 0, msg: 'MATCHES está vacía.' };
+    var n = ms.getLastRow() - 1;
+    var jsonCol = ms.getLastColumn();
+    var ids = ms.getRange(2, 1, n, 1).getValues();
+    var js = ms.getRange(2, jsonCol, n, 1).getValues();
+
+    var hasHeavy = function(s) {
+      return typeof s === 'string' && s.length > 2000 && (s.indexOf('"goldTimeline"') !== -1 || s.indexOf('"eventsList"') !== -1 || s.indexOf('"winStats"') !== -1 || s.indexOf('"losStats"') !== -1);
+    };
+
+    // Agrupar filas por partida (conserva el orden)
+    var groups = {}, order = [];
+    for (var i = 0; i < n; i++) {
+      var id = String(ids[i][0]).trim();
+      if (!id) continue;
+      if (!groups[id]) { groups[id] = []; order.push(id); }
+      groups[id].push(i);
+    }
+
+    var changed = 0, savedChars = 0, remaining = 0, minRow = n, maxRow = -1;
+    for (var g = 0; g < order.length; g++) {
+      var rows = groups[order[g]];
+      var heavy = rows.filter(function(i) { return hasHeavy(js[i][0]); });
+      if (!heavy.length) continue;
+      if (heavy.length === 1 && heavy[0] === rows[0]) continue; // ya está adelgazada
+
+      if (new Date().getTime() - t0 > 240000) { remaining++; continue; } // tanda agotada
+
+      // Fuente: la primera fila que tiene los datos
+      var src; try { src = JSON.parse(js[heavy[0]][0]); } catch (e) { continue; }
+      var payload = {};
+      FIELDS.forEach(function(f) { if (src[f] !== undefined && src[f] !== null) payload[f] = src[f]; });
+
+      rows.forEach(function(i, k) {
+        var s = js[i][0];
+        if (typeof s !== 'string' || s.charAt(0) !== '{') return;
+        var obj;
+        if (k === 0) {
+          try { obj = JSON.parse(s); } catch (e) { return; }
+          FIELDS.forEach(function(f) { if (payload[f] !== undefined) obj[f] = payload[f]; });
+        } else if (hasHeavy(s)) {
+          try { obj = JSON.parse(s); } catch (e) { return; }
+          FIELDS.forEach(function(f) { delete obj[f]; });
+        } else return;
+        var out = JSON.stringify(obj);
+        if (out === s) return;
+        savedChars += s.length - out.length;
+        js[i][0] = out;
+        changed++;
+        if (i < minRow) minRow = i;
+        if (i > maxRow) maxRow = i;
+      });
+    }
+
+    if (!dryRun && changed) {
+      ms.getRange(minRow + 2, jsonCol, maxRow - minRow + 1, 1).setValues(js.slice(minRow, maxRow + 1));
+      SpreadsheetApp.flush();
+      invalidateDashboardCache_();
+    }
+    return { success: true, dryRun: !!dryRun, changedRows: changed, savedKb: Math.round(savedChars / 1024), remaining: remaining,
+      msg: (dryRun ? 'Se adelgazarían ' : 'Adelgazadas ') + changed + ' filas (≈ ' + Math.round(savedChars / 1024) + ' KB menos)' +
+        (remaining ? '. Quedan ' + remaining + ' partidas: vuelve a pulsar para continuar.' : '.') };
+  } catch (e) {
+    return { success: false, error: '❌ ' + e.message };
+  } finally {
+    try { lock.releaseLock(); } catch (e2) {}
+  }
+}
+
 
 /* =================================================================
    ╔═════════════════════════════════════════════════════════════════╗
@@ -25271,18 +28035,204 @@ function updateTeamPool(data) {
    ║   Layout de TOURNAMENT_TEAMS (columnas A-M):                   ║
    ║   A=TeamID  B=Name  C=Wins  D=Losses  E=Draws  F=Points        ║
    ║   G=Tiebreaker  H=Status  I=Roster  J=Logo                     ║
-   ║   K=PIN_Capitan  L=ID_Discord_Roles  M=División (índice 12)    ║
+   ║   K=PIN_Capitan  L=ID_Discord_Roles  M=División                 ║
+   ║   S=Captain (Riot ID)  T=CaptainDiscord                       ║
    ║   TOURNAMENT_MATCHES → División en columna R (índice 17)       ║
    ╚═════════════════════════════════════════════════════════════════╝
 ================================================================= */
 
 // Orden oficial de divisiones (de mayor a menor categoría)
-var WPL_DIVISIONS = ['Premier', 'Aspirante', 'Élite', 'Promesas', 'Academia'];
+var WPL_DIVISIONS = ['Premier', 'Aspirante A', 'Aspirante B', 'Élite', 'Promesas', 'Academia'];
 
 // Índices de la columna División en cada hoja
 // K(10)=PIN_Capitan · L(11)=ID_Discord_Roles · M(12)=División
 var DIV_COL_MATCHES = 17; // 0-based índice (columna R)
 var DIV_COL_TEAMS   = 12; // 0-based índice (columna M)
+
+/* ==========================================================
+   PERFIL DE EQUIPO (TOURNAMENT_TEAMS, columnas ampliadas)
+   N=InitialRoster (los 9 iniciales)  O=ChangesLeft (máx. 2)
+   P=ChangeLog (JSON [{date,out,in}])  Q=DroppedInfo (JSON {date,reason})
+   R=Opgg  S=Captain (Riot ID)  T=CaptainDiscord
+   Status (H) = 'ACTIVE' | 'DROPPED'.  I=Roster sigue siendo la plantilla ACTUAL.
+   Las filas antiguas (sin estas columnas) se leen con valores por defecto.
+   ========================================================== */
+var TEAM_COL_INITIAL = 13;
+var TEAM_COL_CHANGES = 14;
+var TEAM_COL_LOG     = 15;
+var TEAM_COL_DROP    = 16;
+var TEAM_COL_OPGG = 17;
+var TEAM_COL_CAPTAIN = 18;
+var TEAM_COL_CAPTAIN_DISCORD = 19;
+var TEAM_PROFILE_COLS = 20;
+var TEAM_MAX_CHANGES = 2;
+var TEAM_INITIAL_SIZE = 9;
+
+function _ensureTeamProfileCols_(sheet) {
+  if (sheet.getMaxColumns() < TEAM_PROFILE_COLS) {
+    sheet.insertColumnsAfter(sheet.getMaxColumns(), TEAM_PROFILE_COLS - sheet.getMaxColumns());
+  }
+  sheet.getRange(1, TEAM_COL_INITIAL + 1, 1, 4)
+    .setValues([['InitialRoster', 'ChangesLeft', 'ChangeLog', 'DroppedInfo']]).setFontWeight('bold');
+  sheet.getRange(1, TEAM_COL_OPGG + 1).setValue('Opgg').setFontWeight('bold');
+  sheet.getRange(1, TEAM_COL_CAPTAIN + 1, 1, 2)
+    .setValues([['Captain', 'CaptainDiscord']]).setFontWeight('bold');
+}
+
+function _splitRoster_(s) {
+  return String(s || '').split(/[,\n]/).map(function(p) { return p.trim(); }).filter(Boolean);
+}
+
+function _parseJsonSafe_(s, fallback) {
+  try { var v = JSON.parse(s); return (v === null || v === undefined) ? fallback : v; } catch (e) { return fallback; }
+}
+
+/** Datos de perfil de una fila de TOURNAMENT_TEAMS, con valores por defecto para filas antiguas. */
+function _teamProfileFromRow_(row) {
+  var cur = _splitRoster_(row[8]);
+  var init = _splitRoster_(row.length > TEAM_COL_INITIAL ? row[TEAM_COL_INITIAL] : '');
+  if (!init.length) init = cur.slice();
+  var cl = row.length > TEAM_COL_CHANGES ? row[TEAM_COL_CHANGES] : '';
+  var changesLeft = (cl === '' || cl === null || cl === undefined || isNaN(Number(cl))) ? TEAM_MAX_CHANGES : Number(cl);
+  var log = _parseJsonSafe_(row.length > TEAM_COL_LOG ? row[TEAM_COL_LOG] : '', []);
+  var drop = _parseJsonSafe_(row.length > TEAM_COL_DROP ? row[TEAM_COL_DROP] : '', null);
+  return {
+    initialRoster: init, roster: cur, changesLeft: changesLeft,
+    changeLog: Array.isArray(log) ? log : [],
+    captain: String(row.length > TEAM_COL_CAPTAIN ? row[TEAM_COL_CAPTAIN] || '' : '').trim(),
+    captainDiscord: String(row.length > TEAM_COL_CAPTAIN_DISCORD ? row[TEAM_COL_CAPTAIN_DISCORD] || '' : '').trim(),
+    status: String(row[7] || 'ACTIVE').toUpperCase(),
+    droppedInfo: drop
+  };
+}
+
+/** Nombres de jugadores que SALIERON del equipo (cambios registrados), para no perder su historial. */
+function _exPlayerNamesFromRow_(row) {
+  var log = _parseJsonSafe_(row.length > TEAM_COL_LOG ? row[TEAM_COL_LOG] : '', []);
+  return (Array.isArray(log) ? log : []).map(function(c) { return String(c && c.out || '').trim(); }).filter(Boolean);
+}
+
+/* ==========================================================
+   SISTEMA DE PLAYOFFS · Grupos de playoffs por división
+   - Cada grupo se activa/desactiva de forma independiente.
+   - 'DOUBLE6'  = doble eliminación de 6 equipos, 8 partidos (M1-M8)
+   - 'SEMIS4'   = semifinales de 4 equipos, 4 partidos (M1-M4: semis, final, 3er puesto)
+   - MatchID de playoffs: 'PO-<code>-<n>' (evita colisiones entre grupos simultáneos)
+   - Division de las filas de playoffs = la clave del grupo (p.ej. 'Aspirante',
+     combinando 'Aspirante A' + 'Aspirante B' — no confundir con esas dos divisiones
+     de fase regular).
+   ========================================================== */
+var PLAYOFF_GROUPS = {
+  'Premier':   { code: 'PRE', sourceDivisions: ['Premier'],              size: 6, type: 'DOUBLE6', pickOpponent: true,  icon: '👑' },
+  'Aspirante': { code: 'ASP', sourceDivisions: ['Aspirante A', 'Aspirante B'], size: 6, type: 'DOUBLE6', pickOpponent: false, icon: '⚔️' },
+  'Élite':     { code: 'ELI', sourceDivisions: ['Élite'],                size: 4, type: 'SEMIS4', pickOpponent: true,  icon: '💎' },
+  'Promesas':  { code: 'PRO', sourceDivisions: ['Promesas'],             size: 4, type: 'SEMIS4', pickOpponent: true,  icon: '💫' },
+  'Academia':  { code: 'ACA', sourceDivisions: ['Academia'],             size: 4, type: 'SEMIS4', pickOpponent: true,  icon: '🎓' }
+};
+var PLAYOFF_GROUP_ORDER = ['Premier', 'Aspirante', 'Élite', 'Promesas', 'Academia'];
+
+// Tablas de avance (mismas para cualquier grupo del mismo 'type'; el MatchID real
+// se arma como 'PO-<code>-<n>' al aplicarlas). slot A/B = casilla TeamA/TeamB del partido destino.
+var PLAYOFF_ADVANCE_DOUBLE6 = {
+  1: { win: { id: 5, slot: 'A' }, lose: { id: 3, slot: 'B' } },
+  2: { win: { id: 5, slot: 'B' }, lose: { id: 4, slot: 'B' } },
+  3: { win: { id: 6, slot: 'A' } },
+  4: { win: { id: 6, slot: 'B' } },
+  5: { win: { id: 8, slot: 'A' }, lose: { id: 7, slot: 'A' } },
+  6: { win: { id: 7, slot: 'B' } },
+  7: { win: { id: 8, slot: 'B' } }
+  // 8 = Gran Final, no avanza a ningún sitio
+};
+var PLAYOFF_ADVANCE_SEMIS4 = {
+  1: { win: { id: 3, slot: 'A' }, lose: { id: 4, slot: 'A' } },
+  2: { win: { id: 3, slot: 'B' }, lose: { id: 4, slot: 'B' } }
+  // 3 = Final, 4 = 3er puesto, ninguno avanza
+};
+
+/**
+ * Familia de una división: quita la letra de grupo final ("Promesas A" → "Promesas", "Aspirante" → "Aspirante").
+ */
+function _divisionFamily_(name) {
+  var s = String(name || '').trim();
+  var m = s.match(/^(.*?)\s+[A-Za-z]$/);
+  return m ? m[1].trim() : s;
+}
+
+var _PO_CFG_CACHE = null; // por ejecución
+
+/**
+ * Configuración de playoffs DERIVADA de las divisiones que hay en la liga actual (TOURNAMENT_TEAMS).
+ * Reglas:
+ *  - Una familia con 2 grupos (p. ej. "Promesas A" + "Promesas B"): doble eliminación de 6, top 3 de cada grupo,
+ *    seeding fijo (1ºA-2ºB, 2ºA-1ºB, los 3.º al lower bracket).
+ *  - Una familia con 1 grupo: Premier = doble eliminación top 6 (el 1.º elige rival); el resto = semifinales top 4
+ *    (el 1.º elige rival) + final + 3er puesto.
+ * Devuelve { groups: {clave: {code, sourceDivisions, size, type, pickOpponent, icon}}, order: [claves] }.
+ * Si aún no hay equipos, usa la tabla por defecto PLAYOFF_GROUPS.
+ */
+function _getPlayoffConfig_() {
+  if (_PO_CFG_CACHE) return _PO_CFG_CACHE;
+  var fallback = { groups: PLAYOFF_GROUPS, order: PLAYOFF_GROUP_ORDER.slice() };
+  try {
+    var sheet = SpreadsheetApp.getActive().getSheetByName('TOURNAMENT_TEAMS');
+    if (!sheet || sheet.getLastRow() < 2) return (_PO_CFG_CACHE = fallback);
+    var data = sheet.getRange(2, 1, sheet.getLastRow() - 1, DIV_COL_TEAMS + 1).getValues();
+    var fam = {};
+    data.forEach(function(r) {
+      if (!String(r[0]).trim() || !String(r[1]).trim()) return;
+      var d = String(r[DIV_COL_TEAMS] || '').trim();
+      if (!d) return;
+      var f = _divisionFamily_(d);
+      if (!fam[f]) fam[f] = {};
+      fam[f][d] = true;
+    });
+    var families = Object.keys(fam);
+    if (!families.length) return (_PO_CFG_CACHE = fallback);
+
+    families.sort(function(a, b) {
+      var ia = PLAYOFF_GROUP_ORDER.indexOf(a), ib = PLAYOFF_GROUP_ORDER.indexOf(b);
+      if (ia === -1) ia = 99; if (ib === -1) ib = 99;
+      return (ia - ib) || a.localeCompare(b);
+    });
+
+    var usedCodes = {};
+    PLAYOFF_GROUP_ORDER.forEach(function(k) { usedCodes[PLAYOFF_GROUPS[k].code] = true; });
+    var groups = {};
+    families.forEach(function(f) {
+      var divs = Object.keys(fam[f]).sort(function(a, b) { return a.localeCompare(b); });
+      var known = PLAYOFF_GROUPS[f];
+      var code = known ? known.code : null;
+      if (!code) { // código de 3 letras único para familias nuevas
+        var base = f.normalize('NFD').replace(/[^A-Za-z]/g, '').toUpperCase().substring(0, 3) || 'GRP';
+        code = base; var n = 2;
+        while (usedCodes[code]) { code = base.substring(0, 2) + n++; }
+        usedCodes[code] = true;
+      }
+      var icon = known ? known.icon : '🏅';
+      if (divs.length >= 2) {
+        groups[f] = { code: code, sourceDivisions: divs.slice(0, 2), size: 6, type: 'DOUBLE6', pickOpponent: false, icon: icon,
+          warning: divs.length > 2 ? 'Hay más de 2 grupos: solo se usan los dos primeros.' : '' };
+      } else if (f === 'Premier') {
+        groups[f] = { code: code, sourceDivisions: divs, size: 6, type: 'DOUBLE6', pickOpponent: true, icon: icon };
+      } else {
+        groups[f] = { code: code, sourceDivisions: divs, size: 4, type: 'SEMIS4', pickOpponent: true, icon: icon };
+      }
+    });
+    return (_PO_CFG_CACHE = { groups: groups, order: families });
+  } catch (e) {
+    return fallback;
+  }
+}
+
+/** Devuelve la clave de PLAYOFF_GROUPS a partir de su 'code' (p.ej. 'PRE' → 'Premier'). */
+function _playoffGroupByCode_(code) {
+  var c = String(code || '').toUpperCase();
+  var groups = _getPlayoffConfig_().groups;
+  for (var k in groups) {
+    if (groups[k].code === c) return k;
+  }
+  return null;
+}
 
 /**
  * Normaliza el valor de división para comparaciones robustas.
@@ -25341,11 +28291,13 @@ function getAvailableDivisions() {
       }
     }
 
-    // Ordenar según el orden oficial; las desconocidas van al final
-    var ordered = [];
-    WPL_DIVISIONS.forEach(function(d) { if (found[d]) ordered.push(d); });
-    Object.keys(found).forEach(function(d) {
-      if (WPL_DIVISIONS.indexOf(d) === -1) ordered.push(d);
+    // Orden oficial por familia (Premier, Aspirante, Élite, Promesas, Academia); dentro de la familia, por nombre
+    // ("Promesas A" antes que "Promesas B"). Las familias desconocidas van al final.
+    var ordered = Object.keys(found).sort(function(a, b) {
+      var ia = PLAYOFF_GROUP_ORDER.indexOf(_divisionFamily_(a)), ib = PLAYOFF_GROUP_ORDER.indexOf(_divisionFamily_(b));
+      if (ia === -1) ia = 99;
+      if (ib === -1) ib = 99;
+      return (ia - ib) || a.localeCompare(b);
     });
 
     return {
@@ -25435,10 +28387,11 @@ function _getSeasonPodiumsSheet_() {
 }
 
 /**
- * Calcula el TOP 4 de una división de la clasificación actual (orden por puntos + tiebreakers).
- * Devuelve [{pos, id, name, w, l, pts}, ...] máximo 4.
+ * Clasificación (top N) de una división, con desempate H2H vía sortTeamsHelper.
+ * Reutilizada tanto por el archivo de podios (_computeDivisionTop4_) como por
+ * el seeding de playoffs (getPlayoffSeeds).
  */
-function _computeDivisionTop4_(divisionFilter) {
+function _computeDivisionTopN_(divisionFilter, n) {
   var ss = SpreadsheetApp.getActive();
   var teamsSheet = ss.getSheetByName('TOURNAMENT_TEAMS');
   var tMatchesSheet = ss.getSheetByName('TOURNAMENT_MATCHES');
@@ -25453,6 +28406,7 @@ function _computeDivisionTop4_(divisionFilter) {
     var name = tData[i][1];
     if (!id || String(name).trim() === '') continue;
     if (!_passesDivisionFilter_(_teamDivision_(tData[i]), divisionFilter)) continue;
+    if (String(tData[i][7] || '').toUpperCase() === 'DROPPED') continue; // equipos retirados no entran en podios ni playoffs
     teams.push({
       id: id, name: name,
       w: Number(tData[i][2]) || 0, l: Number(tData[i][3]) || 0,
@@ -25464,6 +28418,7 @@ function _computeDivisionTop4_(divisionFilter) {
   // Construir matches de esta división para el desempate H2H
   var matches = [];
   for (var j = 1; j < tmData.length; j++) {
+    if (String(tmData[j][0]).indexOf('PO-') === 0) continue; // playoffs no cuentan para el H2H de la fase regular
     if (!_passesDivisionFilter_(_matchDivision_(tmData[j]), divisionFilter)) continue;
     if (String(tmData[j][8]) === 'COMPLETED') {
       matches.push({ tA: tmData[j][3], tB: tmData[j][4], sA: tmData[j][5], sB: tmData[j][6], winner: tmData[j][7], status: 'COMPLETED' });
@@ -25480,9 +28435,13 @@ function _computeDivisionTop4_(divisionFilter) {
     teams.sort(function(a, b) { return b.pts - a.pts || b.w - a.w; });
   }
 
-  return teams.slice(0, 4).map(function(t, idx) {
+  return teams.slice(0, n).map(function(t, idx) {
     return { pos: idx + 1, id: t.id, name: t.name, w: t.w, l: t.l, pts: t.pts };
   });
+}
+
+function _computeDivisionTop4_(divisionFilter) {
+  return _computeDivisionTopN_(divisionFilter, 4);
 }
 
 /**
@@ -25514,8 +28473,18 @@ function finalizeSeasonPodiums(divisionFilter, seasonLabel, adminKey) {
       targets = [divisionFilter];
     }
 
+    // Idempotencia: no duplicar (temporada, división) ya archivados
+    var already = {};
+    if (podiumSheet.getLastRow() > 1) {
+      podiumSheet.getRange(2, 2, podiumSheet.getLastRow() - 1, 2).getValues().forEach(function(r) {
+        already[String(r[0]).trim() + '|' + String(r[1]).trim()] = true;
+      });
+    }
+    var skipped = 0;
+
     var saved = [];
     targets.forEach(function(div) {
+      if (already[label + '|' + (div || 'General')]) { skipped++; return; }
       var top4 = _computeDivisionTop4_(div);
       if (!top4.length) return;
       var names = [top4[0], top4[1], top4[2], top4[3]].map(function(t) { return t ? t.name : ''; });
@@ -25528,6 +28497,7 @@ function finalizeSeasonPodiums(divisionFilter, seasonLabel, adminKey) {
     });
 
     if (!saved.length) {
+      if (skipped) return { success: true, msg: 'ℹ️ Los podios de "' + label + '" ya estaban archivados.', count: 0 };
       return { success: false, msg: '⚠️ No se encontraron equipos clasificados para archivar.' };
     }
     SpreadsheetApp.flush();
@@ -25567,6 +28537,348 @@ function getSeasonPodiums() {
 }
 
 /* =================================================================
+   ÁLBUM DE LOS RECUERDOS · snapshot de campeones por división
+   Hoja SEASON_ALBUM (una fila por temporada y grupo de playoffs):
+   A=Date B=Season C=Group D=ChampionName E=ChampionLogo F=RosterJSON
+   G=RunnerUp H=Third I=FinalScore J=VodUrl K=SeasonMVP L=TopPlayersJSON M=Source
+   Source = 'PLAYOFF' (final jugada) o 'REGULAR' (líder de la fase regular).
+================================================================= */
+var SEASON_ALBUM_HEADERS = ['Date','Season','Group','ChampionName','ChampionLogo','RosterJSON','RunnerUp','Third','FinalScore','VodUrl','SeasonMVP','TopPlayersJSON','Source'];
+
+function _getSeasonAlbumSheet_() {
+  var ss = SpreadsheetApp.getActive();
+  var sheet = ss.getSheetByName('SEASON_ALBUM');
+  if (!sheet) {
+    sheet = ss.insertSheet('SEASON_ALBUM');
+    sheet.getRange(1, 1, 1, SEASON_ALBUM_HEADERS.length).setValues([SEASON_ALBUM_HEADERS])
+      .setFontWeight('bold').setBackground('#1e293b').setFontColor('#fbbf24');
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function _albumNormName_(n) {
+  return String(n === null || n === undefined ? '' : n).split('#')[0]
+    .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[\s\xA0]/g, '').toLowerCase();
+}
+
+/**
+ * Guarda el álbum de la temporada: campeón, subcampeón y 3.º de cada grupo de playoffs
+ * (Premier, Aspirante, Élite, Promesas, Academia) con roster y estadísticas.
+ * Idempotente por (temporada, grupo). Debe ejecutarse ANTES de crear una liga nueva.
+ */
+function finalizeSeasonAlbum(label, adminKey) {
+  if (!isAdminKey_(adminKey)) return { success: false, msg: '⛔ Acceso denegado. Solo administradores.' };
+  label = String(label || '').trim();
+  if (!label) return { success: false, msg: '❌ Falta la etiqueta de la temporada.' };
+
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(20000); } catch (e) { return { success: false, msg: '⏳ Servidor ocupado, reintenta.' }; }
+  try {
+    var ss = SpreadsheetApp.getActive();
+    var teamsSheet = ss.getSheetByName('TOURNAMENT_TEAMS');
+    var tmSheet = ss.getSheetByName('TOURNAMENT_MATCHES');
+    if (!teamsSheet || teamsSheet.getLastRow() < 2) return { success: false, msg: '⚠️ No hay liga en curso que archivar.' };
+
+    var tData = teamsSheet.getDataRange().getValues();
+    var tmData = tmSheet ? tmSheet.getDataRange().getValues() : [];
+    var teamById = {};
+    for (var i = 1; i < tData.length; i++) {
+      var tid = String(tData[i][0]).trim();
+      if (!tid) continue;
+      teamById[tid] = { id: tid, name: String(tData[i][1] || '').trim(), roster: String(tData[i][8] || ''),
+        logo: String(tData[i][9] || '').trim(), division: _teamDivision_(tData[i]) };
+    }
+    var nameOf = function(id) { var t = teamById[String(id).trim()]; return t ? t.name : String(id || ''); };
+
+    // Estadísticas por jugador (una sola carga del dashboard, todas las divisiones)
+    var stats = [];
+    try {
+      var dash = getAllDashboardDataUncached_('ALL', 'ALL');
+      if (dash && dash.statsPayload && dash.statsPayload.stats) stats = dash.statsPayload.stats;
+    } catch (e) { Logger.log('finalizeSeasonAlbum stats: ' + e.message); }
+    var statsByName = {};
+    stats.forEach(function(s) { statsByName[_albumNormName_(s.name)] = s; });
+
+    var sheet = _getSeasonAlbumSheet_();
+    var already = {};
+    if (sheet.getLastRow() > 1) {
+      sheet.getRange(2, 2, sheet.getLastRow() - 1, 2).getValues().forEach(function(r) {
+        already[String(r[0]).trim() + '|' + String(r[1]).trim()] = true;
+      });
+    }
+
+    var rows = [], saved = [], skipped = [], badgeRows = [];
+    var albumDate = new Date();
+    var regularDivisions = {};
+    for (var td = 1; td < tData.length; td++) {
+      if (String(tData[td][7] || '').toUpperCase() === 'DROPPED') continue;
+      var regularDivision = _teamDivision_(tData[td]);
+      if (regularDivision) regularDivisions[regularDivision] = true;
+    }
+    Object.keys(regularDivisions).forEach(function(division) {
+      _computeDivisionTopN_(division, 3).forEach(function(team, index) {
+        badgeRows.push([albumDate, team.name, label, division, index + 1, 'REGULAR']);
+      });
+    });
+    _getPlayoffConfig_().order.forEach(function(groupKey) {
+      if (already[label + '|' + groupKey]) { skipped.push(groupKey); return; }
+      var grp = _getPlayoffConfig_().groups[groupKey];
+      var prefix = 'PO-' + grp.code + '-';
+      var byNum = {};
+      tmData.forEach(function(r, idx) {
+        if (idx === 0) return;
+        var id = String(r[0]);
+        if (id.indexOf(prefix) === 0) byNum[parseInt(id.substring(prefix.length), 10)] = r;
+      });
+
+      var champ = null, runner = '', third = '', score = '', vod = '', source = 'REGULAR';
+      var finalRow = byNum[grp.type === 'DOUBLE6' ? 8 : 3];
+      if (finalRow && String(finalRow[8]) === 'COMPLETED' && String(finalRow[7]).trim() && String(finalRow[7]) !== 'DRAW') {
+        var winnerId = String(finalRow[7]).trim();
+        var loserId = String(finalRow[3]).trim() === winnerId ? String(finalRow[4]).trim() : String(finalRow[3]).trim();
+        champ = teamById[winnerId];
+        runner = nameOf(loserId);
+        var champIsA = String(finalRow[3]).trim() === winnerId;
+        score = (champIsA ? finalRow[5] : finalRow[6]) + '-' + (champIsA ? finalRow[6] : finalRow[5]);
+        vod = String(finalRow[11] || '');
+        source = 'PLAYOFF';
+        // 3.º puesto
+        var thirdRow = byNum[grp.type === 'DOUBLE6' ? 7 : 4];
+        if (thirdRow && String(thirdRow[8]) === 'COMPLETED' && String(thirdRow[7]).trim() && String(thirdRow[7]) !== 'DRAW') {
+          if (grp.type === 'DOUBLE6') { // 3.º = perdedor de la Lower Final
+            third = nameOf(String(thirdRow[3]).trim() === String(thirdRow[7]).trim() ? thirdRow[4] : thirdRow[3]);
+          } else { // 3.º = ganador del partido por el 3er puesto
+            third = nameOf(thirdRow[7]);
+          }
+        }
+      }
+      if (!champ) {
+        // Sin final jugada: líder de la fase regular
+        var seeds = getPlayoffSeeds(groupKey);
+        var pool = [];
+        if (seeds && seeds.type === 'single') pool = seeds.seeds || [];
+        else if (seeds && seeds.groups) seeds.groups.forEach(function(g) { pool = pool.concat(g.seeds || []); });
+        pool.sort(function(a, b) { return (b.pts - a.pts) || (b.w - a.w); });
+        if (!pool.length) return;
+        champ = teamById[String(pool[0].id).trim()];
+        runner = pool[1] ? pool[1].name : '';
+        third = pool[2] ? pool[2].name : '';
+      }
+      if (!champ) return;
+
+      var roster = String(champ.roster || '').split(',').map(function(p) { return p.trim(); }).filter(Boolean).map(function(p) {
+        var s = statsByName[_albumNormName_(p)] || {};
+        return { name: p, role: s.role || '', games: s.games || 0, kda: s.kdaText || '', winrate: s.winrate || 0, mvps: s.mvps || 0, aces: s.aces || 0, points: s.points || 0 };
+      });
+
+      // MVP y mejores jugadores del grupo (equipos cuya división pertenece al grupo)
+      var groupTeamNames = {};
+      Object.keys(teamById).forEach(function(k) {
+        if (grp.sourceDivisions.indexOf(teamById[k].division) !== -1) groupTeamNames[teamById[k].name] = true;
+      });
+      var groupStats = stats.filter(function(s) { return groupTeamNames[s.team]; });
+      var byMvp = groupStats.slice().sort(function(a, b) { return ((b.mvps || 0) - (a.mvps || 0)) || ((b.points || 0) - (a.points || 0)); });
+      var byPts = groupStats.slice().sort(function(a, b) { return (b.points || 0) - (a.points || 0); });
+      var mvp = byMvp.length ? byMvp[0].name + ' (' + byMvp[0].team + ')' : '';
+      var top = byPts.slice(0, 5).map(function(s) { return { name: s.name, team: s.team, role: s.role, points: s.points || 0, mvps: s.mvps || 0 }; });
+
+      rows.push([new Date(), label, groupKey, champ.name, champ.logo, JSON.stringify(roster), runner, third, score, vod, mvp, JSON.stringify(top), source]);
+      // Solo un bracket terminado genera etiquetas de playoffs; la fase regular ya se guardó aparte.
+      if (source === 'PLAYOFF') {
+        badgeRows.push([albumDate, champ.name, label, groupKey, 1, 'PLAYOFF']);
+        if (runner) badgeRows.push([albumDate, runner, label, groupKey, 2, 'PLAYOFF']);
+        if (third) badgeRows.push([albumDate, third, label, groupKey, 3, 'PLAYOFF']);
+      }
+      saved.push(groupKey + ': 🏆 ' + champ.name + (source === 'REGULAR' ? ' (líder fase regular)' : ''));
+    });
+
+    if (rows.length) {
+      sheet.getRange(sheet.getLastRow() + 1, 1, rows.length, SEASON_ALBUM_HEADERS.length).setValues(rows);
+    }
+    if (badgeRows.length) _appendTeamBadges_(badgeRows);
+    if (rows.length || badgeRows.length) SpreadsheetApp.flush();
+    if (!rows.length && !skipped.length) return { success: false, msg: '⚠️ No se encontraron campeones que archivar.' };
+    return { success: true, count: rows.length,
+      msg: rows.length ? ('📸 Álbum guardado:\n' + saved.join('\n') + (skipped.length ? '\n(Ya existían: ' + skipped.join(', ') + ')' : ''))
+                       : 'ℹ️ El álbum de "' + label + '" ya estaba guardado.' };
+  } catch (e) {
+    return { success: false, msg: '❌ Error en el álbum: ' + e.message };
+  } finally {
+    try { lock.releaseLock(); } catch (e2) {}
+  }
+}
+
+/** Álbum + podios en un solo paso (orden seguro: primero el álbum, que necesita los playoffs). */
+function finalizeSeasonFull(label, adminKey) {
+  if (!isAdminKey_(adminKey)) return { success: false, msg: '⛔ Acceso denegado. Solo administradores.' };
+  var album = finalizeSeasonAlbum(label, adminKey);
+  if (!album.success) return album;
+  var pod = finalizeSeasonPodiums('ALL', label, adminKey);
+  if (!pod.success) return { success: false, msg: album.msg + '\n\n' + pod.msg };
+  return { success: true, msg: album.msg + '\n\n' + pod.msg };
+}
+
+/** Lee el álbum para pintarlo en el Salón de la Fama (más reciente primero). */
+function getSeasonAlbum() {
+  try {
+    var sheet = SpreadsheetApp.getActive().getSheetByName('SEASON_ALBUM');
+    if (!sheet || sheet.getLastRow() < 2) return { entries: [] };
+    var data = sheet.getRange(2, 1, sheet.getLastRow() - 1, SEASON_ALBUM_HEADERS.length).getValues();
+    var parse = function(s) { try { return JSON.parse(s || '[]'); } catch (e) { return []; } };
+    var entries = data.map(function(r) {
+      return {
+        date: r[0] instanceof Date ? r[0].toISOString() : String(r[0]),
+        season: String(r[1] || ''), group: String(r[2] || ''),
+        champion: String(r[3] || ''), logo: String(r[4] || ''), roster: parse(r[5]),
+        runnerUp: String(r[6] || ''), third: String(r[7] || ''), score: String(r[8] || ''),
+        vod: String(r[9] || ''), mvp: String(r[10] || ''), top: parse(r[11]), source: String(r[12] || '')
+      };
+    }).reverse();
+    return { entries: entries };
+  } catch (e) {
+    return { entries: [], error: e.message };
+  }
+}
+
+/* =================================================================
+   ETIQUETAS DE EQUIPO (podios separados de fase regular y playoffs)
+   Hoja SEASON_BADGES: A=Date B=Team C=Season D=Group E=Pos F=Stage
+================================================================= */
+var SEASON_BADGES_HEADERS = ['Date', 'Team', 'Season', 'Group', 'Pos', 'Stage'];
+
+function _getSeasonBadgesSheet_() {
+  var ss = SpreadsheetApp.getActive();
+  var sheet = ss.getSheetByName('SEASON_BADGES');
+  if (!sheet) {
+    sheet = ss.insertSheet('SEASON_BADGES');
+    sheet.getRange(1, 1, 1, SEASON_BADGES_HEADERS.length).setValues([SEASON_BADGES_HEADERS])
+      .setFontWeight('bold').setBackground('#1e293b').setFontColor('#fbbf24');
+    sheet.setFrozenRows(1);
+  } else if (String(sheet.getRange(1, 6).getValue() || '').trim() !== 'Stage') {
+    sheet.getRange(1, 6).setValue('Stage').setFontWeight('bold').setBackground('#1e293b').setFontColor('#fbbf24');
+  }
+  return sheet;
+}
+
+function _seasonBadgeStageMap_() {
+  var ss = SpreadsheetApp.getActive();
+  var map = {};
+  var keyFor = function(season, group, team, pos) {
+    return [_albumNormName_(season), _albumNormName_(group), _albumNormName_(team), Number(pos)].join('|');
+  };
+  var podiums = ss.getSheetByName('SEASON_PODIUMS');
+  if (podiums && podiums.getLastRow() > 1) {
+    podiums.getRange(2, 1, podiums.getLastRow() - 1, 10).getValues().forEach(function(row) {
+      for (var pos = 1; pos <= 3; pos++) {
+        if (row[pos + 2]) map[keyFor(row[1], row[2], row[pos + 2], pos)] = 'REGULAR';
+      }
+    });
+  }
+  var album = ss.getSheetByName('SEASON_ALBUM');
+  if (album && album.getLastRow() > 1) {
+    album.getRange(2, 1, album.getLastRow() - 1, SEASON_ALBUM_HEADERS.length).getValues().forEach(function(row) {
+      var stage = String(row[12] || '').toUpperCase() === 'PLAYOFF' ? 'PLAYOFF' : 'REGULAR';
+      [[row[3], 1], [row[6], 2], [row[7], 3]].forEach(function(placement) {
+        if (!placement[0]) return;
+        var key = keyFor(row[1], row[2], placement[0], placement[1]);
+        if (stage === 'PLAYOFF' || !map[key]) map[key] = stage;
+      });
+    });
+  }
+  return map;
+}
+
+/** Añade etiquetas sin duplicar por fase, posición, equipo, temporada y grupo. */
+function _appendTeamBadges_(rows) {
+  if (!rows || !rows.length) return 0;
+  var sheet = _getSeasonBadgesSheet_();
+  var existing = {};
+  var legacyStageMap = _seasonBadgeStageMap_();
+  if (sheet.getLastRow() > 1) {
+    sheet.getRange(2, 2, sheet.getLastRow() - 1, 5).getValues().forEach(function(r) {
+      var stage = String(r[4] || '').toUpperCase();
+      if (!stage) stage = legacyStageMap[_teamBadgeStageKey_(r[1], r[2], r[0], r[3])] || 'REGULAR';
+      existing[_normDiv_(r[0]) + '|' + String(r[1]).trim() + '|' + String(r[2]).trim() + '|' + String(r[3]).trim() + '|' + stage] = true;
+    });
+  }
+  var fresh = [];
+  rows.forEach(function(row) {
+    var r = row.slice(0, 5);
+    r.push(String(row[5] || 'REGULAR').toUpperCase());
+    var key = _normDiv_(r[1]) + '|' + String(r[2]).trim() + '|' + String(r[3]).trim() + '|' + String(r[4]).trim() + '|' + r[5];
+    if (existing[key]) return;
+    existing[key] = true;
+    fresh.push(r);
+  });
+  if (fresh.length) sheet.getRange(sheet.getLastRow() + 1, 1, fresh.length, SEASON_BADGES_HEADERS.length).setValues(fresh);
+  return fresh.length;
+}
+
+function _teamBadgeStageKey_(season, group, team, pos) {
+  return [_albumNormName_(season), _albumNormName_(group), _albumNormName_(team), Number(pos)].join('|');
+}
+
+/** Etiquetas de un equipo (más recientes primero), para su perfil. */
+function getTeamBadges(teamName) {
+  try {
+    var sheet = SpreadsheetApp.getActive().getSheetByName('SEASON_BADGES');
+    if (!sheet || sheet.getLastRow() < 2) return { badges: [] };
+    var key = _normDiv_(teamName);
+    var legacyStageMap = _seasonBadgeStageMap_();
+    var out = [];
+    sheet.getRange(2, 1, sheet.getLastRow() - 1, SEASON_BADGES_HEADERS.length).getValues().forEach(function(r) {
+      if (_normDiv_(r[1]) !== key) return;
+      var pos = Number(r[4]);
+      var title = pos === 1 ? 'Campeón' : (pos === 2 ? 'Subcampeón' : '3.º puesto');
+      var stage = String(r[5] || '').toUpperCase();
+      if (!stage) stage = legacyStageMap[_teamBadgeStageKey_(r[2], r[3], r[1], pos)] || 'REGULAR';
+      out.push({ date: r[0] instanceof Date ? r[0].toISOString() : String(r[0]), season: String(r[2]), group: String(r[3]),
+        pos: pos, stage: stage, label: title + ' ' + r[3] + ' · ' + r[2] });
+    });
+    out.reverse();
+    return { badges: out };
+  } catch (e) {
+    return { badges: [], error: e.message };
+  }
+}
+
+/**
+ * Recupera etiquetas de podios regulares y playoffs archivados sin duplicar las existentes.
+ */
+function regenerateTeamBadges(adminKey) {
+  if (!isAdminKey_(adminKey)) return { success: false, msg: '⛔ Acceso denegado. Solo administradores.' };
+  try {
+    var rows = [];
+    var ss = SpreadsheetApp.getActive();
+    var podiums = ss.getSheetByName('SEASON_PODIUMS');
+    if (podiums && podiums.getLastRow() > 1) {
+      podiums.getRange(2, 1, podiums.getLastRow() - 1, 10).getValues().forEach(function(r) {
+        var date = r[0] instanceof Date ? r[0] : new Date();
+        for (var pos = 1; pos <= 3; pos++) {
+          if (r[pos + 2]) rows.push([date, r[pos + 2], r[1], r[2], pos, 'REGULAR']);
+        }
+      });
+    }
+    var album = ss.getSheetByName('SEASON_ALBUM');
+    if (album && album.getLastRow() > 1) {
+      album.getRange(2, 1, album.getLastRow() - 1, SEASON_ALBUM_HEADERS.length).getValues().forEach(function(r) {
+        if (String(r[12] || '').toUpperCase() !== 'PLAYOFF') return;
+        var date = r[0] instanceof Date ? r[0] : new Date();
+        if (r[3]) rows.push([date, r[3], r[1], r[2], 1, 'PLAYOFF']);
+        if (r[6]) rows.push([date, r[6], r[1], r[2], 2, 'PLAYOFF']);
+        if (r[7]) rows.push([date, r[7], r[1], r[2], 3, 'PLAYOFF']);
+      });
+    }
+    if (!rows.length) return { success: true, added: 0, msg: 'No hay podios archivados de liga regular ni playoffs.' };
+    var added = _appendTeamBadges_(rows);
+    return { success: true, added: added, msg: '🏷️ Etiquetas añadidas o recuperadas: ' + added };
+  } catch (e) {
+    return { success: false, msg: '❌ ' + e.message };
+  }
+}
+
+/* =================================================================
    CREACIÓN DE NUEVA LIGA MULTI-DIVISIÓN DESDE LA BOLSA DE EQUIPOS
 ================================================================= */
 
@@ -25581,32 +28893,103 @@ function getSeasonBuilderData(adminKey) {
   }
   try {
     var pool = getTeamPool();
-    var teams = (pool && pool.teams) ? pool.teams : [];
+    var poolTeams = (pool && pool.teams) ? pool.teams : [];
+    var poolOpggByTeamName = {};
+    var poolContactByTeamName = {};
+    var poolSheet = SpreadsheetApp.getActive().getSheetByName('TEAM_POOL');
+    if (poolSheet && poolSheet.getLastRow() > 1) {
+      var poolRows = poolSheet.getDataRange().getValues();
+      var poolHeaders = poolRows[0].map(function (h) { return String(h || '').trim().toLowerCase(); });
+      var poolNameCol = poolHeaders.indexOf('name');
+      var poolOpggCol = poolHeaders.indexOf('opgg');
+      var poolCaptainCol = poolHeaders.indexOf('captain');
+      var poolDiscordCol = poolHeaders.indexOf('discord');
+      if (poolNameCol !== -1) {
+        for (var p = 1; p < poolRows.length; p++) {
+          var poolName = String(poolRows[p][poolNameCol] || '').trim().toLowerCase();
+          if (!poolName) continue;
+          var poolOpgg = poolOpggCol === -1 ? '' : String(poolRows[p][poolOpggCol] || '').trim();
+          var poolCaptain = poolCaptainCol === -1 ? '' : String(poolRows[p][poolCaptainCol] || '').trim();
+          var poolDiscord = poolDiscordCol === -1 ? '' : String(poolRows[p][poolDiscordCol] || '').trim();
+          if (poolOpgg) poolOpggByTeamName[poolName] = poolOpgg;
+          if (poolCaptain || poolDiscord) poolContactByTeamName[poolName] = { captain: poolCaptain, discord: poolDiscord };
+        }
+      }
+    }
+
+    var currentSheet = SpreadsheetApp.getActive().getSheetByName('TOURNAMENT_TEAMS');
+    var currentTeams = [];
+    if (currentSheet && currentSheet.getLastRow() > 1) {
+      _ensureTeamProfileCols_(currentSheet);
+      var currentRows = currentSheet.getRange(2, 1, currentSheet.getLastRow() - 1, Math.max(currentSheet.getLastColumn(), 13)).getValues();
+      currentRows.forEach(function(row, index) {
+        var name = String(row[1] || '').trim();
+        if (!name) return;
+        currentTeams.push({
+          row: -(index + 2),
+          name: name,
+          roster: String(row[8] || ''),
+          logo: String(row[9] || ''),
+          opgg: String(row[17] || poolOpggByTeamName[name.toLowerCase()] || ''),
+          captain: String(row[18] || (poolContactByTeamName[name.toLowerCase()] || {}).captain || ''),
+          captainDiscord: String(row[19] || (poolContactByTeamName[name.toLowerCase()] || {}).discord || ''),
+          division: String(row[12] || '').trim(),
+          status: String(row[7] || 'ACTIVE').toUpperCase(),
+          source: 'current'
+        });
+      });
+    }
 
     // Agrupar por la división que el equipo eligió al inscribirse
+    // Divisiones de partida = las familias oficiales. El admin puede añadir, quitar o dividir en grupos
+    // desde el constructor (p. ej. "Promesas" → "Promesas A" + "Promesas B").
+    var defaults = PLAYOFF_GROUP_ORDER.slice();
+    var plain = function(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase(); };
+    currentTeams.forEach(function(t) {
+      if (t.division && defaults.indexOf(t.division) === -1) defaults.push(t.division);
+    });
     var byDivision = {};
-    WPL_DIVISIONS.forEach(function(d) { byDivision[d] = []; });
+    defaults.forEach(function(d) { byDivision[d] = []; });
     byDivision['_sin_asignar'] = [];
+    var existingNames = {};
 
-    teams.forEach(function(t) {
-      var d = t.division && WPL_DIVISIONS.indexOf(t.division) !== -1 ? t.division : '_sin_asignar';
+    currentTeams.forEach(function(t) {
+      var nameKey = plain(t.name);
+      existingNames[nameKey] = true;
+      var fam = plain(_divisionFamily_(t.division));
+      var d = t.division && byDivision[t.division] ? t.division : '_sin_asignar';
+      if (d === '_sin_asignar') {
+        defaults.forEach(function(def) { if (plain(def) === fam) d = def; });
+      }
+      byDivision[d].push(t);
+    });
+
+    poolTeams.forEach(function(t) {
+      if (existingNames[plain(t.name)]) return;
+      // La división preferida se casa por familia: "Aspirante A" / "Aspirante B" → "Aspirante"
+      var fam = plain(_divisionFamily_(t.division));
+      var d = '_sin_asignar';
+      defaults.forEach(function(def) { if (plain(def) === fam) d = def; });
       byDivision[d].push({
         row: t._row,
         name: t.name,
+        roster: '',
         captain: t.captain,
         avgElo: t.avgElo,
         server: t.server,
         discord: t.discord,
         logo: t.logo,
+        opgg: t.opgg,
+        source: 'pool',
         preferredDivision: t.division || ''
       });
     });
 
     return {
       success: true,
-      divisions: WPL_DIVISIONS.slice(),
+      divisions: defaults,
       byDivision: byDivision,
-      totalTeams: teams.length
+      totalTeams: currentTeams.length + poolTeams.filter(function(t) { return !existingNames[plain(t.name)]; }).length
     };
   } catch(e) {
     return { success: false, msg: '❌ Error: ' + e.message };
@@ -25641,37 +29024,58 @@ function createMultiDivisionLeague(config, adminKey) {
     var ss = SpreadsheetApp.getActive();
 
     // 1. Archivar podio de la liga actual si se pide
+    // Si hay una liga en curso y el archivado falla, ABORTAMOS: no se borra nada sin snapshot.
     if (config.archiveFirst) {
-      try { finalizeSeasonPodiums('ALL', (config.previousSeasonLabel || 'Temporada anterior'), adminKey); } catch(e) {}
+      var _prevTeams = ss.getSheetByName('TOURNAMENT_TEAMS');
+      var _hasCurrentLeague = !!(_prevTeams && _prevTeams.getLastRow() > 1);
+      if (_hasCurrentLeague) {
+        var _arch;
+        try { _arch = finalizeSeasonFull((config.previousSeasonLabel || 'Temporada anterior'), adminKey); }
+        catch(e) { _arch = { success: false, msg: e.message }; }
+        if (!_arch || !_arch.success) {
+          return { success: false, msg: '⛔ No se ha creado la liga nueva porque falló el archivado de la temporada anterior: ' + ((_arch && _arch.msg) || 'error desconocido') + '\nNo se ha borrado nada.' };
+        }
+      }
     }
 
     // 2. Recrear las hojas base
     var infoSheet = ss.getSheetByName('TOURNAMENT_INFO') || ss.insertSheet('TOURNAMENT_INFO');
     var teamsSheet = ss.getSheetByName('TOURNAMENT_TEAMS') || ss.insertSheet('TOURNAMENT_TEAMS');
     var matchesSheet = ss.getSheetByName('TOURNAMENT_MATCHES') || ss.insertSheet('TOURNAMENT_MATCHES');
+    var requestsSheet = ss.getSheetByName('TEAM_PROFILE_REQUESTS') || ss.insertSheet('TEAM_PROFILE_REQUESTS');
 
-    infoSheet.clear(); teamsSheet.clear(); matchesSheet.clear();
+    infoSheet.clear(); teamsSheet.clear(); matchesSheet.clear(); requestsSheet.clear();
 
     var format = config.format || 'rr_single';
     var totalTeams = config.divisions.reduce(function(s, d) { return s + (d.teams ? d.teams.length : 0); }, 0);
 
     infoSheet.getRange('A1:B1').setValues([['Key','Value']]).setFontWeight('bold');
-    infoSheet.getRange('A2:B8').setValues([
+    // B7 es la fecha de inicio de la Jornada 1 (getCurrentJornadaNumber_ / setSeasonStartDate):
+    // se deja vacía. La etiqueta de temporada va en B9 para no pisarla.
+    infoSheet.getRange('A2:B10').setValues([
       ['Format', format],
       ['TeamCount', totalTeams],
       ['Status', 'ACTIVE'],
       ['StreamDate', ''],
       ['PlayoffsActive', 'INACTIVE'],
+      ['SeasonStart', ''],
+      ['MultiDivision', 'TRUE'],
       ['SeasonLabel', config.seasonLabel || ('Season ' + new Date().getFullYear())],
-      ['MultiDivision', 'TRUE']
+      ['Phase', 'PREPARATION']
     ]);
+    requestsSheet.getRange(1, 1, 1, 8).setValues([[
+      'RequestID', 'CreatedAt', 'TeamID', 'TeamName', 'Payload', 'Status', 'DecisionAt', 'DecisionBy'
+    ]]).setFontWeight('bold');
 
     // 3. Cabeceras con columna División
-    // TOURNAMENT_TEAMS: A-M → K=PIN_Capitan · L=ID_Discord_Roles · M=División
-    teamsSheet.getRange('A1:M1').setValues([[
+    // TOURNAMENT_TEAMS: S=Captain (Riot ID) · T=CaptainDiscord; role IDs in L are retained.
+    teamsSheet.getRange('A1:R1').setValues([[
       'TeamID','Name','Wins','Losses','Draws','Points','Tiebreaker','Status','Roster','Logo',
-      'PIN_Capitan','ID_Discord_Roles','Division'
+      'PIN_Capitan','ID_Discord_Roles','Division',
+      'InitialRoster','ChangesLeft','ChangeLog','DroppedInfo','Opgg'
     ]]).setFontWeight('bold');
+    teamsSheet.getRange('K2:K').setNumberFormat('@');
+    _ensureTeamProfileCols_(teamsSheet); // N-Q: InitialRoster, ChangesLeft, ChangeLog, DroppedInfo
 
     // TOURNAMENT_MATCHES: A-Q originales + R=Division (índice 17)
     matchesSheet.getRange('A1:R1').setValues([[
@@ -25704,7 +29108,14 @@ function createMultiDivisionLeague(config, adminKey) {
           String(t.roster || ''), String(t.logo || ''),
           '', // K = PIN_Capitan (se asigna manualmente)
           '', // L = ID_Discord_Roles (se asigna manualmente)
-          divName // M = División
+          divName, // M = División
+          String(t.roster || ''), // N = InitialRoster (los 9 iniciales)
+          TEAM_MAX_CHANGES,       // O = ChangesLeft
+          '',                     // P = ChangeLog
+          '',                     // Q = DroppedInfo
+          String(t.opgg || ''),   // R = Opgg from team registration
+          String(t.captain || '').trim().substring(0, 40), // S = Riot ID of team captain
+          String(t.captainDiscord || t.discord || '').trim().substring(0, 80) // T = Discord contact of team captain
         ]);
       });
 
@@ -25757,18 +29168,20 @@ function createMultiDivisionLeague(config, adminKey) {
 
     // 5. Escribir en bloque
     if (allTeamRows.length > 0) {
-      teamsSheet.getRange(2, 1, allTeamRows.length, 13).setValues(allTeamRows); // 13 cols: A-M
+      teamsSheet.getRange(2, 1, allTeamRows.length, TEAM_PROFILE_COLS).setValues(allTeamRows); // A-T
     }
     if (allMatchRows.length > 0) {
       matchesSheet.getRange(2, 1, allMatchRows.length, 18).setValues(allMatchRows);
     }
 
     SpreadsheetApp.flush();
+    invalidateDashboardCache_();
 
     return {
       success: true,
       msg: '🎉 ¡Nueva liga creada!\n\n' + divisionsSummary.join('\n') +
-           '\n\nTotal: ' + allTeamRows.length + ' equipos · ' + allMatchRows.length + ' partidos',
+           '\n\nTotal: ' + allTeamRows.length + ' equipos · ' + allMatchRows.length + ' enfrentamientos' +
+           '\n\nEstado: fase de preparación. Cada equipo debe crear su PIN; el calendario se habilitará al iniciar la competición.',
       teams: allTeamRows.length,
       matches: allMatchRows.length
     };

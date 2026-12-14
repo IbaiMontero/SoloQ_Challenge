@@ -224,8 +224,22 @@
   ];
 
   window.onload = function() {
-    google.script.run.withSuccessHandler(populatePlayerList).getPlayerList();
+    google.script.run
+      .withSuccessHandler(populatePlayerList)
+      .withFailureHandler(showAnalyticsError)
+      .getPlayerList();
   };
+
+  function showAnalyticsError(error) {
+    console.error('Error cargando analytics:', error);
+    document.getElementById('loading').style.display = 'none';
+    const container = document.getElementById('player-selector');
+    if (container) {
+      container.innerHTML = '<div class="text-danger">⚠️ Error al cargar los datos: ' + (error && error.message ? error.message : error) + '</div>';
+    } else {
+      alert('❌ Error al cargar los datos: ' + (error && error.message ? error.message : error));
+    }
+  }
 
   function populatePlayerList(players) {
     allPlayers = players;
@@ -263,7 +277,10 @@
     }
 
     document.getElementById('loading').style.display = 'flex';
-    google.script.run.withSuccessHandler(renderDashboard).getComparisonData(selected);
+    google.script.run
+      .withSuccessHandler(renderDashboard)
+      .withFailureHandler(showAnalyticsError)
+      .getComparisonData(selected);
   }
 
   function renderDashboard(data) {

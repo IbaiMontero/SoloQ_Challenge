@@ -222,8 +222,8 @@
             const loader = document.getElementById('loader');
             const app = document.getElementById('app');
             
-            if (!data) {
-                showError({ message: "No data received" });
+            if (!data || !Array.isArray(data.div1) || !Array.isArray(data.div2)) {
+                showError({ message: "No se recibieron datos validos del servidor" });
                 return;
             }
 
@@ -244,7 +244,7 @@
             document.getElementById(`btn-div${divNum}`).classList.add('active');
 
             // 2. Elegir datos
-            const players = (divNum === 1) ? globalData.div1 : globalData.div2;
+            const players = (divNum === 1) ? (globalData.div1 || []) : (globalData.div2 || []);
 
             // 3. Renderizar
             if(players.length === 0) {
@@ -270,7 +270,7 @@
             if (players[idx]) {
                 const p = players[idx];
                 const pos = idx + 1;
-                const crown = pos === 1 ? '<div class="crown"></div>' : '';
+                const crown = pos === 1 ? '<div class="crown">👑</div>' : '';
                 const avatar = getAvatar(p.name);
                 const eloClass = getEloClass(p.rank);
                 const customTag = getCustomTag(p.name);

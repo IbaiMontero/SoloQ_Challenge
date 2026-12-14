@@ -56,8 +56,8 @@
             <select id="roleTournament">
                 <option value="" disabled selected>-- Selecciona Línea --</option>
                 <option value="TOP">🗿 TOP</option>
-                <option value="JUNGLE"🐗🌲 JUNGLA</option>
-                <option value="MIDDLE">🧙🏻‍♂️ MID</option>
+                <option value="JUNGLE">🐗🌲 JUNGLA</option>
+                <option value="MIDDLE">🧙🏻♂️ MID</option>
                 <option value="BOTTOM">🏹 ADC (Bot)</option>
                 <option value="SUPPORT">🤱🏻 SUPPORT</option>
             </select>
@@ -85,13 +85,23 @@
             document.getElementById('btnVote').innerText = "CONFIRMAR VOTO (1 G)";
         }
 
-        google.script.run.withSuccessHandler(fillVoters).getPlayerList(); 
+        google.script.run
+          .withSuccessHandler(fillVoters)
+          .withFailureHandler(showVoteError)
+          .getPlayerList();
       };
+
+      function showVoteError(error) {
+        console.error('Error cargando el censo:', error);
+        const loading = document.getElementById('loading');
+        loading.style.color = '#e74c3c';
+        loading.innerText = '⚠️ Error al cargar el censo de jugadores. Recarga la página.';
+      }
 
       function fillVoters(players) {
         const sel = document.getElementById('voter');
         sel.innerHTML = '<option value="" disabled selected>-- Selecciona tu nombre --</option>';
-        players.sort().forEach(p => {
+        (players || []).sort().forEach(p => {
           let opt = document.createElement('option');
           opt.value = p; opt.text = p; sel.add(opt);
         });

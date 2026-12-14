@@ -596,7 +596,7 @@
 
           const gameData = {
             gameLength: metadata.gameLength || metadata.gameDuration || 0,
-            gameVersion: metadata.gameVersion || "Desconocida",
+            gameVersion: metadata.gameVersion || extractGameVersion(buffer) || "Desconocida",
             fileName: file.name,
             players: players,
           };
@@ -622,6 +622,14 @@
       // ============================================================
       //  ROFL BINARY PARSER
       // ============================================================
+      function extractGameVersion(buffer) {
+        const header = new TextDecoder("utf-8").decode(
+          new Uint8Array(buffer, 0, Math.min(buffer.byteLength, 256)),
+        );
+        const match = header.match(/\b(\d{1,2}\.\d{1,2}\.\d{3,5}\.\d{3,5})\b/);
+        return match ? match[1] : "";
+      }
+
       function extractMetadata(text) {
         let idx = text.indexOf('{"gameLength"');
         if (idx === -1) idx = text.indexOf('{"gameDuration"');
@@ -845,6 +853,10 @@
       const _int = (v, fallback = 0) => { const n = parseInt(v); return isNaN(n) ? fallback : n; };
       const _bool = (v) => String(v || '').includes('true') || String(v || '') === '1';
       const _multi = (p, ...keys) => { for (const k of keys) { const v = _int(p[k], -1); if (v >= 0) return v; } return 0; };
+      const _optionalBool = (p, ...keys) => {
+        const key = keys.find((k) => Object.prototype.hasOwnProperty.call(p, k));
+        return key === undefined ? null : _bool(p[key]);
+      };
 
       // ============================================================
       //  TIMELINE MEJORADO — Curvas de ingreso por rol (estimadas)
@@ -989,9 +1001,10 @@
           const u = String(lane || '').toUpperCase();
           if (u === 'MIDDLE' || u === 'MID') return 'MID';
           if (u === 'BOTTOM' || u === 'BOT' || u === 'ADC') return 'ADC';
-          if (u === 'UTILITY' || u === 'SUPPORT' || u === 'SUPP') return 'SUP';
-          if (u === 'JUNGLE') return 'JGL';
-          return 'TOP';
+          if (u === 'UTILITY' || u === 'SUPPORT' || u === 'SUPP' || u === 'SUP') return 'SUP';
+          if (u === 'JUNGLE' || u === 'JNG' || u === 'JGL') return 'JGL';
+          if (u === 'TOP') return 'TOP';
+          return '';
         };
         gameData.players.forEach((p) => {
           const isW = String(p.WIN || '').includes('Win') || p.WIN === true || p.WIN === 'true';
@@ -1006,8 +1019,8 @@
         // ── Timeline mejorado (curvas por rol) ──
         const goldTimeline = buildRealisticTimeline(gameData.players, durationMinMath);
 
-        // ── Eventos mejorados (basados en kills reales de objetivos) ──
-        const eventsList = buildRealisticEvents(gameData.players, durationMinMath);
+        // El statsJson final no contiene el minuto de los eventos; no inventar una cronología.
+        const eventsList = [];
 
         const participants = gameData.players.map((p) => {
           const name  = p.RIOT_ID_GAME_NAME || p.NAME || p.summonerName || 'Desconocido';
@@ -1022,7 +1035,7 @@
           const gold = _int(p.GOLD_EARNED || p.goldEarned || 0);
           const vis  = _int(p.VISION_SCORE || p.visionScore || 0);
           const laneCs = _int(p.MINIONS_KILLED || p.totalMinionsKilled || 0);
-          const neutCs = _int(p.NEUTRAL_MINIONS_KILLED || 0);
+          const neutCs = _int(p.NEUTRAL_MINIONS_KILLED || p.neutralMinionsKilled || p.neutralCs || 0);
           const cs = laneCs + neutCs;
           const kp = teamKills[teamId] > 0 ? (((k + a) / teamKills[teamId]) * 100).toFixed(1) : '0.0';
 
@@ -1047,6 +1060,9 @@
           // Jungla
           const enemyJungleCs = _multi(p, 'NEUTRAL_MINIONS_KILLED_ENEMY_JUNGLE');
           const ownJungleCs   = _multi(p, 'NEUTRAL_MINIONS_KILLED_YOUR_JUNGLE');
+          const hasJungleSplit = p.NEUTRAL_MINIONS_KILLED_ENEMY_JUNGLE != null ||
+            p.NEUTRAL_MINIONS_KILLED_YOUR_JUNGLE != null;
+          const jungleCs = hasJungleSplit ? enemyJungleCs + ownJungleCs : neutCs;
 
           // Runas
           const perks = [
@@ -1062,7 +1078,8 @@
             _int(p.SPELL3_CAST || 0), _int(p.SPELL4_CAST || 0),
           ];
           const sumSpellCasts = [
-            _int(p.SUMMONER_SPELL_1_CAST || 0), _int(p.SUMMONER_SPELL_2_CAST || 0),
+            _int(p.SUMMONER_SPELL_1_CAST || p.SUMMON_SPELL1_CAST || 0),
+            _int(p.SUMMONER_SPELL_2_CAST || p.SUMMON_SPELL2_CAST || 0),
           ];
 
           // Extras
@@ -1080,23 +1097,30 @@
             kills: k, deaths: d, assists: a, kp: parseFloat(kp),
             // ── Economía ──
             goldEarned: gold, gpm: Math.floor(gold / durationMin),
-            totalMinionsKilled: cs, laneCs, neutralCs: neutCs,
+            totalMinionsKilled: cs, laneCs, neutralCs: neutCs, jungleCs,
             csMin: parseFloat((cs / durationMin).toFixed(2)),
             enemyJungleCs, ownJungleCs,
+            goldSpent: _int(p.GOLD_SPENT || p.goldSpent || 0),
             // ── Daño ──
+            totalDamageDealt: _int(p.TOTAL_DAMAGE_DEALT || p.totalDamageDealt || 0),
             totalDamageDealtToChampions: dmg, dpm: Math.floor(dmg / durationMin),
+            totalDamageDealtToEpicMonsters: _int(p.TOTAL_DAMAGE_DEALT_TO_EPIC_MONSTERS || p.totalDamageDealtToEpicMonsters || 0),
             magicDamageDealtToChampions:    _int(p.MAGIC_DAMAGE_DEALT_TO_CHAMPIONS    || p.magicDamageDealtToChampions    || 0),
             physicalDamageDealtToChampions: _int(p.PHYSICAL_DAMAGE_DEALT_TO_CHAMPIONS || p.physicalDamageDealtToChampions || 0),
             trueDamageDealtToChampions:     _int(p.TRUE_DAMAGE_DEALT_TO_CHAMPIONS     || p.trueDamageDealtToChampions     || 0),
-            dmgObj:     _int(p.TOTAL_DAMAGE_DEALT_TO_OBJECTIVES || 0),
-            dmgTurrets: _int(p.TOTAL_DAMAGE_DEALT_TO_TURRETS || p.TOTAL_DAMAGE_DEALT_TO_BUILDINGS || 0),
-            dmgTaken:   _int(p.TOTAL_DAMAGE_TAKEN || 0),
+            dmgObj:     _int(p.TOTAL_DAMAGE_DEALT_TO_OBJECTIVES || p.totalDamageDealtToObjectives || p.damageDealtToObjectives || p.dmgObj || 0),
+            dmgTurrets: _int(p.TOTAL_DAMAGE_DEALT_TO_TURRETS || p.TOTAL_DAMAGE_DEALT_TO_BUILDINGS || p.totalDamageDealtToTurrets || p.damageDealtToTurrets || p.dmgTurrets || 0),
+            dmgTaken:   _int(p.TOTAL_DAMAGE_TAKEN || p.totalDamageTaken || p.dmgTaken || 0),
+            damageTakenFromChampions: _int(p.TOTAL_DAMAGE_TAKEN_FROM_CHAMPIONS || p.damageTakenFromChampions || 0),
+            damageTakenFromBuildings: _int(p.TOTAL_DAMAGE_TAKEN_FROM_BUILDINGS || p.damageTakenFromBuildings || 0),
+            damageSelfMitigated: _int(p.TOTAL_DAMAGE_SELF_MITIGATED || p.DAMAGE_SELF_MITIGATED || p.damageSelfMitigated || 0),
             largestCrit,
             // ── Visión ──
             visionScore: vis, vspm: parseFloat((vis / durationMin).toFixed(2)),
             pinks: _int(p.VISION_WARDS_BOUGHT_IN_GAME || 0),
             visionWardsBoughtInGame: _int(p.VISION_WARDS_BOUGHT_IN_GAME || 0),
             controlWards: _int(p.VISION_WARDS_BOUGHT_IN_GAME || 0),
+            sightWardsBoughtInGame: _int(p.SIGHT_WARDS_BOUGHT_IN_GAME || p.sightWardsBoughtInGame || 0),
             wardPlaced: _int(p.WARD_PLACED || 0),
             wardKilled: _int(p.WARD_KILLED || 0),
             // ── Items y Hechizos ──
@@ -1106,24 +1130,30 @@
             // ── Runas ──
             perks, perkPrimary, perkSub,
             // ── Kills especiales ──
-            firstBloodKill: _bool(p.FIRST_BLOOD_KILL || p.firstBloodKill),
-            firstTowerKill: _bool(p.FIRST_TOWER_KILL || p.firstTowerKill),
+            firstBloodKill: _optionalBool(p, 'FIRST_BLOOD_KILL', 'firstBloodKill'),
+            firstTowerKill: _optionalBool(p, 'FIRST_TOWER_KILL', 'firstTowerKill'),
             doubleKills, tripleKills, quadKills,
             pentas: pentaKills, pentaKills,
             killingSprees, largestKillSpree, largestMultiKill,
             // ── Objetivos ──
             dragonKills, baronKills, heraldKills, grubKills,
             turretKills, inhibKills, epicMonsters,
+            elderDragonKills: _multi(p, 'ELDER_DRAGON_KILLS', 'elderDragonKills'),
+            objectivesStolen: _multi(p, 'OBJECTIVES_STOLEN', 'objectivesStolen'),
+            objectivesStolenAssists: _multi(p, 'OBJECTIVES_STOLEN_ASSISTS', 'objectivesStolenAssists'),
+            turretPlatesTaken: _multi(p, 'Missions_TurretPlatesDestroyed', 'turretPlatesTaken', 'plates'),
+            plates: _multi(p, 'Missions_TurretPlatesDestroyed', 'turretPlatesTaken', 'plates'),
             // ── Extras ──
             level, exp, ping, timePlayed,
+            totalHealsOnTeammates: _int(p.TOTAL_HEAL_ON_TEAMMATES || p.totalHealsOnTeammates || 0),
+            timeSpentDead: _int(p.TOTAL_TIME_SPENT_DEAD || p.timeSpentDead || 0),
+            totalTimeCrowdControlDealt: _int(p.TOTAL_TIME_CROWD_CONTROL_DEALT || p.totalTimeCrowdControlDealt || 0),
+            totalTimeCrowdControlDealtToChampions: _int(p.TOTAL_TIME_CROWD_CONTROL_DEALT_TO_CHAMPIONS || p.totalTimeCrowdControlDealtToChampions || 0),
             // ── Campos de compatibilidad ──
             damageTaken: _int(p.TOTAL_DAMAGE_TAKEN || 0),
             totalDamageTaken: _int(p.TOTAL_DAMAGE_TAKEN || 0),
-            // Nota: totalHeal, damageSelfMitigated, timeCCingOthers NO están en el statsJson
-            // del ROFL moderno (patch 14+) — siempre quedarán a 0 en partidas sin API
             totalHeal: _int(p.TOTAL_HEAL || p.totalHeal || 0),
             totalDamageShieldedOnTeammates: _int(p.TOTAL_DAMAGE_SHIELDED_ON_TEAMMATES || p.totalDamageShieldedOnTeammates || 0),
-            damageSelfMitigated: _int(p.DAMAGE_SELF_MITIGATED || p.damageSelfMitigated || 0),
             timeCCingOthers: _int(p.TIME_CCING_OTHERS || p.timeCCingOthers || 0),
             // ── Timeline (por jugador) ──
             goldTimeline, eventsList,

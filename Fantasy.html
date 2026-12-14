@@ -1662,6 +1662,13 @@
         if (res.success) loadDashboard();
         else alert(res.error);
       })
+      .withFailureHandler(function (error) {
+        console.error("Error asignando capitán:", error);
+        alert(
+          "❌ Error al asignar capitán: " +
+            (error && error.message ? error.message : error),
+        );
+      })
       .setManagerCaptain(currentManager.name, roleKey);
   }
 
@@ -1716,6 +1723,13 @@
         });
         grid.innerHTML = html;
       })
+      .withFailureHandler(function (error) {
+        console.error("Error cargando mercado de fichajes:", error);
+        grid.innerHTML =
+          '<div class="col-span-full py-10 text-center text-red-500">⚠️ Error al cargar el mercado: ' +
+          (error && error.message ? error.message : error) +
+          "</div>";
+      })
       .getMarketPlayers();
   }
 
@@ -1738,6 +1752,13 @@
           dashboardLoaded = false;
           loadDashboard();
         } else alert("❌ Error: " + res.error);
+      })
+      .withFailureHandler(function (error) {
+        console.error("Error realizando puja:", error);
+        alert(
+          "❌ Error al enviar la puja: " +
+            (error && error.message ? error.message : error),
+        );
       })
       .placeBid(currentManager.name, playerName, parseInt(amount));
   }
@@ -1867,6 +1888,13 @@
         }
         invDiv.innerHTML = html;
       })
+      .withFailureHandler(function (error) {
+        console.error("Error cargando inventario:", error);
+        invDiv.innerHTML =
+          '<div class="col-span-full py-10 text-center text-red-500 border-2 border-dashed border-slate-700 rounded-xl">⚠️ Error al cargar el inventario: ' +
+          (error && error.message ? error.message : error) +
+          "</div>";
+      })
       .getManagerInventory(currentManager.name);
   }
 
@@ -1888,6 +1916,13 @@
           loadDashboard();
         } else alert("❌ Error: " + res.error);
       })
+      .withFailureHandler(function (error) {
+        console.error("Error activando carta:", error);
+        alert(
+          "❌ Error al activar la carta: " +
+            (error && error.message ? error.message : error),
+        );
+      })
       .activateFantasyCard(currentManager.name, cardName);
   }
 
@@ -1902,6 +1937,13 @@
           alert("✅ " + res.msg);
           loadDashboard();
         } else alert("❌ Error: " + res.error);
+      })
+      .withFailureHandler(function (error) {
+        console.error("Error quitando carta:", error);
+        alert(
+          "❌ Error al quitar la carta: " +
+            (error && error.message ? error.message : error),
+        );
       })
       .unequipFantasyCard(currentManager.name);
   }
@@ -1939,6 +1981,15 @@
           resDiv.classList.remove("hidden");
           loadInventory();
         } else alert("❌ " + res.error);
+      })
+      .withFailureHandler(function (error) {
+        console.error("Error abriendo sobre gacha:", error);
+        btn.innerText = "ABRIR SOBRE (500.000 €)";
+        btn.disabled = false;
+        alert(
+          "❌ Error al abrir el sobre: " +
+            (error && error.message ? error.message : error),
+        );
       })
       .buyGachaBox(currentManager.name);
   }

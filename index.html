@@ -743,7 +743,7 @@
           <div class="nav-item" onclick="app.nav('market', this)">🌍 Mercado</div>
           <div class="nav-item" onclick="app.nav('shop', this)">🛒 Tienda</div>
           <div class="nav-item" onclick="app.nav('rivals', this)">⚔️ Rivales</div>
-          <div class="nav-item" onclick="app.nav('war', this)" style="border: 1px solid #0984e3;">🏴‍☠️ Facciones</div>
+          <div class="nav-item" onclick="app.nav('war', this)" style="border: 1px solid #0984e3;">🏴☠️ Facciones</div>
           <div class="nav-item" onclick="app.nav('tournament', this)" style="border: 1px solid #c8aa6e; color: #c8aa6e;">⚔️ Torneo</div>
           <div class="nav-item" onclick="app.nav('purge', this)" style="color:#ef4444; border:1px solid #ef444433;">☠️ La Purga</div>
           <div class="nav-item" onclick="app.nav('forge', this)" style="color:var(--forge); border:1px solid #ea580c33;">🌋 La Forja</div>
@@ -803,7 +803,7 @@
           <div id="tab-war" class="section" style="display:none;">
               <div class="war-container">
                   <div class="war-header">
-                      <h1 style="font-size: 2.5em; margin: 0; letter-spacing: 2px;">GUERRA DE FACCIONES 🏴‍☠️</h1>
+                      <h1 style="font-size: 2.5em; margin: 0; letter-spacing: 2px;">GUERRA DE FACCIONES 🏴☠️</h1>
                       <div style="color: #94a3b8; font-size: 0.9em; margin-top: 5px;">HEXTECH (AZUL) VS CHEMTECH (VERDE)</div>
                   </div>
 
@@ -1375,7 +1375,7 @@
                      { maxIndex: 10, title: "CADETE PILTOVIANO", icon: "🧢", color: "#94a3b8" }, // Top 8-11 (Gris azulado)
                  ],
                  // Rango por defecto para el resto
-                 default: { title: "CIUDADANO", icon: "🧑‍🔧", color: "#64748b" } 
+                 default: { title: "CIUDADANO", icon: "🧑🔧", color: "#64748b" } 
              },
              'chem': { // --- TEMÁTICA ZAUN (Caos, Tóxico, Verde/Morado) ---
                  tiers: [
@@ -2428,6 +2428,12 @@
                    }
                } 
            });
+        }).withFailureHandler(error => {
+          console.error('Error cargando historial de patrimonio:', error);
+          const chartCanvas = document.getElementById('netWorthChart');
+          if (chartCanvas && chartCanvas.parentElement) {
+            chartCanvas.parentElement.insertAdjacentHTML('beforeend', `<div style="text-align:center; color:#ef4444; padding:10px;">⚠️ Error al cargar el gráfico de patrimonio.</div>`);
+          }
         }).getMyNetWorthHistory(app.user);
       },
       
@@ -2437,6 +2443,9 @@
         google.script.run.withSuccessHandler(list => {
            if(!list || list.length===0) { tbody.innerHTML = "<tr><td colspan='6'>Sin historial</td></tr>"; return; }
            tbody.innerHTML = list.map(h => `<tr style="border-bottom:1px solid #333; font-size:0.9em"><td style="color:#888">${h.date}</td><td style="color:${h.type==='BUY'?'var(--green)':'var(--red)'}; font-weight:bold">${h.type}</td><td style="font-weight:bold">${h.target}</td><td>${h.amount}</td><td>${h.price}</td><td>${h.total}</td></tr>`).join("");
+        }).withFailureHandler(error => {
+          console.error('Error cargando historial:', error);
+          tbody.innerHTML = `<tr><td colspan='6' style="text-align:center; color:#ef4444;">❌ Error de conexión: ${error && error.message ? error.message : error}</td></tr>`;
         }).getUserHistory(app.user);
       },
       trade: function(type, target) {
@@ -2603,12 +2612,16 @@
         // Llamada original de compra pasando el nombre seleccionado
         google.script.run.withSuccessHandler(res => {
              document.body.style.cursor = 'default';
-             if(res.success) { 
-                 alert("✅ " + res.msg); 
-                 app.updateUI(); 
+             if(res.success) {
+                 alert("✅ " + res.msg);
+                 app.updateUI();
              } else {
                  alert("❌ Error: " + res.msg);
              }
+        }).withFailureHandler(error => {
+             document.body.style.cursor = 'default';
+             console.error('Error ejecutando sabotaje:', error);
+             alert("❌ Error de conexión: " + (error && error.message ? error.message : error));
         }).buyShopItem(app.user, 'TOXIC_INJECTOR', targetName);
     }
    
@@ -2715,6 +2728,10 @@ function loadTeamBattleData() {
         // Inyectar HTML al contenedor
         bracket.innerHTML = bracketHTML;
 
+    }).withFailureHandler(error => {
+        console.error('Error cargando datos del torneo:', error);
+        if (badge) badge.innerText = "ERROR";
+        grid.innerHTML = `<div style="color:#ef4444; text-align:center; width:100%;">⚠️ Error al cargar los datos del torneo: ${error && error.message ? error.message : error}</div>`;
     }).getTeamBattleDataForWeb();
 }
 
@@ -2731,7 +2748,7 @@ function renderDraftGrid(data, grid) {
     const icons = {
         'TOP': '🗿', 
         'JUNGLE': '🐗', 
-        'MIDDLE': '🧙🏻‍♂️', 
+        'MIDDLE': '🧙🏻♂️', 
         'BOTTOM': '🏹', 
         'SUPPORT': '🤱🏻', 
         'SUB': '⛑️' // Icono de médico/ayuda
@@ -2918,7 +2935,7 @@ function renderTeamBattleScreen(data) {
               <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px;">
                   <button class="btn role-btn" onclick="app.selectVoteRole('TOP', this)">🗿 TOP</button>
                   <button class="btn role-btn" onclick="app.selectVoteRole('JUNGLE', this)">🐗 JGL</button>
-                  <button class="btn role-btn" onclick="app.selectVoteRole('MIDDLE', this)">🧙🏻‍♂️ MID</button>
+                  <button class="btn role-btn" onclick="app.selectVoteRole('MIDDLE', this)">🧙🏻♂️ MID</button>
                   <button class="btn role-btn" onclick="app.selectVoteRole('BOTTOM', this)">🏹 ADC</button>
                   <button class="btn role-btn" onclick="app.selectVoteRole('SUPPORT', this)">🤱🏻 SUPP</button>
                   <button class="btn role-btn" onclick="app.selectVoteRole('FILL', this)">🔄 FILL</button>

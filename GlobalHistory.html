@@ -182,13 +182,18 @@
         var tagsHtml = createTags(match.notes);
         var champImg = getChampUrl(match.champion);
 
-        html += 
+        // Guard contra fechas nulas/malformadas para no romper todo el render
+        var dateParts = (match.date && typeof match.date === 'string') ? match.date.split(' ') : [];
+        var datePart = dateParts[0] || 'N/D';
+        var timePart = dateParts[1] || '';
+
+        html +=
           '<div class="match-card ' + cardClass + '">' +
             '<div class="status-bar"></div>' +
-            
+
             '<div class="col-time">' +
-              '<div>' + match.date.split(' ')[0] + '</div>' +
-              '<div style="font-size:0.75rem; color:#555">' + match.date.split(' ')[1] + '</div>' +
+              '<div>' + datePart + '</div>' +
+              '<div style="font-size:0.75rem; color:#555">' + timePart + '</div>' +
               '<div style="color:#444; margin-top:2px">' + match.duration + 'm</div>' +
             '</div>' +
 

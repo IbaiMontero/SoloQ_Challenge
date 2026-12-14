@@ -230,13 +230,6 @@
             document.getElementById(id).classList.add('active');
             if(event) event.target.classList.add('active');
         }
-        function getTierColor(tier) {
-            if(!tier) return '#F0E6D2';
-            if(tier.includes('Diamante') || tier.includes('Platinum')) return '#576BCE';
-            if(tier.includes('Oro') || tier.includes('Gold')) return '#CD8837';
-            if(tier.includes('Esmeralda') || tier.includes('Emerald')) return '#2FAC5F';
-            return '#F0E6D2';
-        }
         function getWRColor(wrStr) {
             const val = parseInt(wrStr);
             if(val >= 55) return 'color: #0AC8B9; font-weight:bold;';
